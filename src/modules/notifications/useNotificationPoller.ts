@@ -27,6 +27,7 @@ export function useNotificationPoller() {
     let seen: Set<number> | null = null
     let stopped = false
     let inFlight = false
+    let failures = 0
     let timer: ReturnType<typeof setTimeout> | undefined
     let controller: AbortController | undefined
 
@@ -42,6 +43,7 @@ export function useNotificationPoller() {
       const delay = nextDelay(
         { hidden: document.hidden, focused: document.hasFocus() },
         Math.random(),
+        failures,
       )
       if (delay === null) return
       timer = setTimeout(() => {
@@ -64,6 +66,7 @@ export function useNotificationPoller() {
           },
         )
         if (stopped) return
+        failures = 0
         const result = diffNotices(seen, data.items)
         seen = result.seen
         if (result.fresh.length > 0) {
@@ -77,6 +80,7 @@ export function useNotificationPoller() {
           stopped = true
           return
         }
+        failures += 1
       } finally {
         inFlight = false
         if (controller === current) controller = undefined

@@ -60,3 +60,30 @@ test('nextDelay polls every 2 seconds plus jitter while focused', () => {
 test('nextDelay polls every 10 seconds plus jitter while not focused', () => {
   assert.equal(nextDelay({ hidden: false, focused: false }, 0.999), 10000 + 299)
 })
+
+test('nextDelay doubles the focused delay per failure up to 30 seconds', () => {
+  const focused = { hidden: false, focused: true }
+  assert.equal(nextDelay(focused, 0, 1), 4000)
+  assert.equal(nextDelay(focused, 0, 3), 16000)
+  assert.equal(nextDelay(focused, 0, 4), 30000)
+  assert.equal(nextDelay(focused, 0, 50), 30000)
+})
+
+test('nextDelay doubles the unfocused delay per failure up to 30 seconds', () => {
+  const unfocused = { hidden: false, focused: false }
+  assert.equal(nextDelay(unfocused, 0, 1), 20000)
+  assert.equal(nextDelay(unfocused, 0, 2), 30000)
+})
+
+test('nextDelay still stops while hidden after failures', () => {
+  assert.equal(nextDelay({ hidden: true, focused: true }, 0, 3), null)
+})
+
+test('nextDelay with zero failures equals the base delay', () => {
+  assert.equal(nextDelay({ hidden: false, focused: true }, 0, 0), 2000)
+  assert.equal(nextDelay({ hidden: false, focused: false }, 0, 0), 10000)
+})
+
+test('nextDelay adds jitter on top of the capped delay', () => {
+  assert.equal(nextDelay({ hidden: false, focused: true }, 0.5, 50), 30150)
+})

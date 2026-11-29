@@ -19,12 +19,19 @@ export function diffNotices<T extends { id: number }>(
 export const FOCUSED_DELAY = 2000
 export const BACKGROUND_DELAY = 10000
 
-/** null = stop (tab hidden). random in [0,1) adds 0–300 ms so tabs do not poll in step. */
+export const MAX_BACKOFF_DELAY = 30000
+
+/** null = stop (tab hidden). failures = polls failed in a row: the base delay doubles per failure, capped.
+ *  random in [0,1) adds 0–300 ms so tabs do not poll in step. */
 export function nextDelay(
   state: { hidden: boolean; focused: boolean },
   random: number,
+  failures = 0,
 ): number | null {
   if (state.hidden) return null
   const jitter = Math.floor(random * 300)
-  return (state.focused ? FOCUSED_DELAY : BACKGROUND_DELAY) + jitter
+  const base = state.focused ? FOCUSED_DELAY : BACKGROUND_DELAY
+  const delay =
+    failures > 0 ? Math.min(base * 2 ** failures, MAX_BACKOFF_DELAY) : base
+  return delay + jitter
 }
