@@ -53,6 +53,7 @@ import { documentCode } from '../../shared/utils/documentCode'
 import { salesOrderStatusLabels as salesStates } from '../../shared/labels/status'
 import ProductQuickView from '../catalog/components/ProductQuickView'
 import { useSearchBox } from '../../shared/hooks/useSearchBox'
+import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 export { SalesOrderFormView }
 import './sales.css'
 
@@ -131,6 +132,7 @@ export function SalesOrderListPage({
           ? 'AWAITING_PICKING'
           : (p.get('status') ?? ''),
     !drafts && (!closed || !invalidDates),
+    true,
   )
   const matches: SalesOrderRow[] = orders.length
     ? orders
@@ -536,6 +538,7 @@ function SalesOrderDetailContent() {
     {},
     revision,
     !!id && /^[1-9]\d*$/.test(id),
+    { live: true },
   )
   return (
     <>
@@ -1486,6 +1489,8 @@ function ExpectedReadyDate({
   const [value, setValue] = useState(order.expectedReadyDate ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // Review R-01 (#87): đang gõ ngày chưa lưu thì chặn tải lại, vì tải lại dựng lại cả màn và làm mất ngày đang gõ.
+  useLiveReloadPause(editable && value !== (order.expectedReadyDate ?? ''))
   const overdue =
     !!order.expectedReadyDate && order.expectedReadyDate < todayIso()
   if (!editable)
