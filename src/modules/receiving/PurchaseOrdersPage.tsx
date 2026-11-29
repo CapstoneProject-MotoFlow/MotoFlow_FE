@@ -368,6 +368,7 @@ export default function PurchaseOrdersPage() {
   const [error, setError] = useState('')
   const [liveRevision, setLiveRevision] = useState(0)
   const quietNext = useRef(false)
+  const appliedKey = useRef<string | undefined>(undefined)
   useLiveReload(() => {
     quietNext.current = true
     setLiveRevision((n) => n + 1)
@@ -442,7 +443,25 @@ export default function PurchaseOrdersPage() {
   }, [owner])
 
   useEffect(() => {
-    const quiet = quietNext.current
+    const key = JSON.stringify([
+      page,
+      query,
+      staff,
+      view,
+      supplierId,
+      manager,
+      revision,
+      owner,
+      storeId,
+      createdFrom,
+      createdTo,
+      dateRangeError,
+      drafts,
+      discrepancyView,
+      staffClosed,
+    ])
+    // Review R-02 (#88): chỉ tải im lặng khi bộ lọc/trang giống lượt tải thành công gần nhất.
+    const quiet = quietNext.current && appliedKey.current === key
     quietNext.current = false
     if (dateRangeError || drafts) return
     const controller = new AbortController()
@@ -460,7 +479,11 @@ export default function PurchaseOrdersPage() {
               signal: controller.signal,
             },
           )
-          if (!controller.signal.aborted) setAssignments(data)
+          if (!controller.signal.aborted) {
+            setAssignments(data)
+            appliedKey.current = key
+            setError('')
+          }
         } else {
           const { data } = await axiosClient.get<Page<Order>>(
             '/purchase-orders',
@@ -493,6 +516,8 @@ export default function PurchaseOrdersPage() {
           )
           if (controller.signal.aborted) return
           setOrders(data)
+          appliedKey.current = key
+          setError('')
           if (manager) {
             setSuppliers((previous) => {
               const known = new Map(previous.map((item) => [item.id, item]))

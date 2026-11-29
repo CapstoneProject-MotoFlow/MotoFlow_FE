@@ -56,13 +56,28 @@ export default function CaseListView({
 
   const [liveRevision, setLiveRevision] = useState(0)
   const quietNext = useRef(false)
+  const appliedKey = useRef<string | undefined>(undefined)
   useLiveReload(() => {
     quietNext.current = true
     setLiveRevision((n) => n + 1)
   })
 
   useEffect(() => {
-    const quiet = quietNext.current
+    const key = JSON.stringify([
+      page,
+      status,
+      decisionStatus,
+      scope.storeId,
+      purchaseOrderId,
+      invalidOrder,
+      supplierId,
+      productQuery,
+      fromDate,
+      toDate,
+      dateRangeError,
+    ])
+    // Review R-02 (#88): chỉ tải im lặng khi bộ lọc/trang giống lượt tải thành công gần nhất.
+    const quiet = quietNext.current && appliedKey.current === key
     quietNext.current = false
     if (invalidOrder || dateRangeError) return
     const controller = new AbortController()
@@ -90,6 +105,7 @@ export default function CaseListView({
         if (!controller.signal.aborted) {
           setRows(data.items)
           setTotal(data.totalItems)
+          appliedKey.current = key
           setError('')
         }
       } catch (failure) {

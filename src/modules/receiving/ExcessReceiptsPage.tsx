@@ -25,12 +25,15 @@ export default function ExcessReceiptsPage() {
   const [loading, setLoading] = useState(true)
   const [liveRevision, setLiveRevision] = useState(0)
   const quietNext = useRef(false)
+  const appliedKey = useRef<string | undefined>(undefined)
   useLiveReload(() => {
     quietNext.current = true
     setLiveRevision((n) => n + 1)
   })
   useEffect(() => {
-    const quiet = quietNext.current
+    const key = JSON.stringify([page])
+    // Review R-02 (#88): chỉ tải im lặng khi bộ lọc/trang giống lượt tải thành công gần nhất.
+    const quiet = quietNext.current && appliedKey.current === key
     quietNext.current = false
     const controller = new AbortController()
     const signal = controller.signal
@@ -46,6 +49,7 @@ export default function ExcessReceiptsPage() {
         })
         if (!signal.aborted) {
           setData(response.data)
+          appliedKey.current = key
           setError('')
         }
       } catch (error) {
