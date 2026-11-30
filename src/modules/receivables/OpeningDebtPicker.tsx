@@ -42,7 +42,7 @@ export default function OpeningDebtPicker({
     lock = useRef(false)
   const warehouse = scope.storeId
     ? scope.stores.find((store) => String(store.id) === scope.storeId)
-    : scope.stores.find((store) => store.central)
+    : scope.stores.find((store) => !store.central) ?? scope.stores[0]
   const [selectedStoreId, setSelectedStoreId] = useState(
     () => scope.storeId ?? '',
   )

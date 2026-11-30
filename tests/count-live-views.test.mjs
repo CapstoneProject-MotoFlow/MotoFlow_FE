@@ -110,7 +110,7 @@ test('live count screens respect blind counting and opening count roles', async 
         /Sổ sách|Chênh lệch|Giá trị|98765|98[.,]765|123[.,]?456[.,]?789/,
       )
       const detail = render(Detail, 'STAFF', dto)
-      assert.match(detail, /<td>0<\/td>/)
+      assert.match(detail, /<td[^>]*>0<\/td>/)
       assert.doesNotMatch(
         detail,
         /Sổ sách|Chênh lệch|Giá trị|98765|98[.,]765|123[.,]?456[.,]?789/,

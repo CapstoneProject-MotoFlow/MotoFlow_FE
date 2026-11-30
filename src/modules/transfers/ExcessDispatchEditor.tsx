@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useAuth } from '../../shared/hooks/useAuth'
+import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 import axiosClient from '../../shared/api/axiosClient'
 import { uploadAttachment } from '../../shared/api/upload'
 import FormDialog from '../../shared/ui/FormDialog'
@@ -30,6 +31,11 @@ export default function ExcessDispatchEditor({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     lock = useRef(false)
+  const dirty =
+    reason !== '' ||
+    files.length > 0 ||
+    Object.values(values).some((v) => v !== '')
+  useLiveReloadPause(dirty || busy || confirm)
   const valid =
     allowed &&
     lines.every(

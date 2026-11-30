@@ -413,8 +413,8 @@ export function ReceivableDetailPage() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id}>
-                      <td>{r.storeName}</td>
-                      <td>
+                      <td data-label="Cửa hàng">{r.storeName}</td>
+                      <td data-label="Nguồn">
                         {r.salesOrderId ? (
                           <Link to={'/sales-orders/' + r.salesOrderId}>
                             Đơn bán {documentCode('SO', r.salesOrderId)}
@@ -425,11 +425,11 @@ export function ReceivableDetailPage() {
                         {r.note && <small>{r.note}</small>}
                         <DebtEvidence files={r.evidence} />
                       </td>
-                      <td>
+                      <td data-label="Ngày ghi nợ">
                         {day(r.recognizedAt.slice(0, 10))}
                         <small>{r.recognizedBy}</small>
                       </td>
-                      <td className={r.overdue ? 'rv-overdue' : ''}>
+                      <td data-label="Hạn trả" className={r.overdue ? 'rv-overdue' : ''}>
                         {day(r.dueDate)}
                         {r.overdue && (
                           <small>
@@ -449,6 +449,7 @@ export function ReceivableDetailPage() {
                         )}
                       </td>
                       <td
+                        data-label="Số nợ"
                         title={
                           r.correctionAmount
                             ? 'Gồm điều chỉnh ' +
@@ -458,9 +459,9 @@ export function ReceivableDetailPage() {
                       >
                         {money.format(r.originalAmount + r.correctionAmount)}
                       </td>
-                      <td>{money.format(r.collectedAmount)}</td>
-                      <td>{money.format(r.remainingAmount)}</td>
-                      <td>
+                      <td data-label="Đã thu">{money.format(r.collectedAmount)}</td>
+                      <td data-label="Còn lại">{money.format(r.remainingAmount)}</td>
+                      <td data-label="Trạng thái">
                         <span className={'rv-badge rv-debt-' + r.status}>
                           {debtStatusLabels[r.status] ?? r.status}
                         </span>
@@ -508,22 +509,22 @@ export function ReceivableDetailPage() {
                   {(allPayments ? d.payments : d.payments.slice(0, 10)).map(
                     (p) => (
                       <tr key={p.id}>
-                        <td>#{p.id}</td>
-                        <td>
+                        <td data-label="Phiếu thu">#{p.id}</td>
+                        <td data-label="Lúc">
                           {dateTime(p.recordedAt)}
                           <small>{p.recordedBy}</small>
                         </td>
 
-                        <td>
+                        <td data-label="Hình thức">
                           {p.paymentMethod === 'CASH'
                             ? 'Tiền mặt'
                             : 'Chuyển khoản'}
                         </td>
-                        <td>
+                        <td data-label="Số tiền">
                           {money.format(p.amount)}
                           <small>{p.storeName}</small>
                         </td>
-                        <td>
+                        <td data-label="Trừ vào">
                           {p.allocations.map((a) => (
                             <small key={a.receivableId}>
                               {debtSource(d.debts, a.receivableId)}:{' '}
@@ -535,7 +536,7 @@ export function ReceivableDetailPage() {
                             </small>
                           ))}
                         </td>
-                        <td>
+                        <td data-label="Xác minh">
                           <span className="rv-badge">
                             {p.status === 'VERIFIED'
                               ? 'Đã xác minh'
@@ -544,7 +545,7 @@ export function ReceivableDetailPage() {
                                 : 'Chưa xác minh'}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Thao tác">
                           <button
                             type="button"
                             className="mf-btn mf-btn--secondary"

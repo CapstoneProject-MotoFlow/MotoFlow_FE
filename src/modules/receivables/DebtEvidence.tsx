@@ -33,9 +33,6 @@ export default function DebtEvidence({ files }: { files?: Evidence[] }) {
           </small>
         </div>
       ))}
-      <small>
-        Liên kết tải có thời hạn. Tải lại dữ liệu nếu liên kết hết hạn.
-      </small>
     </div>
   )
 }

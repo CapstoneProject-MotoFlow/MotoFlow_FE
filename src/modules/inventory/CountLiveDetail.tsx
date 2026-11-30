@@ -64,6 +64,7 @@ export default function CountLiveDetail() {
       { taskType: 'COUNTING', documentId: id },
       revision,
       manager && !!d,
+      { live: true },
     ),
     submitted = assignment.data?.current?.status === 'RESULT_SUBMITTED',
     open = d && ['DRAFT', 'COUNTING'].includes(d.status),
@@ -207,7 +208,7 @@ export default function CountLiveDetail() {
                   <dt>Người đếm</dt>
                   <dd>
                     {assignment.data?.current?.assigneeName ??
-                      (d.status === 'COMPLETED' ? 'Đã hoàn tất' : 'Chưa giao')}
+                      (d.status === 'COMPLETED' ? '—' : 'Chưa giao')}
                   </dd>
                 </div>
               )}
@@ -218,7 +219,9 @@ export default function CountLiveDetail() {
                 {d.request.reason}
               </p>
             )}
-            {c.recountReason && (
+            {c.recountReason &&
+              d.status !== 'COMPLETED' &&
+              d.status !== 'CANCELLED' && (
               <p className="count-unavailable">
                 Yêu cầu đếm lại: {c.recountReason}
               </p>
@@ -321,23 +324,23 @@ export default function CountLiveDetail() {
           )}
           <InventoryPanel title="Kết quả kiểm kê">
             <div className="stock-table-scroll">
-              <table className="stock-table">
+              <table className="stock-table count-result-table">
                 <thead>
                   <tr>
                     <th>Phụ tùng / Lô</th>
                     <th>Vị trí (khu – kệ)</th>
-                    {!staff && <th>Sổ sách</th>}
-                    <th>Số đếm</th>
-                    <th>Hư hỏng</th>
-                    {!staff && <th>Chênh lệch</th>}
+                    {!staff && <th className="mf-num">Sổ sách</th>}
+                    <th className="mf-num">Số đếm</th>
+                    <th className="mf-num">Hư hỏng</th>
+                    {!staff && <th className="mf-num">Chênh lệch</th>}
                     {!staff && <th>Lý do</th>}
-                    {scope.owner && <th>Giá trị chênh lệch</th>}
+                    {scope.owner && <th className="mf-num">Giá trị chênh lệch</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {d.lines.map((l) => (
                     <tr key={l.id}>
-                      <td>
+                      <td className="count-cell-name">
                         <ProductQuickView
                           productId={l.productId}
                           sku={l.sku}
@@ -359,29 +362,29 @@ export default function CountLiveDetail() {
                         )}
                         <CountLineTags line={l} blind={staff} />
                       </td>
-                      <td>{l.binLocation ?? l.storageArea ?? '—'}</td>
+                      <td data-label="Vị trí (khu – kệ)">{l.binLocation ?? l.storageArea ?? '—'}</td>
                       {!staff && (
-                        <td>
+                        <td className="mf-num" data-label="Sổ sách">
                           {/* Mục 6: chưa bắt đầu đếm thì BE chưa chốt sổ sách (đang là 0 mặc định). */}
                           {d.status === 'DRAFT' ? 'Chưa chốt' : (l.bookQty ?? '—')}
                         </td>
                       )}
-                      <td>{l.countedQty ?? 'Chưa đếm'}</td>
-                      <td>{l.damagedQty ?? 0}</td>
+                      <td className="mf-num" data-label="Số đếm">{l.countedQty ?? 'Chưa đếm'}</td>
+                      <td className="mf-num" data-label="Hư hỏng">{l.damagedQty ?? 0}</td>
                       {!staff && (
-                        <td>
+                        <td className="mf-num" data-label="Chênh lệch">
                           {d.status === 'DRAFT' ? '—' : (l.difference ?? '—')}
                         </td>
                       )}
                         {!staff && (
-                          <td>
+                          <td data-label="Lý do">
                             {l.reason ? (
                               <span className="count-reason-badge">{l.reason}</span>
                             ) : '—'}
                           </td>
                         )}
                       {scope.owner && (
-                        <td>
+                        <td className="mf-num" data-label="Giá trị chênh lệch">
                           {l.differenceValue == null
                             ? '—'
                             : money.format(l.differenceValue)}

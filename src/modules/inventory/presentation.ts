@@ -14,7 +14,7 @@ export const movementNames: Record<string, string> = {
   TRANSFER_RECEIPT: 'Nhận điều chuyển',
   TRANSFER_WRONG_ITEM: 'Nhận hàng giao sai điều chuyển',
   TRANSFER_SHORT_RETURNED: 'Không cần giao bù, trả lại kho gửi',
-  TRANSFER_RECEIPT_CORRECTED: 'Owner sửa: bên nhận kiểm sai',
+  TRANSFER_RECEIPT_CORRECTED: 'Chủ cửa hàng sửa: bên nhận kiểm sai',
   ADJUSTMENT: 'Điều chỉnh',
   COUNT_ADJUSTMENT: 'Điều chỉnh kiểm kê',
   OPENING_BALANCE: 'Tồn đầu kỳ',

@@ -106,7 +106,18 @@ export default function LocalizedFileInput({
         }}
       />
       <label className="localized-file-input-label" htmlFor={inputId}>
-        <span>{multiple && files.length ? 'Chọn thêm' : buttonText}</span>
+        <span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M10 3.5v9m0-9-3.5 3.5M10 3.5l3.5 3.5M4 13.5v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {multiple && files.length ? 'Chọn thêm' : buttonText}
+        </span>
         {/* Mục 8 (PM 19/11): không hiện tên tệp, chỉ báo số tệp đã chọn. */}
         <small>{files.length ? 'Đã chọn ' + files.length + ' tệp' : 'Chưa chọn tệp'}</small>
       </label>

@@ -253,3 +253,13 @@ a.bm-summary-card:hover {
   outline: 2px solid #858bff;
   outline-offset: 3px;
 }
+.mf-row-actions > .mf-btn.bm-work-btn {
+  border-color: #d6e0ff;
+  color: #3649e8;
+  background: #eef2ff;
+}
+.mf-row-actions > .mf-btn.bm-work-btn:hover:not(:disabled) {
+  border-color: var(--mf-primary);
+  color: #fff;
+  background: var(--mf-primary);
+}

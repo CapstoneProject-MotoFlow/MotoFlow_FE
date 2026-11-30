@@ -7,7 +7,11 @@
 import { useState, type FormEvent } from 'react'
 import FormDialog from '../../shared/ui/FormDialog'
 
-export type LotDates = { manufactureDate: string; expiryDate: string }
+export type LotDates = {
+  manufacturerLotNo: string
+  manufactureDate: string
+  expiryDate: string
+}
 
 export default function LotDatesDialog({
   sku,
@@ -22,48 +26,75 @@ export default function LotDatesDialog({
   onClose: () => void
   onSave: (dates: LotDates) => void
 }) {
+  const [manufacturerLotNo, setManufacturerLotNo] = useState(
+    value?.manufacturerLotNo ?? '',
+  )
   const [manufactureDate, setManufactureDate] = useState(
     value?.manufactureDate ?? '',
   )
   const [expiryDate, setExpiryDate] = useState(value?.expiryDate ?? '')
   const [error, setError] = useState('')
-  const hadDates = !!(value?.manufactureDate || value?.expiryDate)
+  const hadInfo = !!(
+    value?.manufacturerLotNo ||
+    value?.manufactureDate ||
+    value?.expiryDate
+  )
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     // Popup nằm trong cây React của form kiểm nhận: không để sự kiện submit lan ra form đó.
     event.stopPropagation()
-    if (!expiryDate) {
-      setError('Vui lòng nhập hạn dùng.')
+    const lotNo = manufacturerLotNo.trim()
+    if (!lotNo && !expiryDate && !manufactureDate) {
+      setError('Nhập số lô NSX hoặc hạn dùng.')
+      return
+    }
+    if (manufactureDate && !expiryDate) {
+      setError('Vui lòng nhập hạn dùng khi có ngày sản xuất.')
       return
     }
     if (manufactureDate && expiryDate < manufactureDate) {
       setError('Hạn dùng không được trước ngày sản xuất.')
       return
     }
-    onSave({ manufactureDate, expiryDate })
+    onSave({ manufacturerLotNo: lotNo, manufactureDate, expiryDate })
   }
 
   return (
     <FormDialog
-      title={'Hạn sử dụng · ' + sku}
+      title={'Thông tin lô & HSD · ' + sku}
       formId="receipt-lot-dates"
       submitLabel="Lưu"
       onClose={onClose}
       footerExtra={
-        hadDates && (
+        hadInfo && (
           <button
             type="button"
             className="secondary-button"
-            onClick={() => onSave({ manufactureDate: '', expiryDate: '' })}
+            onClick={() =>
+              onSave({ manufacturerLotNo: '', manufactureDate: '', expiryDate: '' })
+            }
           >
-            Bỏ hạn dùng
+            Xóa thông tin lô
           </button>
         )
       }
     >
       <form id="receipt-lot-dates" noValidate onSubmit={submit}>
         <p>{partName}</p>
+        <label>
+          Số lô NSX
+          <input
+            type="text"
+            maxLength={100}
+            placeholder="Ví dụ: LOT-2026-01"
+            value={manufacturerLotNo}
+            onChange={(event) => {
+              setManufacturerLotNo(event.target.value)
+              setError('')
+            }}
+          />
+        </label>
         <label>
           Ngày sản xuất
           <input
@@ -76,12 +107,9 @@ export default function LotDatesDialog({
           />
         </label>
         <label>
-          <span>
-            Hạn dùng <b aria-hidden="true">*</b>
-          </span>
+          <span>Hạn dùng</span>
           <input
             type="date"
-            required
             aria-invalid={!!error}
             value={expiryDate}
             onChange={(event) => {

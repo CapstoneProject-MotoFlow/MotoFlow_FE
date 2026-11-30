@@ -277,7 +277,7 @@ function CorrectionDialog({
     <FormDialog
       title={'Yêu cầu sửa chứng từ ' + row.number}
       formId="document-correction"
-      submitLabel={busy ? 'Đang xử lý…' : preview ? 'Gửi Owner duyệt' : 'Xem trước ảnh hưởng'}
+      submitLabel={busy ? 'Đang xử lý…' : preview ? 'Gửi chủ cửa hàng duyệt' : 'Xem trước ảnh hưởng'}
       busy={busy}
       submitDisabled={!isPayment && (!targets.length || correct === '')}
       onClose={onClose}
@@ -288,7 +288,7 @@ function CorrectionDialog({
         onSubmit={submit}
       >
         <p className="docs-note">
-          Chứng từ gốc được giữ để đối chiếu. Điều chỉnh được ghi vào ngày Owner
+          Chứng từ gốc được giữ để đối chiếu. Điều chỉnh được ghi vào ngày chủ cửa hàng
           duyệt trong kỳ đang mở.
         </p>
         {!isPayment && <label>

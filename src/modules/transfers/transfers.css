@@ -1608,3 +1608,38 @@ section .tf-info-banner {
     margin: 0 12px 12px;
   }
 }
+.tf-dispatch-table-wrap {
+  margin-bottom: 14px;
+  overflow-x: auto;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+}
+.tf-dispatch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tf-dispatch-table th {
+  padding: 9px 12px;
+  background: #f8fafc;
+  color: #526681;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.tf-dispatch-table td {
+  padding: 10px 12px;
+  border-top: 1px solid #edf0f4;
+  vertical-align: top;
+}
+.tf-dispatch-lot,
+.tf-dispatch-short {
+  display: block;
+  margin-top: 2px;
+  color: #526681;
+  font-size: 12px;
+}
+.tf-dispatch-short {
+  color: #b42318;
+}

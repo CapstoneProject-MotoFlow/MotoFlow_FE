@@ -1070,7 +1070,7 @@ export default function PurchaseOrdersPage() {
                       {owner && <th>Kho nhận</th>}
                       <th>Ngày lập</th>
                       <th>Giao dự kiến</th>
-                      {owner && <th>Giá trị</th>}
+                      {owner && <th className="mf-num">Giá trị</th>}
                       {manager && (
                         <>
                           <th>Hàng cần nhận</th>
@@ -1078,7 +1078,9 @@ export default function PurchaseOrdersPage() {
                         </>
                       )}
                       <th>Trạng thái</th>
-                      <th>{manager ? 'Thao tác' : 'Sai lệch chưa đóng'}</th>
+                      <th className={manager ? undefined : 'mf-num'}>
+                        {manager ? 'Thao tác' : 'Sai lệch chưa đóng'}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1116,7 +1118,7 @@ export default function PurchaseOrdersPage() {
                               {day(row.expectedArrival)}
                             </td>
                             {owner && (
-                              <td className="mf-nowrap">
+                              <td className="mf-nowrap mf-num">
                                 {row.orderedValue === null
                                   ? '—'
                                   : money.format(row.orderedValue)}
@@ -1131,7 +1133,7 @@ export default function PurchaseOrdersPage() {
                             <td>
                               <Status value={purchaseOrderDisplayStatus(row)} />
                             </td>
-                            <td>
+                            <td className={manager ? undefined : 'mf-num'}>
                               {manager ? (
                                 <div className="mf-row-actions">
                                   {receipt?.status ===

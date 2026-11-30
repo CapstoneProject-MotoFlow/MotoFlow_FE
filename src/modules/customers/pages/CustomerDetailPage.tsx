@@ -13,6 +13,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import axiosClient from '../../../shared/api/axiosClient'
 import CustomerForm from '../components/CustomerForm'
+import { CreditDialog } from '../../receivables/DebtDialog'
 import type { Customer } from '../types'
 import { apiMessage } from '../../suppliers/supplierService'
 import { documentCode } from '../../../shared/utils/documentCode'
@@ -101,6 +102,7 @@ export default function CustomerDetailPage() {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
+  const [creditOpen, setCreditOpen] = useState(false)
   const [revision, setRevision] = useState(0)
   const debtResource = useInventoryData<DebtDetail>(
     '/customers/' + id + '/debts',
@@ -330,15 +332,16 @@ export default function CustomerDetailPage() {
             <Link className="cp-button" to={`${base}/${id}/debts`}>
               Xem công nợ
             </Link>
-            {(owner || user?.role === 'BRANCH_MANAGER') && (
-              <Link
+            {owner && (
+              <button
+                type="button"
                 className="cp-button mf-btn mf-btn--secondary"
-                to={`/receivables/customers/${id}`}
+                onClick={() => setCreditOpen(true)}
               >
                 {c.creditStatus === 'ELIGIBLE'
-                  ? 'Quản lý quyền mua chịu'
+                  ? 'Thu hồi mua chịu'
                   : 'Cấp quyền mua chịu'}
-              </Link>
+              </button>
             )}
             {debtResource.error && (
               <small role="alert">{debtResource.error}</small>
@@ -347,6 +350,20 @@ export default function CustomerDetailPage() {
         </aside>
       </div>
 
+      {creditOpen && c && (
+        <CreditDialog
+          action={c.creditStatus === 'ELIGIBLE' ? 'revoke' : 'grant'}
+          data={{
+            customerId: c.id,
+            totalDebt: c.totalDebt,
+          }}
+          onClose={() => setCreditOpen(false)}
+          onSaved={() => {
+            setCreditOpen(false)
+            setRevision((value) => value + 1)
+          }}
+        />
+      )}
       {editing && (
         <CustomerForm
           customer={c}

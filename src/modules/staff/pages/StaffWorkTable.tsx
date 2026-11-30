@@ -80,7 +80,7 @@ export default function StaffWorkTable() {
       .map((s) => ({
         key: 's' + s.id,
         task: 'Lấy hàng đơn bán',
-        code: documentCode('DB', s.id),
+        code: documentCode('SO', s.id),
         description: s.customerName ?? 'Khách lẻ',
         assignedAt: null,
         due: null,

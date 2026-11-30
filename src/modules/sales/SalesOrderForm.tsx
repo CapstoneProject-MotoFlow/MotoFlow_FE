@@ -1518,7 +1518,7 @@ export function SalesOrderFormView({
                     disabled={busy}
                     title="Khách hẹn hôm khác mới lấy: cả đơn thành đơn chờ hàng, không giữ hàng; khi chuyển sang soạn mới kiểm tồn."
                   >
-                    {preorder ? '✓ Đặt trước' : 'Đặt trước'}
+                    {preorder ? '✓ Đang đặt trước' : 'Đặt trước'}
                   </button>
                 )}
                 {draftOrder && (

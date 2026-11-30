@@ -16,7 +16,8 @@ import ReceiptDocuments, { type ReceiptDocument } from './ReceiptDocuments'
 import PassAllButton from './PassAllButton'
 import InspectionNoteField from './InspectionNoteField'
 import { documentCode } from '../../shared/utils/documentCode'
-import { formatDate } from '../../shared/utils/format'
+import { formatDate, formatMoney } from '../../shared/utils/format'
+import { useLiveReloadPause, useQuietRefresh } from '../../shared/live/useLiveReload'
 import ProductQuickView from '../catalog/components/ProductQuickView'
 import './receiving.css'
 
@@ -36,6 +37,7 @@ type Line = {
   toStockQty: number
   excessQty: number
   excessDecision: string
+  unitPrice?: number | null
   manufacturerLotNo: string | null
   manufactureDate: string | null
   expiryDate: string | null
@@ -48,6 +50,7 @@ type Receipt = {
   deliveryDocumentNo: string | null
   arrivedAt: string
   recordedById: number | null
+  recordedByName?: string | null
   supplierName: string
   storeName: string
   status: string
@@ -100,6 +103,19 @@ export default function LiveReceiptPage({
       })
     return () => controller.abort()
   }, [id, validId, version])
+
+  useQuietRefresh((signal) => {
+    if (!validId) return
+    void axiosClient
+      .get<Receipt>('/goods-receipt-notes/' + id, { signal })
+      .then(({ data }) => {
+        if (!signal.aborted) {
+          setReceipt(data)
+          setError('')
+        }
+      })
+      .catch(() => {})
+  }, validId)
 
   return (
     <main className="dashboard-content receiving-page">
@@ -168,12 +184,16 @@ function ReceiptForm({
   const [counts, setCounts] = useState<Counts>({})
   const [inspectionNote, setInspectionNote] = useState(receipt.inspectionNote ?? '')
   const [lotDates, setLotDates] = useState<
-    Record<number, { manufactureDate: string; expiryDate: string }>
+    Record<
+      number,
+      { manufacturerLotNo: string; manufactureDate: string; expiryDate: string }
+    >
   >(() =>
     Object.fromEntries(
       receipt.lines.map((line) => [
         line.id,
         {
+          manufacturerLotNo: line.manufacturerLotNo ?? '',
           manufactureDate: line.manufactureDate ?? '',
           expiryDate: line.expiryDate ?? '',
         },
@@ -191,6 +211,43 @@ function ReceiptForm({
   const [error, setError] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [recountOpen, setRecountOpen] = useState(false)
+  const dirty =
+    Object.keys(counts).length > 0 ||
+    inspectionNote !== (receipt.inspectionNote ?? '') ||
+    arrivedAt !== (receipt.arrivedAt?.slice(0, 16) ?? '') ||
+    receipt.lines.some((line) => {
+      const info = lotDates[line.id]
+      return (
+        (info?.manufacturerLotNo ?? '') !== (line.manufacturerLotNo ?? '') ||
+        (info?.manufactureDate ?? '') !== (line.manufactureDate ?? '') ||
+        (info?.expiryDate ?? '') !== (line.expiryDate ?? '')
+      )
+    })
+  useLiveReloadPause(
+    dirty ||
+      saving ||
+      assignment ||
+      confirmOpen ||
+      recountOpen ||
+      lotDialog != null,
+  )
+  useEffect(() => {
+    if (dirty) return
+    setInspectionNote(receipt.inspectionNote ?? '')
+    setArrivedAt(receipt.arrivedAt?.slice(0, 16) ?? '')
+    setLotDates(
+      Object.fromEntries(
+        receipt.lines.map((line) => [
+          line.id,
+          {
+            manufacturerLotNo: line.manufacturerLotNo ?? '',
+            manufactureDate: line.manufactureDate ?? '',
+            expiryDate: line.expiryDate ?? '',
+          },
+        ]),
+      ),
+    )
+  }, [receipt, dirty])
   const editing =
     screen === 'inspection' && receipt.canRecord && receipt.lines.length > 0
   const reviewing = screen === 'excess' && receipt.canDecideExcess
@@ -308,7 +365,8 @@ function ReceiptForm({
                 Number(countValue(line, field)),
               ]),
             ),
-            manufacturerLotNo: line.manufacturerLotNo,
+            manufacturerLotNo:
+              lotDates[line.id]?.manufacturerLotNo.trim() || null,
             manufactureDate: lotDates[line.id]?.manufactureDate || null,
             expiryDate: lotDates[line.id]?.expiryDate || null,
           })),
@@ -383,7 +441,7 @@ function ReceiptForm({
               </div>
               <div>
                 <dt>Người kiểm nhận</dt>
-                <dd>{receipt.assignee?.fullName ?? '—'}</dd>
+                <dd>{receipt.assignee?.fullName ?? receipt.recordedByName ?? '—'}</dd>
               </div>
             </>
           )}
@@ -405,7 +463,7 @@ function ReceiptForm({
             </div>
           </div>
         )}
-        {receipt.recountReason && (
+        {receipt.recountReason && receipt.status !== 'CONFIRMED' && (
           <p>Yêu cầu kiểm lại: {receipt.recountReason}</p>
         )}
         {editing ? (
@@ -467,9 +525,13 @@ function ReceiptForm({
             <thead>
               <tr>
                 <th>Phụ tùng</th>
-                <th>Còn chờ nhận</th>
+                <th className="mf-num">Còn chờ nhận</th>
                 {[...inspectionCountFields, ...inspectionResultFields].map(
-                  ([field, label]) => <th key={field}>{label}</th>,
+                  ([field, label]) => (
+                    <th key={field} className="mf-num">
+                      {label}
+                    </th>
+                  ),
                 )}
                 {editing && <th>Đạt đủ</th>}
                 {reviewing && <th>Quyết định</th>}
@@ -481,6 +543,7 @@ function ReceiptForm({
                 const dates = editing
                   ? lotDates[line.id]
                   : {
+                      manufacturerLotNo: line.manufacturerLotNo ?? '',
                       manufactureDate: line.manufactureDate ?? '',
                       expiryDate: line.expiryDate ?? '',
                     }
@@ -516,7 +579,7 @@ function ReceiptForm({
                     }
                   >
                     <td>
-                      {/* Mục 9 (PM 19/11): tạm ẩn cột NSX/HSD; nhập qua nút "Có HSD", ghi ngày trong cửa sổ chi tiết. */}
+                      {/* Mục 9 (PM 19/11): tạm ẩn cột NSX/HSD; nhập qua nút "Lô / HSD", ghi ngày trong cửa sổ chi tiết. */}
                       <ProductQuickView
                         productId={line.productId}
                         sku={line.sku}
@@ -524,6 +587,12 @@ function ReceiptForm({
                         extraFacts={[
                           ...(editing && line.binLocation
                             ? [['Kệ', line.binLocation] as [string, string]]
+                            : []),
+                          ...(user?.role === 'OWNER' && line.unitPrice != null
+                            ? [['Đơn giá nhập', formatMoney(line.unitPrice)] as [string, string]]
+                            : []),
+                          ...(dates?.manufacturerLotNo
+                            ? [['Số lô NSX', dates.manufacturerLotNo] as [string, string]]
                             : []),
                           ...(dates?.manufactureDate
                             ? [['NSX', formatDate(dates.manufactureDate)] as [string, string]]
@@ -542,17 +611,19 @@ function ReceiptForm({
                         <button
                           type="button"
                           className="mf-btn mf-btn--sm receiving-lot-button"
-                          aria-label={'Nhập hạn sử dụng ' + line.sku}
+                          aria-label={'Nhập lô và hạn sử dụng ' + line.sku}
                           disabled={saving}
                           onClick={() => setLotDialog(line.id)}
                         >
-                          {dates?.expiryDate ? 'Sửa HSD' : 'Có HSD'}
+                          {dates?.manufacturerLotNo || dates?.expiryDate
+                            ? 'Sửa lô / HSD'
+                            : 'Lô / HSD'}
                         </button>
                       )}
                     </td>
-                    <td>{line.expectedQty ?? '—'}</td>
+                    <td className="mf-num">{line.expectedQty ?? '—'}</td>
                     {inspectionCountFields.map(([field, label]) => (
-                      <td key={field}>
+                      <td key={field} className={editing ? undefined : 'mf-num'}>
                         {editing ? (
                           <input
                             type="number"
@@ -578,7 +649,9 @@ function ReceiptForm({
                       </td>
                     ))}
                     {inspectionResultFields.map(([field]) => (
-                      <td key={field}>{result?.[field] ?? '—'}</td>
+                      <td key={field} className="mf-num">
+                        {result?.[field] ?? '—'}
+                      </td>
                     ))}
                     {editing && (
                       <td>

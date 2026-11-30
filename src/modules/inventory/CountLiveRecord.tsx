@@ -1,8 +1,9 @@
 import PageBackLink from '../../shared/ui/PageBackLink'
 import LocalizedFileInput from '../../shared/ui/LocalizedFileInput'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useParams } from 'react-router-dom'
+import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 import { useInventoryData, useInventoryScope, inventoryError } from './api'
 import { InventoryHeader, InventoryPanel, InventoryNotice } from './components'
 import { countFromDto, type CountDto } from './countApi'
@@ -29,7 +30,9 @@ export default function CountLiveRecord() {
   const { id } = useParams(),
     scope = useInventoryScope(),
     [revision, setRevision] = useState(0),
-    r = useInventoryData<CountDto>('/stock-counts/' + id, {}, revision, !!id)
+    r = useInventoryData<CountDto>('/stock-counts/' + id, {}, revision, !!id, {
+      live: true,
+    })
   return (
     <main className="inventory-workspace count-workspace">
       <PageBackLink to={'/stock-counts/' + id} />
@@ -93,10 +96,50 @@ function OpeningEditor({
   const lock = useRef(false)
   // Chỉ BM đọc được /warehouse-tasks; Staff chỉ mở được phiếu mình được giao, BE chặn phần còn lại (MSG05).
   const assignment = useInventoryData<Assignment & { current: { assigneeId: number; assigneeName: string; status: string } | null }>(
-    '/warehouse-tasks', { taskType: 'COUNTING', documentId: data.id }, 0, manager,
+    '/warehouse-tasks', { taskType: 'COUNTING', documentId: data.id }, 0, manager, { live: true },
   )
   const allowed = !manager || assignment.data?.current?.assigneeId === userId
   const alreadySent = sent || assignment.data?.current?.status === 'RESULT_SUBMITTED'
+  const openingDirty =
+    confirmed ||
+    rows.length !== data.lines.length ||
+    rows.some((row, index) => {
+      const line = data.lines[index]
+      return (
+        !line ||
+        row.product.id !== line.productId ||
+        row.expiryDate !== (line.expiryDate ?? '') ||
+        row.countedQty !== (line.countedQty == null ? '' : String(line.countedQty)) ||
+        row.damagedQty !== String(line.damagedQty ?? 0)
+      )
+    })
+  useLiveReloadPause(!alreadySent && (openingDirty || busy))
+  const recountFingerprint =
+    data.status +
+    '|' +
+    data.lines
+      .filter((l) => l.recountRequested)
+      .map((l) => l.id + ':' + (l.recountReason ?? ''))
+      .join(',')
+  const prevFingerprint = useRef(recountFingerprint)
+  useEffect(() => {
+    if (prevFingerprint.current === recountFingerprint) return
+    prevFingerprint.current = recountFingerprint
+    if (!alreadySent && openingDirty) return
+    setSent(false)
+    setConfirmed(false)
+    setBlocked(false)
+    setNotice('')
+    setRows(
+      data.lines.map((line) => ({
+        key: String(line.id),
+        product: { id: line.productId, sku: line.sku, partName: line.partName },
+        expiryDate: line.expiryDate ?? '',
+        countedQty: line.countedQty == null ? '' : String(line.countedQty),
+        damagedQty: String(line.damagedQty ?? 0),
+      })),
+    )
+  }, [recountFingerprint, alreadySent, openingDirty, data.lines])
   const editable = data.status === 'COUNTING' && !data.awaitingBookQuantities && allowed && !alreadySent && !blocked
   const valid = rows.length > 0 && rows.every((row, index) => {
     const quantity = Number(row.countedQty)
@@ -129,6 +172,7 @@ function OpeningEditor({
       if (action === 'submit') {
         await axiosClient.post(`/stock-counts/${data.id}/submit`)
         // Không nạp lại phiếu: trạng thái vẫn COUNTING nên form sẽ mở lại; giữ khóa tại chỗ như màn đếm thường.
+        setConfirmed(false)
         setSent(true)
         setNotice('Đã gửi số đếm đầu kỳ cho quản lý xác nhận.')
         refreshNotifications()
@@ -240,11 +284,50 @@ function Editor({
     { taskType: 'COUNTING', documentId: data.id },
     0,
     manager,
+    { live: true },
   )
   const allowed = !manager || assignment.data?.current?.assigneeId === userId,
     alreadySent =
-      sent || assignment.data?.current?.status === 'RESULT_SUBMITTED',
-    needsStart = data.status === 'DRAFT' || data.awaitingBookQuantities,
+      sent || assignment.data?.current?.status === 'RESULT_SUBMITTED'
+  const dirty =
+    confirmed ||
+    rows.some(
+      (l) =>
+        (values[l.id] ?? '') !== (l.countedQty == null ? '' : String(l.countedQty)) ||
+        (damagedValues[l.id] ?? '0') !== String(l.damagedQty ?? 0),
+    )
+  useLiveReloadPause(!alreadySent && (dirty || busy || importing))
+  const recountFingerprint =
+    data.status +
+    '|' +
+    data.lines
+      .filter((l) => l.recountRequested)
+      .map((l) => l.id + ':' + (l.recountReason ?? ''))
+      .join(',')
+  const prevFingerprint = useRef(recountFingerprint)
+  useEffect(() => {
+    if (prevFingerprint.current === recountFingerprint) return
+    prevFingerprint.current = recountFingerprint
+    if (!alreadySent && dirty) return
+    setSent(false)
+    setConfirmed(false)
+    setBlocked(false)
+    setNotice('')
+    setValues(
+      Object.fromEntries(
+        rows.map((l) => [
+          l.id,
+          l.countedQty == null ? '' : String(l.countedQty),
+        ]),
+      ),
+    )
+    setDamagedValues(
+      Object.fromEntries(
+        rows.map((line) => [line.id, String(line.damagedQty ?? 0)]),
+      ),
+    )
+  }, [recountFingerprint, alreadySent, dirty, rows])
+  const needsStart = data.status === 'DRAFT' || data.awaitingBookQuantities,
     editable =
       data.status === 'COUNTING' &&
       !needsStart &&
@@ -294,6 +377,7 @@ function Editor({
           action === 'submit' ? body : undefined,
         )
       if (action === 'submit') {
+        setConfirmed(false)
         setSent(true)
         refreshNotifications()
       } else if (action === 'start') onSaved()

@@ -188,19 +188,28 @@
   vertical-align: middle;
 }
 .accounts-table.account-list-table {
-  --account-meta-width: 7rem;
-  --account-actions-width: 19rem;
+  --account-meta-width: 6rem;
+  --account-actions-width: 16.25rem;
   --account-data-width: calc(
     100% - 2 * var(--account-meta-width) - var(--account-actions-width)
   );
-  width: max(100%, 64rem);
+  width: max(100%, 58rem);
   table-layout: fixed;
 }
+.account-list-table th,
+.account-list-table td {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.account-list-table th:first-child,
+.account-list-table td:first-child {
+  padding-left: 16px;
+}
 .account-list-table th:nth-child(1) {
-  width: calc(var(--account-data-width) * 0.26);
+  width: calc(var(--account-data-width) * 0.25);
 }
 .account-list-table th:nth-child(2) {
-  width: calc(var(--account-data-width) * 0.2);
+  width: calc(var(--account-data-width) * 0.18);
 }
 .account-list-table th:nth-child(3) {
   width: calc(var(--account-data-width) * 0.23);
@@ -214,7 +223,14 @@
   text-align: center;
 }
 .account-list-table td {
+  overflow-wrap: break-word;
+}
+.account-list-table td:nth-child(4) small {
   overflow-wrap: anywhere;
+}
+.account-row-actions > .mf-btn.mf-btn {
+  padding: 0 9px;
+  font-size: 12.5px;
 }
 .accounts-table td strong {
   display: block;

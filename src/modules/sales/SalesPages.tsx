@@ -741,11 +741,6 @@ export function SalesOrderDetailView({
                         >
                           Ghi nhận bán chịu
                         </button>
-                        {creditReason && (
-                          <small className="sales-action-reason">
-                            {creditReason}
-                          </small>
-                        )}
                         </>
                       )}
                     {(order.actions?.canCancel ?? mayCancel(order)) && (
@@ -804,6 +799,9 @@ export function SalesOrderDetailView({
                 )}
               </div>
             </div>
+            {creditReason && (
+              <small className="sales-action-reason">{creditReason}</small>
+            )}
             {order?.status === 'AWAITING_STOCK' && (
               <div className="sales-awaiting-stock-note" role="status">
                 <p>
@@ -1257,7 +1255,7 @@ export function RecordPickedView({
                         l.picked === l.requested ? 'sales-pick-complete' : ''
                       }
                     >
-                      <td>
+                      <td className="sales-pick-cell-name">
                         <ProductQuickView
                           productId={l.productId}
                           sku={l.sku}
@@ -1268,10 +1266,10 @@ export function RecordPickedView({
                           ]}
                         />
                       </td>
-                      <td>
+                      <td data-label="Số yêu cầu">
                         <strong>{l.requested}</strong>
                       </td>
-                      <td>
+                      <td data-label={awaitingStock ? 'Lấy ngay' : 'Đã lấy'}>
                         <input
                           disabled={!editable}
                           aria-label={
@@ -1313,11 +1311,11 @@ export function RecordPickedView({
                           )}
                       </td>
                       {awaitingStock && (
-                        <td>
+                        <td data-label="Lấy sau">
                           {Math.max(0, l.requested - (l.picked ?? 0))}
                         </td>
                       )}
-                      <td>
+                      <td data-label="Lấy đủ">
                         <input
                           disabled={!editable}
                           type="checkbox"
@@ -1340,7 +1338,7 @@ export function RecordPickedView({
                           }
                         />
                       </td>
-                      <td className="sales-pick-note">
+                      <td className="sales-pick-note" data-label="Ghi chú">
                         {/* Ô Ghi chú cho từng dòng: bắt buộc khi lấy thiếu (lý do thiếu), không bắt buộc khi lấy đủ. */}
                         <input
                           disabled={!editable || busy}

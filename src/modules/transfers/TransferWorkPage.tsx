@@ -11,7 +11,9 @@ import {
   WRONG_ITEM_TIP,
 } from './transferRules'
 import { dateTime } from '../inventory/presentation'
-import { useRef, useState, type ReactNode } from 'react'
+import { formatDate } from '../../shared/utils/format'
+import { useLiveReloadPause } from '../../shared/live/useLiveReload'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import InspectionNoteField from '../receiving/InspectionNoteField'
@@ -57,18 +59,21 @@ export default function TransferWorkPage({
       {},
       revision,
       mode === 'prepare',
+      { live: true },
     ),
     receipt = useInventoryData<Receipt>(
       `/transfer-orders/${id}/receipts/${receiptId}`,
       {},
       revision,
       mode === 'receipt',
+      { live: true },
     ),
     order = useInventoryData<Transfer>(
       `/transfer-orders/${id}`,
       {},
       revision,
       mode !== 'prepare',
+      { live: true },
     )
   // Vừa bấm "Hàng đã đến" ở lệnh điều chuyển: mở ngay hộp giao việc kiểm nhận (như phiếu nhập từ nhà cung cấp).
   const assignNow =
@@ -100,6 +105,7 @@ export default function TransferWorkPage({
       (mode === 'receipt' &&
         managesReceipt &&
         receiptAcceptsResult(receipt.data?.status)),
+    { live: true },
   )
   const assignmentControl = assignment.data?.canAssign ? (
     <AssignmentControl
@@ -242,6 +248,44 @@ function AssignmentControl({
     </>
   )
 }
+type WorkLine =
+  | Preparation['lines'][number]
+  | Receipt['lines'][number]
+  | Transfer['lines'][number]
+
+function buildInitialWorkValues(lines: WorkLine[], mode: string) {
+  return Object.fromEntries(
+    lines.map((l) => [
+      l.productId,
+      {
+        qty:
+          mode === 'extra'
+            ? 0
+            : 'preparedQty' in l
+              ? (l.preparedQty ?? 0)
+              : 'passedQty' in l
+                ? l.passedQty
+                : 0,
+        // PM 23/11: phiếu đã gửi hiện đủ số hỏng đã ghi, kể cả phần vượt số xuất.
+        damaged:
+          'damagedQty' in l
+            ? (l.damagedQty ?? 0) +
+              ('damagedBeyondQty' in l ? (l.damagedBeyondQty ?? 0) : 0)
+            : 0,
+        wrong: 'wrongItemQty' in l ? (l.wrongItemQty ?? 0) : 0,
+        reason:
+          mode === 'prepare' &&
+          'plannedQty' in l &&
+          ('preparedQty' in l ? (l.preparedQty ?? 0) : 0) >= l.plannedQty
+            ? ''
+            : 'shortReason' in l
+              ? (l.shortReason ?? '')
+              : '',
+      },
+    ]),
+  )
+}
+
 function WorkEditor({
   preparation,
   receipt,
@@ -275,38 +319,7 @@ function WorkEditor({
         wrong: number
         reason: string
       }>
-    >(() =>
-      Object.fromEntries(
-        lines.map((l) => [
-          l.productId,
-          {
-            qty:
-              mode === 'extra'
-                ? 0
-                : 'preparedQty' in l
-                  ? (l.preparedQty ?? 0)
-                  : 'passedQty' in l
-                    ? l.passedQty
-                    : 0,
-            // PM 23/11: phiếu đã gửi hiện đủ số hỏng đã ghi, kể cả phần vượt số xuất.
-            damaged:
-              'damagedQty' in l
-                ? (l.damagedQty ?? 0) +
-                  ('damagedBeyondQty' in l ? (l.damagedBeyondQty ?? 0) : 0)
-                : 0,
-            wrong: 'wrongItemQty' in l ? (l.wrongItemQty ?? 0) : 0,
-            reason:
-              mode === 'prepare' &&
-              'plannedQty' in l &&
-              ('preparedQty' in l ? (l.preparedQty ?? 0) : 0) >= l.plannedQty
-                ? ''
-                : 'shortReason' in l
-                  ? (l.shortReason ?? '')
-                  : '',
-          },
-        ]),
-      ),
-    ),
+    >(() => buildInitialWorkValues(lines, mode)),
     [files, setFiles] = useState<File[]>([]),
     [inspectionNote, setInspectionNote] = useState(receipt?.inspectionNote ?? ''),
     [noteTouched, setNoteTouched] = useState(false),
@@ -315,6 +328,33 @@ function WorkEditor({
     [action, setAction] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const serverSnapshot = buildInitialWorkValues(lines, mode)
+  const dirty =
+    files.length > 0 ||
+    reason !== '' ||
+    inspectionNote !== (receipt?.inspectionNote ?? '') ||
+    lines.some((l) => {
+      const cur = values[l.productId]
+      const srv = serverSnapshot[l.productId]
+      return (
+        !cur ||
+        !srv ||
+        cur.qty !== srv.qty ||
+        cur.damaged !== srv.damaged ||
+        cur.wrong !== srv.wrong ||
+        cur.reason !== srv.reason
+      )
+    })
+  useLiveReloadPause(dirty || busy || !!action)
+  useEffect(() => {
+    if (dirty) return
+    const nextLines =
+      preparation?.lines ??
+      receipt?.lines ??
+      order!.lines.filter((l) => (l.extraReceivedQty ?? 0) > 0)
+    setValues(buildInitialWorkValues(nextLines, mode))
+    setInspectionNote(receipt?.inspectionNote ?? '')
+  }, [preparation, receipt, order, mode, dirty])
   const lock = useRef(false),
     bm = scope.user?.role === 'BRANCH_MANAGER',
     resultSubmitted =
@@ -537,7 +577,7 @@ function WorkEditor({
         )}
         {bm && receipt?.submittedAt && receipt.recordedBy === scope.user?.id && (
           <p className="tf-info-banner" role="status">
-            Bạn tự kiểm nhận; Owner sẽ được báo để xác nhận kết quả.
+            Bạn tự kiểm nhận; Chủ cửa hàng sẽ được báo để xác nhận kết quả.
           </p>
         )}
         {preparation && !preparedByOther && (
@@ -733,7 +773,7 @@ function WorkEditor({
                                   (lot) =>
                                     [
                                       'Lô gợi ý lấy',
-                                      `${lot.manufacturerLotNo ?? lot.lotId} · Lấy ${lot.takeQty} · Hạn ${lot.expiryDate ?? 'Không có'}`,
+                                      `${lot.manufacturerLotNo ?? lot.lotId} · Lấy ${lot.takeQty} · Hạn ${lot.expiryDate ? formatDate(lot.expiryDate) : 'Không có'}`,
                                     ] as [string, string],
                                 )
                               : undefined
