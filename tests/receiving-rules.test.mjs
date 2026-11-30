@@ -77,8 +77,26 @@ test('supplier inspection separates document shortages from excess against outst
     wrongItemQty: 1,
     damagedQty: 2,
     passedQty: 7,
-    shortQty: 2,
+    shortQty: 3,
     excessQty: 2,
+  })
+  assert.deepEqual(inspectionResult(['7', '8', '3', '3'], 7), {
+    documentQty: 7,
+    deliveredQty: 8,
+    wrongItemQty: 3,
+    damagedQty: 3,
+    passedQty: 2,
+    shortQty: 2,
+    excessQty: 0,
+  })
+  assert.deepEqual(inspectionResult(['8', '12', '4', '3'], 8), {
+    documentQty: 8,
+    deliveredQty: 12,
+    wrongItemQty: 4,
+    damagedQty: 3,
+    passedQty: 5,
+    shortQty: 0,
+    excessQty: 0,
   })
   assert.equal(inspectionResult(['', '0', '0', '0'], 5), null)
   assert.equal(inspectionResult(['12', '2', '1', '2'], 5), null)
