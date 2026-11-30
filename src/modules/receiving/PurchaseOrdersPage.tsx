@@ -61,6 +61,7 @@ type Order = {
     openCaseCount: number
     lastDeliveredAt: string | null
     shortQty: number
+    documentShortQty?: number
     wrongItemQty: number
     damagedQty: number
   } | null
@@ -125,6 +126,7 @@ type Detail = Order & {
     sku?: string
     partName: string
     shortQty: number
+    documentShortQty?: number
     wrongItemQty: number
     damagedQty: number
     rejectedExcessQty: number
@@ -1512,7 +1514,7 @@ function PurchaseOrderDetail({ id }: { id?: string }) {
                         <span className="receiving-discrepancy-chips">
                           {(
                             [
-                              ['Thiếu', row.shortQty],
+                              ['Thiếu', row.documentShortQty ?? row.shortQty],
                               ['Giao sai', row.wrongItemQty],
                               ['Hỏng', row.damagedQty],
                               ['Thừa từ chối', row.rejectedExcessQty],
