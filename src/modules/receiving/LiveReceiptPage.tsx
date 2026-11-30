@@ -533,12 +533,6 @@ function ReceiptForm({
                     </th>
                   ),
                 )}
-                {user?.role === 'OWNER' && !editing && (
-                  <>
-                    <th className="mf-num">Đơn giá</th>
-                    <th>Lô / NSX / HSD</th>
-                  </>
-                )}
                 {editing && <th>Đạt đủ</th>}
                 {reviewing && <th>Quyết định</th>}
               </tr>
@@ -593,6 +587,9 @@ function ReceiptForm({
                         extraFacts={[
                           ...(editing && line.binLocation
                             ? [['Kệ', line.binLocation] as [string, string]]
+                            : []),
+                          ...(user?.role === 'OWNER' && line.unitPrice != null
+                            ? [['Đơn giá nhập', formatMoney(line.unitPrice)] as [string, string]]
                             : []),
                           ...(dates?.manufacturerLotNo
                             ? [['Số lô NSX', dates.manufacturerLotNo] as [string, string]]
@@ -656,35 +653,6 @@ function ReceiptForm({
                         {result?.[field] ?? '—'}
                       </td>
                     ))}
-                    {user?.role === 'OWNER' && !editing && (
-                      <>
-                        <td className="mf-num">{formatMoney(line.unitPrice)}</td>
-                        <td>
-                          {dates?.manufacturerLotNo ||
-                          dates?.manufactureDate ||
-                          dates?.expiryDate ? (
-                            <>
-                              <span>{dates.manufacturerLotNo || '—'}</span>
-                              {(dates.manufactureDate || dates.expiryDate) && (
-                                <small>
-                                  {dates.manufactureDate
-                                    ? 'NSX ' + formatDate(dates.manufactureDate)
-                                    : ''}
-                                  {dates.manufactureDate && dates.expiryDate
-                                    ? ' · '
-                                    : ''}
-                                  {dates.expiryDate
-                                    ? 'HSD ' + formatDate(dates.expiryDate)
-                                    : ''}
-                                </small>
-                              )}
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                      </>
-                    )}
                     {editing && (
                       <td>
                         <PassAllButton
