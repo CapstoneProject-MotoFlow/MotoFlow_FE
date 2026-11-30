@@ -679,11 +679,64 @@
     gap: 8px;
   }
   .sales-pick-screen .stock-table {
-    min-width: 580px;
+    min-width: 0 !important;
   }
-  .sales-pick-screen .stock-table td,
-  .sales-pick-screen .stock-table th {
-    padding: 12px 14px;
+  .sales-pick-screen .stock-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sales-pick-screen .stock-table,
+  .sales-pick-screen .stock-table tbody {
+    display: block;
+  }
+  .sales-pick-screen .stock-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 14px;
+    border-bottom: 1px solid #eaecf0;
+  }
+  .sales-pick-screen .stock-table td {
+    display: block;
+    width: auto !important;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left !important;
+  }
+  .sales-pick-screen .stock-table td.sales-pick-cell-name,
+  .sales-pick-screen .stock-table td.sales-pick-note {
+    grid-column: 1 / -1;
+  }
+  .sales-pick-screen .stock-table td[data-label]::before {
+    display: block;
+    margin-bottom: 4px;
+    color: #667085;
+    font-size: 12px;
+    content: attr(data-label);
+  }
+  .sales-pick-screen .stock-table td input[type='number'] {
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+  }
+  .sales-pick-screen .stock-table td.sales-pick-note input {
+    min-width: 0 !important;
+    min-height: 44px;
+  }
+}
+.sales-detail-overview > .sales-action-reason {
+  display: block;
+  margin: 6px 0 0;
+  text-align: right;
+}
+@media (max-width: 720px) {
+  .sales-detail-overview > .sales-action-reason {
+    text-align: left;
   }
 }
 .sales-workspace:has(.sales-unmet) {
@@ -1928,6 +1981,7 @@
   color: #fff;
   border-color: var(--mf-primary);
   background: var(--mf-primary);
+  box-shadow: 0 0 0 3px #4b5eff26;
 }
 .pos-draft-actions .pos-draft-delete {
   background: #fff;

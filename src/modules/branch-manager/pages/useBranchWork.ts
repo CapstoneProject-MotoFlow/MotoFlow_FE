@@ -133,7 +133,7 @@ export function useBranchWork(coordinator: boolean) {
       { live: true },
     )
   const work: Work[] = [
-    ...saleWork(sales.data?.items ?? [], (id) => documentCode('DB', id)),
+    ...saleWork(sales.data?.items ?? [], (id) => documentCode('SO', id)),
     ...(purchaseOrders.data?.items ?? []).map((order) => ({
       key: 'po' + order.id,
       code: purchaseOrderCode(order.id),

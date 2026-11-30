@@ -28,7 +28,7 @@ export const adjustmentTypes: Record<string, string> = {
 
 export const adjustmentStatuses: Record<string, string> = {
   DRAFT: 'Nháp',
-  PENDING: 'Chờ Owner duyệt',
+  PENDING: 'Chờ chủ cửa hàng duyệt',
   APPROVED: 'Đã duyệt, chờ áp dụng',
   APPLIED: 'Đã áp dụng',
   REJECTED: 'Đã từ chối',

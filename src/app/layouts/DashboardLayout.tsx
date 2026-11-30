@@ -11,7 +11,7 @@ import OwnerSidebarNav from './OwnerSidebarNav'
 import PageErrorBoundary from './PageErrorBoundary'
 import './layouts.css'
 import { HeaderSearchTarget } from '../../shared/ui/HeaderSearchTarget'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../shared/hooks/useAuth'
 import { useNotificationPoller } from '../../modules/notifications/useNotificationPoller'
@@ -282,7 +282,17 @@ export default function DashboardLayout() {
         )}
         <HeaderSearchTarget.Provider value={searchTarget}>
           <PageErrorBoundary key={location.pathname}>
-            <Outlet />
+            <Suspense
+              fallback={
+                <div className="dashboard-content">
+                  <p className="empty-state" role="status">
+                    Đang tải trang…
+                  </p>
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </PageErrorBoundary>
         </HeaderSearchTarget.Provider>
       </div>

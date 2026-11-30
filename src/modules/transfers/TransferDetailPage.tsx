@@ -8,6 +8,7 @@ import CardHead, { HeadButton, type HeadAction } from './CardHead'
 import DebtEvidence from '../receivables/DebtEvidence'
 import { canCoordinateTransfers } from '../../shared/utils/roles'
 import { dateTime } from '../inventory/presentation'
+import { formatDate } from '../../shared/utils/format'
 import CoordinationAction from './CoordinationAction'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -892,7 +893,7 @@ export default function TransferDetailPage() {
                               ?.sku
                           }
                         </td>
-                        <td>{l.expiryDate ?? 'Không có'}</td>
+                        <td>{l.expiryDate ? formatDate(l.expiryDate) : 'Không có'}</td>
                         <td>{l.quantity}</td>
                         {scope.owner && (
                           <td>
@@ -1019,21 +1020,53 @@ export default function TransferDetailPage() {
                 loading={dispatch.loading || closing.loading}
                 error={dispatch.error || closing.error}
               />
-              {action === 'dispatch' &&
-                dispatch.data?.lines.map((l) => (
-                  <p key={l.productId}>
-                    {l.sku} · Kế hoạch {l.plannedQty} · Đã soạn{' '}
-                    {l.preparedQty ?? 0} · Thiếu {l.shortageQty ?? 0} · Tồn khả
-                    dụng {l.sellableQty}
-                    {l.lots?.map((lot) => (
-                      <small key={lot.lotId}>
-                        {' '}
-                        Lô {lot.manufacturerLotNo ?? lot.lotId}: lấy{' '}
-                        {lot.takeQty}, hạn {lot.expiryDate ?? 'không có'}
-                      </small>
-                    ))}
-                  </p>
-                ))}
+              {action === 'dispatch' && dispatch.data && (
+                <div className="tf-dispatch-table-wrap">
+                  <table className="tf-dispatch-table">
+                    <thead>
+                      <tr>
+                        <th>Phụ tùng</th>
+                        <th className="mf-num">Kế hoạch / Soạn</th>
+                        <th className="mf-num">Tồn khả dụng</th>
+                        <th>Lô xuất &amp; HSD</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dispatch.data.lines.map((l) => (
+                        <tr key={l.productId}>
+                          <td>
+                            <strong>{l.sku}</strong>
+                            {(l.shortageQty ?? 0) > 0 && (
+                              <small className="tf-dispatch-short">
+                                Thiếu {l.shortageQty}
+                              </small>
+                            )}
+                          </td>
+                          <td className="mf-num">
+                            {l.plannedQty} / {l.preparedQty ?? 0}
+                          </td>
+                          <td className="mf-num">{l.sellableQty}</td>
+                          <td>
+                            {l.lots?.length ? (
+                              l.lots.map((lot) => (
+                                <small key={lot.lotId} className="tf-dispatch-lot">
+                                  Lô {lot.manufacturerLotNo ?? lot.lotId}: lấy{' '}
+                                  {lot.takeQty} · HSD{' '}
+                                  {lot.expiryDate
+                                    ? formatDate(lot.expiryDate)
+                                    : 'không có'}
+                                </small>
+                              ))
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {action === 'dispatch' && (
                 <div className="tf-detail-meta">
                   <label>

@@ -190,6 +190,9 @@ const ReplenishmentDetailPage = lazy(() =>
     default: m.ReplenishmentDetailPage,
   })),
 )
+const GoodsReceiptListPage = lazy(
+  () => import('../../modules/receiving/GoodsReceiptListPage'),
+)
 const TransferCreatePage = lazy(
   () => import('../../modules/transfers/TransferCreatePage'),
 )
@@ -390,6 +393,10 @@ export default function AppRoutes() {
                 element={<StockDocumentDetailPage />}
               />
               <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
+              <Route
+                path="/goods-receipt-notes"
+                element={<GoodsReceiptListPage />}
+              />
               <Route
                 path="/goods-receipt-notes/:id"
                 element={<GoodsReceiptPage />}

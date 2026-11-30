@@ -45,7 +45,7 @@ export default function BranchWorkBoard({
                   <td>
                     <div className="mf-row-actions">
                       <Link
-                        className="mf-btn mf-btn--sm mf-btn--primary"
+                        className="mf-btn mf-btn--sm bm-work-btn"
                         to={w.href}
                       >
                         {w.action}

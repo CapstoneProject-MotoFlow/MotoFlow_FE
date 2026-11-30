@@ -725,9 +725,13 @@ input::placeholder {
   white-space: nowrap;
 }
 .admin-dashboard .dashboard-main .mf-nowrap,
-.admin-dashboard .dashboard-main td.mf-num,
+.admin-dashboard .dashboard-main :is(th, td).mf-num,
 .admin-dashboard .dashboard-main td time {
   white-space: nowrap;
+}
+.admin-dashboard .dashboard-main :is(th, td).mf-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 /* Select gốc của trình duyệt: cùng kiểu với dropdown tự vẽ (nền trắng, mũi tên, bo 8px, cao 40px). */
 .admin-dashboard.admin-dashboard .dashboard-main select:not([multiple]) {

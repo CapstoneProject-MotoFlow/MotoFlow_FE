@@ -408,6 +408,50 @@
   .count-record-actions {
     padding-bottom: 24px;
   }
+  .count-workspace .stock-table.count-result-table {
+    min-width: 0 !important;
+  }
+  .count-workspace .stock-table.count-result-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .count-workspace .stock-table.count-result-table,
+  .count-workspace .stock-table.count-result-table tbody {
+    display: block;
+  }
+  .count-workspace .stock-table.count-result-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 1px solid #eaecf0;
+    border-radius: 10px;
+  }
+  .count-workspace .stock-table.count-result-table tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left !important;
+  }
+  .count-workspace .stock-table.count-result-table td.count-cell-name,
+  .count-workspace .stock-table.count-result-table td[data-label='Vị trí (khu – kệ)'],
+  .count-workspace .stock-table.count-result-table td[data-label='Lý do'],
+  .count-workspace .stock-table.count-result-table td[data-label='Giá trị chênh lệch'] {
+    grid-column: 1 / -1;
+  }
+  .count-workspace .stock-table.count-result-table td[data-label]::before {
+    display: block;
+    margin-bottom: 4px;
+    color: #667085;
+    font-size: 12px;
+    content: attr(data-label);
+  }
 }
 .ui-form-dialog:has(.count-form) footer button:disabled {
   opacity: 0.5;

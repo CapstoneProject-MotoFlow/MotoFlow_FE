@@ -163,7 +163,7 @@ function AdjustmentReview({
           >
             {data.status === 'PENDING' && !owner && (
               <p className="docs-note">
-                Đang chờ Owner duyệt từ {formatDateTime(data.submittedAt)}.
+                Đang chờ chủ cửa hàng duyệt từ {formatDateTime(data.submittedAt)}.
               </p>
             )}
             {data.appliedAt && (

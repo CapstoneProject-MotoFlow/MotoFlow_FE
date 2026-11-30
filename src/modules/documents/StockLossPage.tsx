@@ -421,6 +421,45 @@ export default function StockLossPage() {
                 />
                 <FieldError message={validation.errors.attachments} />
               </div>
+              {sourceProduct.error && (
+                <p className="docs-alert" role="alert">
+                  {sourceProduct.error}
+                </p>
+              )}
+              {error && (
+                <p className="docs-alert" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="docs-footer docs-actions">
+                {!busy && (
+                  <Link className="mf-btn mf-btn--secondary" to="/adjustments">
+                    Hủy
+                  </Link>
+                )}
+                <button
+                  type="submit"
+                  className="mf-btn mf-btn--primary"
+                  disabled={!!busy || !lot || exceeds}
+                >
+                  {busy === 'preview'
+                    ? 'Đang kiểm tra…'
+                    : busy === 'send'
+                      ? 'Đang gửi…'
+                      : preview
+                        ? 'Gửi chủ cửa hàng duyệt'
+                        : 'Xem trước ảnh hưởng'}
+                </button>
+              </div>
+              {(!lot || exceeds) && !busy && (
+                <p className="mf-field-hint">
+                  {!selectedPart
+                    ? 'Chọn phụ tùng và trạng thái tồn trước khi xem trước ảnh hưởng.'
+                    : !lot
+                      ? 'Chọn lô hoặc trạng thái tồn còn hàng để tiếp tục.'
+                      : 'Số lượng ghi giảm đang vượt quá tồn hiện có.'}
+                </p>
+              )}
             </fieldset>
           </Card>
           <div>
@@ -467,7 +506,7 @@ export default function StockLossPage() {
                 </p>
               )}
               <p className="docs-note">
-                Tồn kho được ghi giảm khi Owner duyệt và áp dụng yêu cầu.
+                Tồn kho được ghi giảm khi chủ cửa hàng duyệt và áp dụng yêu cầu.
               </p>
             </Card>
           </div>
@@ -477,34 +516,6 @@ export default function StockLossPage() {
             <AdjustmentEffects data={preview} />
           </Card>
         )}
-          {sourceProduct.error && (
-            <p className="docs-alert" role="alert">{sourceProduct.error}</p>
-          )}
-          {error && (
-          <p className="docs-alert" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="docs-footer docs-actions">
-          {!busy && (
-            <Link className="mf-btn mf-btn--secondary" to="/adjustments">
-              Hủy
-            </Link>
-          )}
-          <button
-            type="submit"
-            className="mf-btn mf-btn--primary"
-            disabled={!!busy || !lot || exceeds}
-          >
-            {busy === 'preview'
-              ? 'Đang kiểm tra…'
-              : busy === 'send'
-                ? 'Đang gửi…'
-                : preview
-                  ? 'Gửi Owner duyệt'
-                  : 'Xem trước ảnh hưởng'}
-          </button>
-        </div>
       </form>
     </div>
   )

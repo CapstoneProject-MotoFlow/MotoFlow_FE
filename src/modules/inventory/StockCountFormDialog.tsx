@@ -177,7 +177,7 @@ export function StockCountFormDialog({
   const duplicateProducts: Record<number, string[]> = {}
   activeCounts.forEach((row) => {
     const code = 'KK-' + String(row.id).padStart(4, '0')
-    ;(countLines[row.id] ?? []).forEach((productId) => {
+    new Set(countLines[row.id] ?? []).forEach((productId) => {
       duplicateProducts[productId] = [...(duplicateProducts[productId] ?? []), code]
     })
   })
@@ -560,6 +560,25 @@ export function StockCountFormDialog({
             </label>
           )}
         </fieldset>
+        {!valid && !prefill.loading && !prefill.error && (
+          <p className="mf-field-hint">
+            {owner && !warehouse
+              ? 'Chọn kho cần kiểm trước khi gửi yêu cầu.'
+              : !owner && openingBlocked
+                ? 'Kho đã có phiếu tồn đầu kỳ hoặc đang mở phiếu tồn đầu kỳ.'
+                : !owner && scopeConflicts.length > 0
+                  ? 'Phạm vi đang trùng với phiếu kiểm kê đang mở.'
+                  : !owner && duplicateSelection.length > 0
+                    ? 'Có phụ tùng đang nằm trong phiếu kiểm kê đang mở.'
+                    : actualScope === 'PRODUCTS' && !actualProducts.length
+                      ? 'Chọn ít nhất một phụ tùng để kiểm kê.'
+                      : actualScope === 'AREA' && !actualArea.trim()
+                        ? 'Chọn khu vực cần kiểm kê.'
+                        : actualScope === 'GROUP' && !groupId
+                          ? 'Chọn nhóm phụ tùng cần kiểm kê.'
+                          : 'Điền đầy đủ thông tin bắt buộc để tiếp tục.'}
+          </p>
+        )}
       </form>
     </FormDialog>
   )
