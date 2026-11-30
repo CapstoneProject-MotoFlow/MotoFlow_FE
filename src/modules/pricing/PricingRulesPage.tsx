@@ -127,6 +127,13 @@ export function LimitEditor({
     [error, setError] = useState(''),
     lock = useRef(false),
     valid = percentValid(rate) && effective >= today()
+  const rateError = !rate
+    ? ''
+    : /^\d+\.\d{3,}$/.test(rate)
+      ? 'Tỷ lệ có tối đa 2 chữ số thập phân.'
+      : percentValid(rate)
+        ? ''
+        : 'Tỷ lệ phải từ 0 đến 100%.'
   const limits = useInventoryData<Limits>('/pricing/sales-limits')
   const scheduled =
     type === 'DISCOUNT_THRESHOLD'
@@ -185,8 +192,15 @@ export function LimitEditor({
               step="0.01"
               value={rate}
               disabled={busy}
+              aria-invalid={rateError ? true : undefined}
+              aria-describedby={rateError ? 'sales-limit-rate-error' : undefined}
               onChange={(e) => setRate(e.target.value)}
             />
+            {rateError && (
+              <span id="sales-limit-rate-error" className="pricing-negative" role="alert">
+                {rateError}
+              </span>
+            )}
           </label>
           <label>
             Áp dụng từ *

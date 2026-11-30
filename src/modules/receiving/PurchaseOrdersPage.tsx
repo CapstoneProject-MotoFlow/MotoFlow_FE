@@ -1,6 +1,6 @@
 import PageBackLink from '../../shared/ui/PageBackLink'
 import { isAxiosError } from 'axios'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import { useAuth } from '../../shared/hooks/useAuth'
@@ -64,17 +64,6 @@ type Order = {
     wrongItemQty: number
     damagedQty: number
   } | null
-}
-/** Một hồ sơ sai lệch của PO, dùng khi mở rộng dòng ở tab Sai lệch. */
-type PoCase = {
-  id: number
-  goodsReceiptNoteId: number
-  sku: string
-  partName: string
-  shortQty: number
-  wrongItemQty: number
-  damagedQty: number
-  status: string
 }
 type Assignment = {
   goodsReceiptNoteId: number
@@ -308,31 +297,6 @@ export default function PurchaseOrdersPage() {
   // PM 22/11 + BE #98: Staff có thêm tab "Đã đóng" (đơn nhập đã nhận đủ hoặc đã hủy của kho mình), chỉ xem.
   const staffClosed = staff && view === 'CLOSED'
   const discrepancyView = view === 'DISCREPANCY_OPEN'
-  const [expandedOrder, setExpandedOrder] = useState<number | null>(null)
-  const [orderCases, setOrderCases] = useState<
-    Record<number, PoCase[] | 'loading' | { error: string }>
-  >({})
-  async function toggleOrderCases(orderId: number) {
-    if (expandedOrder === orderId) {
-      setExpandedOrder(null)
-      return
-    }
-    setExpandedOrder(orderId)
-    if (Array.isArray(orderCases[orderId])) return
-    setOrderCases((previous) => ({ ...previous, [orderId]: 'loading' }))
-    try {
-      const { data } = await axiosClient.get<Page<PoCase>>(
-        '/discrepancy-cases',
-        { params: { purchaseOrderId: orderId, status: 'OPEN', size: 100 } },
-      )
-      setOrderCases((previous) => ({ ...previous, [orderId]: data.items }))
-    } catch (failure) {
-      setOrderCases((previous) => ({
-        ...previous,
-        [orderId]: { error: receivingError(failure) },
-      }))
-    }
-  }
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
   const [supplierId, setSupplierId] = useState('')
@@ -946,121 +910,6 @@ export default function PurchaseOrdersPage() {
                     )}
                   </tbody>
                 </table>
-              ) : discrepancyView ? (
-                // NH3 (GVHD 20/11): danh sách sai lệch theo PO lấy số đếm từ BE #78, FE không tự nhóm.
-                <table className="receiving-discrepancy-orders">
-                  <thead>
-                    <tr>
-                      <th>Mã đơn nhập hàng</th>
-                      <th>Nhà cung cấp</th>
-                      <th>Cửa hàng</th>
-                      <th>Giao gần nhất</th>
-                      <th>Mặt hàng lệch</th>
-                      <th>Hồ sơ còn mở</th>
-                      <th>Thiếu / Sai / Hỏng</th>
-                      <th>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {!dateRangeError &&
-                      !loading &&
-                      !error &&
-                      orders?.items.map((row) => {
-                        const summary = row.discrepancy
-                        const expanded = expandedOrder === row.id
-                        const cases = orderCases[row.id]
-                        return (
-                          <Fragment key={row.id}>
-                            <tr>
-                              <td>
-                                <button
-                                  type="button"
-                                  className="receiving-request-link"
-                                  aria-expanded={expanded}
-                                  onClick={() => void toggleOrderCases(row.id)}
-                                >
-                                  {purchaseOrderCode(row.id)}
-                                </button>
-                              </td>
-                              <td>{row.supplierName}</td>
-                              <td>{row.storeName}</td>
-                              <td className="mf-nowrap">
-                                {summary?.lastDeliveredAt
-                                  ? day(summary.lastDeliveredAt)
-                                  : '—'}
-                              </td>
-                              <td>{summary?.discrepancyProductCount ?? '—'}</td>
-                              <td>
-                                {summary?.openCaseCount ?? row.openDiscrepancies}
-                              </td>
-                              <td className="mf-nowrap">
-                                {summary
-                                  ? `${summary.shortQty} / ${summary.wrongItemQty} / ${summary.damagedQty}`
-                                  : '—'}
-                              </td>
-                              <td>
-                                <Link
-                                  className="mf-btn mf-btn--sm mf-btn--primary"
-                                  to={
-                                    '/supplier-discrepancies?purchaseOrder=' +
-                                    row.id
-                                  }
-                                >
-                                  Xử lý
-                                </Link>
-                              </td>
-                            </tr>
-                            {expanded && (
-                              <tr className="receiving-discrepancy-expanded">
-                                <td colSpan={8}>
-                                  {cases === 'loading' || cases === undefined ? (
-                                    <p role="status">Đang tải hồ sơ…</p>
-                                  ) : !Array.isArray(cases) ? (
-                                    <p role="alert">{cases.error}</p>
-                                  ) : !cases.length ? (
-                                    <p>Không còn hồ sơ đang mở.</p>
-                                  ) : (
-                                    <ul className="supplier-receipt-items">
-                                      {cases.map((item) => (
-                                        <li key={item.id}>
-                                          <strong>{item.sku}</strong> ·{' '}
-                                          {item.partName}
-                                          <span>
-                                            Thiếu {item.shortQty} · Sai{' '}
-                                            {item.wrongItemQty} · Hỏng{' '}
-                                            {item.damagedQty}
-                                          </span>
-                                          <Link
-                                            to={
-                                              '/supplier-discrepancies?receipt=' +
-                                              item.goodsReceiptNoteId
-                                            }
-                                          >
-                                            {documentCode(
-                                              'PN',
-                                              item.goodsReceiptNoteId,
-                                            )}{' '}
-                                            · Xử lý
-                                          </Link>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  )}
-                                </td>
-                              </tr>
-                            )}
-                          </Fragment>
-                        )
-                      })}
-                    {!total && (
-                      <tr>
-                        <td colSpan={8} className="receiving-empty-cell">
-                          Không có đơn nhập hàng còn sai lệch.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
               ) : (
                 <table>
                   <thead>
@@ -1078,8 +927,8 @@ export default function PurchaseOrdersPage() {
                         </>
                       )}
                       <th>Trạng thái</th>
-                      <th className={manager ? undefined : 'mf-num'}>
-                        {manager ? 'Thao tác' : 'Sai lệch chưa đóng'}
+                      <th className={manager || discrepancyView ? undefined : 'mf-num'}>
+                        {manager || discrepancyView ? 'Thao tác' : 'Sai lệch chưa đóng'}
                       </th>
                     </tr>
                   </thead>
@@ -1131,10 +980,28 @@ export default function PurchaseOrdersPage() {
                               </>
                             )}
                             <td>
-                              <Status value={purchaseOrderDisplayStatus(row)} />
+                              <Status
+                                value={
+                                  discrepancyView
+                                    ? 'DISCREPANCY_OPEN'
+                                    : purchaseOrderDisplayStatus(row)
+                                }
+                              />
                             </td>
-                            <td className={manager ? undefined : 'mf-num'}>
-                              {manager ? (
+                            <td className={manager || discrepancyView ? undefined : 'mf-num'}>
+                              {discrepancyView ? (
+                                <div className="mf-row-actions">
+                                  <Link
+                                    className="mf-btn mf-btn--sm mf-btn--primary"
+                                    to={
+                                      '/supplier-discrepancies?purchaseOrder=' +
+                                      row.id
+                                    }
+                                  >
+                                    Xử lý
+                                  </Link>
+                                </div>
+                              ) : manager ? (
                                 <div className="mf-row-actions">
                                   {receipt?.status ===
                                   'AWAITING_CONFIRMATION' ? (
@@ -1208,7 +1075,9 @@ export default function PurchaseOrdersPage() {
                     {!total && (
                       <tr>
                         <td colSpan={8} className="receiving-empty-cell">
-                          Chưa có đơn nhập hàng để hiển thị.
+                          {discrepancyView
+                            ? 'Không có đơn nhập hàng còn sai lệch.'
+                            : 'Chưa có đơn nhập hàng để hiển thị.'}
                         </td>
                       </tr>
                     )}

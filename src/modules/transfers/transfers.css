@@ -220,17 +220,23 @@
   border-radius: 8px;
   margin-bottom: 12px;
 }
-.tf-page .tf-status-tabs button {
+/* Phải thắng .tf-page button:not(...) (4 lớp). Nếu không, cả hàng thành 5 nút trắng giống hệt nhau. */
+.tf-page .tf-status-tabs > button:not(.tf-primary):not(.mf-btn--primary):not(.product-quick-view-trigger) {
   border: 0;
+  border-radius: 6px;
   padding: 7px 11px;
   background: transparent;
+  box-shadow: none;
+  color: #344054;
   font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
 }
-.tf-page .tf-status-tabs button[aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 3px #1018281a;
-  color: #3641f5;
+.tf-page .tf-status-tabs > button[aria-pressed='true']:not(.tf-primary):not(.mf-btn--primary):not(.product-quick-view-trigger) {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+  color: #14213a;
+  font-weight: 650;
 }
 .tf-list-search {
   display: flex;
