@@ -45,32 +45,11 @@ export type StockCount = {
   lines: CountLine[]
   events: { id: number; at: string; by: string; text: string }[]
 }
-export function countDifference(
-  line: Pick<CountLine, 'countedQty' | 'bookQty'>,
-) {
-  return line.countedQty == null || line.bookQty == null
-    ? null
-    : line.countedQty - line.bookQty
-}
 export function validCountQuantity(value: string) {
   return (
     value.trim() !== '' &&
     /^\d+$/.test(value) &&
     Number.isSafeInteger(Number(value)) &&
     Number(value) <= 2147483647
-  )
-}
-export function countSubmissionReady(
-  lines: { value: string; note: string }[],
-  confirmed: boolean,
-) {
-  return (
-    confirmed &&
-    lines.length > 0 &&
-    lines.every((line) =>
-      line.value.trim() === ''
-        ? !!line.note.trim()
-        : validCountQuantity(line.value),
-    )
   )
 }

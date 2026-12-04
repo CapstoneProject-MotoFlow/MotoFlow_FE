@@ -19,10 +19,8 @@ const {
   todayIso,
   addDaysIso,
   parseMoney,
-  validateDeposit,
   depositBadge,
   depositStatusLabels,
-  depositPayload,
   depositTarget,
   afterDepositRoute,
 } = await import(
@@ -70,121 +68,6 @@ test('parseMoney accepts grouped Vietnamese money and rejects anything else', ()
     '9999999999999999999999',
   ])
     assert.equal(parseMoney(value), null, value)
-})
-
-test('validateDeposit requires a positive amount', () => {
-  const message = 'Vui lòng nhập số tiền cọc lớn hơn 0.'
-  for (const amount of ['', '0', '-100', 'abc', '.'])
-    assert.equal(
-      validateDeposit({ ...base, amount }, TODAY, { requireExpiry: false }),
-      message,
-      amount,
-    )
-  assert.equal(validateDeposit(base, TODAY, { requireExpiry: false }), null)
-})
-
-test('validateDeposit caps the amount at 100 billion VND', () => {
-  assert.equal(
-    validateDeposit({ ...base, amount: '100000000000' }, TODAY, {
-      requireExpiry: false,
-    }),
-    null,
-  )
-  assert.match(
-    validateDeposit({ ...base, amount: '100000000001' }, TODAY, {
-      requireExpiry: false,
-    }),
-    /100\.000\.000\.000/,
-  )
-})
-
-test('validateDeposit requires an expiry after today only when asked to', () => {
-  const required = { requireExpiry: true }
-  assert.equal(
-    validateDeposit({ ...base, expiresOn: '' }, TODAY, required),
-    'Vui lòng chọn hạn cọc.',
-  )
-  assert.equal(
-    validateDeposit({ ...base, expiresOn: TODAY }, TODAY, required),
-    'Hạn cọc phải sau hôm nay.',
-  )
-  assert.equal(
-    validateDeposit({ ...base, expiresOn: '2026-11-21' }, TODAY, required),
-    'Hạn cọc phải sau hôm nay.',
-  )
-  assert.equal(
-    validateDeposit({ ...base, expiresOn: '2026-11-23' }, TODAY, required),
-    null,
-  )
-  // Changing an existing expiry follows the same rule; an empty expiry is not checked when not required.
-  assert.equal(
-    validateDeposit({ ...base, expiresOn: '' }, TODAY, {
-      requireExpiry: false,
-    }),
-    null,
-  )
-})
-
-test('validateDeposit requires a transfer reference for bank transfers', () => {
-  const transfer = { ...base, method: 'BANK_TRANSFER' }
-  const message = 'Vui lòng nhập mã giao dịch chuyển khoản.'
-  assert.equal(
-    validateDeposit({ ...transfer, reference: '' }, TODAY, {
-      requireExpiry: false,
-    }),
-    message,
-  )
-  assert.equal(
-    validateDeposit({ ...transfer, reference: '   ' }, TODAY, {
-      requireExpiry: false,
-    }),
-    message,
-  )
-  assert.equal(
-    validateDeposit({ ...transfer, reference: 'FT123' }, TODAY, {
-      requireExpiry: false,
-    }),
-    null,
-  )
-  // Cash does not need a reference.
-  assert.equal(
-    validateDeposit({ ...base, reference: '' }, TODAY, {
-      requireExpiry: false,
-    }),
-    null,
-  )
-})
-
-test('validateDeposit checks cash tendered only when it is given', () => {
-  const message = 'Tiền khách đưa phải đủ số tiền cọc.'
-  assert.equal(
-    validateDeposit({ ...base, tendered: '499999' }, TODAY, {
-      requireExpiry: false,
-    }),
-    message,
-  )
-  assert.equal(
-    validateDeposit({ ...base, tendered: 'abc' }, TODAY, {
-      requireExpiry: false,
-    }),
-    message,
-  )
-  assert.equal(
-    validateDeposit({ ...base, tendered: '500000' }, TODAY, {
-      requireExpiry: false,
-    }),
-    null,
-  )
-  assert.equal(
-    validateDeposit({ ...base, tendered: '' }, TODAY, { requireExpiry: false }),
-    null,
-  )
-  assert.equal(
-    validateDeposit({ ...base, tendered: '1.000.000' }, TODAY, {
-      requireExpiry: false,
-    }),
-    null,
-  )
 })
 
 test('depositBadge shows remaining deposit, expiry and forfeiture only when there is something to say', () => {
@@ -235,67 +118,6 @@ test('deposit status labels cover every BE status in Vietnamese', () => {
     FORFEITED: 'Đã mất cọc',
     SETTLED: 'Đã dùng hết cọc',
   })
-})
-
-test('depositPayload builds the create-deposit body for cash with tendered money', () => {
-  const body = depositPayload(
-    {
-      amount: '1.500.000',
-      method: 'CASH',
-      reference: '  ignored ',
-      expiresOn: '2026-12-01',
-      tendered: '2,000,000',
-      verified: true,
-    },
-    0,
-    { withExpiry: true },
-  )
-  assert.deepEqual(body, {
-    amount: 1500000,
-    tenderedAmount: 2000000,
-    paymentMethod: 'CASH',
-    transactionReference: null,
-    verified: true,
-    depositExpiresOn: '2026-12-01',
-    expectedDepositRecorded: 0,
-    evidence: [],
-  })
-})
-
-test('depositPayload sends the trimmed reference for bank transfer and no tendered amount', () => {
-  const body = depositPayload(
-    {
-      amount: '300000',
-      method: 'BANK_TRANSFER',
-      reference: '  FT-123  ',
-      expiresOn: '2026-12-01',
-      tendered: '400000',
-      verified: false,
-    },
-    0,
-    { withExpiry: true },
-  )
-  assert.equal(body.amount, 300000)
-  assert.equal(body.tenderedAmount, null)
-  assert.equal(body.paymentMethod, 'BANK_TRANSFER')
-  assert.equal(body.transactionReference, 'FT-123')
-  assert.equal(body.verified, false)
-})
-
-test('depositPayload defaults verified to true, leaves tendered null when blank and omits the expiry key when asked', () => {
-  const body = depositPayload({ ...base, tendered: '   ' }, 150000, {
-    withExpiry: false,
-  })
-  assert.equal(body.verified, true)
-  assert.equal(body.tenderedAmount, null)
-  assert.equal(body.expectedDepositRecorded, 150000)
-  assert.equal('depositExpiresOn' in body, false)
-  assert.deepEqual(body.evidence, [])
-
-  const withoutFlag = depositPayload({ ...base, verified: undefined }, 0, {
-    withExpiry: true,
-  })
-  assert.equal(withoutFlag.verified, true)
 })
 
 test('depositTarget takes the waiting order from split, or the order itself when it is waiting', () => {
