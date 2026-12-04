@@ -20,6 +20,9 @@ const {
   addDaysIso,
   parseMoney,
   depositBadge,
+  splitDepositTotal,
+  validateSplitDeposit,
+  depositSplitPayload,
   depositStatusLabels,
   depositTarget,
   afterDepositRoute,
@@ -27,12 +30,6 @@ const {
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
 
-const base = {
-  amount: '500000',
-  method: 'CASH',
-  reference: '',
-  expiresOn: '2026-12-01',
-}
 const TODAY = '2026-11-22'
 
 test('todayIso uses the Vietnam calendar day, not the machine zone', () => {
@@ -118,6 +115,171 @@ test('deposit status labels cover every BE status in Vietnamese', () => {
     FORFEITED: 'Đã mất cọc',
     SETTLED: 'Đã dùng hết cọc',
   })
+})
+
+const splitBase = {
+  cash: '500000',
+  transfer: '',
+  reference: '',
+  expiresOn: '2026-12-01',
+}
+const notRequired = { requireExpiry: false }
+
+test('splitDepositTotal sums cash and transfer, treating blank or invalid amounts as 0', () => {
+  assert.equal(
+    splitDepositTotal({ cash: '1.000.000', transfer: '500.000' }),
+    1500000,
+  )
+  assert.equal(splitDepositTotal({ cash: '', transfer: '' }), 0)
+  assert.equal(splitDepositTotal({ cash: 'abc', transfer: '300000' }), 300000)
+  assert.equal(splitDepositTotal({ cash: '250000', transfer: '  ' }), 250000)
+})
+
+test('validateSplitDeposit needs a positive cash or transfer amount', () => {
+  const message = 'Vui lòng nhập số tiền mặt hoặc tiền chuyển khoản lớn hơn 0.'
+  for (const [cash, transfer] of [
+    ['', ''],
+    ['0', '0'],
+    ['abc', ' '],
+  ])
+    assert.equal(
+      validateSplitDeposit({ ...splitBase, cash, transfer }, TODAY, notRequired),
+      message,
+      cash + '|' + transfer,
+    )
+})
+
+test('validateSplitDeposit caps each part at 100 billion VND', () => {
+  const message = 'Mỗi khoản cọc không được vượt 100.000.000.000 đ.'
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, cash: '100000000000' }, TODAY, notRequired),
+    null,
+  )
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, cash: '100000000001' }, TODAY, notRequired),
+    message,
+  )
+  assert.equal(
+    validateSplitDeposit(
+      { ...splitBase, cash: '', transfer: '100000000001', reference: 'FT1' },
+      TODAY,
+      notRequired,
+    ),
+    message,
+  )
+})
+
+test('validateSplitDeposit requires a transfer reference only when a transfer is given', () => {
+  const message = 'Vui lòng nhập mã giao dịch chuyển khoản.'
+  for (const reference of ['', '   '])
+    assert.equal(
+      validateSplitDeposit(
+        { ...splitBase, transfer: '300000', reference },
+        TODAY,
+        notRequired,
+      ),
+      message,
+      JSON.stringify(reference),
+    )
+  assert.equal(
+    validateSplitDeposit(
+      { ...splitBase, transfer: '300000', reference: 'FT123' },
+      TODAY,
+      notRequired,
+    ),
+    null,
+  )
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, reference: '' }, TODAY, notRequired),
+    null,
+  )
+})
+
+test('validateSplitDeposit requires an expiry after today only when asked to', () => {
+  const required = { requireExpiry: true }
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, expiresOn: '' }, TODAY, required),
+    'Vui lòng chọn hạn cọc.',
+  )
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, expiresOn: TODAY }, TODAY, required),
+    'Hạn cọc phải sau hôm nay.',
+  )
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, expiresOn: '2026-11-23' }, TODAY, required),
+    null,
+  )
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, expiresOn: '' }, TODAY, notRequired),
+    null,
+  )
+})
+
+test('validateSplitDeposit accepts cash only, transfer only, or both', () => {
+  assert.equal(
+    validateSplitDeposit(
+      { cash: '500000', transfer: '', reference: '', expiresOn: '' },
+      TODAY,
+      notRequired,
+    ),
+    null,
+  )
+  assert.equal(
+    validateSplitDeposit(
+      { cash: '', transfer: '500000', reference: 'FT1', expiresOn: '' },
+      TODAY,
+      notRequired,
+    ),
+    null,
+  )
+  assert.equal(
+    validateSplitDeposit(
+      { cash: '300000', transfer: '200000', reference: 'FT1', expiresOn: '' },
+      TODAY,
+      notRequired,
+    ),
+    null,
+  )
+})
+
+test('depositSplitPayload sends cash only with zero transfer and no reference', () => {
+  const body = depositSplitPayload(
+    { cash: '1.500.000', transfer: '', reference: ' ignored ', expiresOn: '2026-12-01' },
+    0,
+    { withExpiry: true },
+  )
+  assert.deepEqual(body, {
+    cashAmount: 1500000,
+    transferAmount: 0,
+    transactionReference: null,
+    depositExpiresOn: '2026-12-01',
+    expectedDepositRecorded: 0,
+    evidence: [],
+  })
+})
+
+test('depositSplitPayload sends the trimmed reference and the grouped transfer amount', () => {
+  const body = depositSplitPayload(
+    { cash: '', transfer: '2.000.000', reference: '  FT-9  ', expiresOn: '2026-12-01' },
+    0,
+    { withExpiry: false },
+  )
+  assert.equal(body.cashAmount, 0)
+  assert.equal(body.transferAmount, 2000000)
+  assert.equal(body.transactionReference, 'FT-9')
+})
+
+test('depositSplitPayload includes depositExpiresOn only when withExpiry is set', () => {
+  const withExpiry = depositSplitPayload(splitBase, 0, { withExpiry: true })
+  assert.equal(withExpiry.depositExpiresOn, '2026-12-01')
+  const withoutExpiry = depositSplitPayload(splitBase, 0, { withExpiry: false })
+  assert.equal('depositExpiresOn' in withoutExpiry, false)
+})
+
+test('depositSplitPayload passes expectedDepositRecorded through and always sends empty evidence', () => {
+  const body = depositSplitPayload(splitBase, 150000, { withExpiry: false })
+  assert.equal(body.expectedDepositRecorded, 150000)
+  assert.deepEqual(body.evidence, [])
 })
 
 test('depositTarget takes the waiting order from split, or the order itself when it is waiting', () => {
