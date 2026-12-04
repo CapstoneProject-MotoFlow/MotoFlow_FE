@@ -10,6 +10,7 @@ import { date, money } from '../inventory/presentation'
 import { purchaseOrderCode } from '../receiving/receivingPresentation'
 import type { Replenishment } from './types'
 import {
+  hasExistingPurchase,
   purchaseQuantityLimit,
   remainingToBuy,
 } from './transferRules'
@@ -244,7 +245,7 @@ export default function ReplenishmentPurchaseDialog({
             {error}
           </p>
         )}
-        {request.purchaseOrders.some((o) => o.status !== 'CANCELLED') && (
+        {hasExistingPurchase(request.purchaseOrders) && (
           <p role="status">
             Yêu cầu đã có đơn nhập trước đó; biểu mẫu này chỉ lập đơn cho phần còn lại.
           </p>

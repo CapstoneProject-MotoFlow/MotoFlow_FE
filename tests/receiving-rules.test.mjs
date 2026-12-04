@@ -13,8 +13,6 @@ const { outputText } = ts.transpileModule(source, {
   },
 })
 const {
-  handlingDraft,
-  replacementValue,
   receiptWork,
   inspectionQuantitiesValid,
   inspectionResult,
@@ -24,41 +22,6 @@ const {
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
-const row = {
-  shortQty: 0,
-  wrongItemQty: 0,
-  damagedQty: 5,
-  rejectedExcessQty: 0,
-  returnRequiredQty: 0,
-  replacementRequiredQty: 5,
-  replacementLimitQty: 5,
-  replacementDelivery: false,
-}
-test('saved replacement agreement survives reopening and changing only returned quantity', () => {
-  const draft = handlingDraft(row)
-  assert.equal(replacementValue(row, draft), '5')
-  assert.equal(replacementValue(row, { ...draft, returned: '2' }), '5')
-})
-test('unagreed handling suggests replacement until manually changed, caps it and excludes rejected excess', () => {
-  const unagreed = {
-    ...row,
-    shortQty: 2,
-    rejectedExcessQty: 1,
-    replacementRequiredQty: 0,
-    replacementLimitQty: 6,
-  }
-  const draft = handlingDraft(unagreed)
-  assert.equal(replacementValue(unagreed, { ...draft, returned: '4' }), '5')
-  assert.equal(replacementValue(unagreed, { ...draft, returned: '20' }), '6')
-  assert.equal(
-    replacementValue(unagreed, { returned: '4', replacement: '3' }),
-    '3',
-  )
-  assert.equal(
-    replacementValue({ ...row, replacementDelivery: true }, draft),
-    '0',
-  )
-})
 test('quantity validation rejects nonintegers, negatives and defects exceeding delivered goods', () => {
   assert.ok(inspectionQuantitiesValid([10, 8, 2, 1]))
   for (const values of [

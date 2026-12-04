@@ -283,31 +283,6 @@
 .tf-page .tf-list-search > details summary {
   display: inline-flex;
 }
-.owner-overview .operation-work-panel table {
-  table-layout: auto;
-  width: 100%;
-  border-collapse: collapse;
-}
-.owner-overview .operation-work-panel th:first-child {
-  width: auto;
-}
-.owner-overview .operation-work-panel th:nth-child(2) {
-  width: auto;
-}
-.operation-work-panel .stock-table td {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-  vertical-align: middle;
-}
-.operation-work-panel .stock-table td:last-child {
-  white-space: nowrap;
-  min-width: 110px;
-}
-.operation-work-panel .stock-table small {
-  display: block;
-  line-height: 1.6;
-}
 .count-tab-number {
   margin-left: 6px;
   background: #eef4ff;
@@ -428,15 +403,6 @@
 }
 .tf-page.tf-branch-list .tf-list-search > details {
   display: none;
-}
-.owner-monitoring .operation-work-panel .stock-table {
-  table-layout: auto;
-}
-.owner-monitoring .operation-work-panel .stock-table th:first-child {
-  width: auto;
-}
-.owner-monitoring .operation-work-panel .stock-table th:nth-child(2) {
-  width: auto;
 }
 .dashboard-content.rv-page.rv-list-page > header.stock-heading h1 {
   font-size: 20px;
