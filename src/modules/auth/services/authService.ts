@@ -1,7 +1,7 @@
 /**
  * File: modules/auth/services/authService.ts
  * Loại: THÀNH PHẦN / XỬ LÝ HỖ TRỢ — không phải màn hình độc lập.
- * Công dụng: Gọi API login, logout, refresh/restore session và change-password; cập nhật token dùng cho request.
+ * Công dụng: Gọi API login, logout, refresh/restore session và cập nhật token dùng cho request.
  */
 import axiosClient, { refreshSession } from '../../../shared/api/axiosClient'
 import {
@@ -25,16 +25,6 @@ export async function logout() {
   } finally {
     clearAccessToken()
   }
-}
-
-export async function changePassword(
-  currentPassword: string,
-  newPassword: string,
-) {
-  await axiosClient.post<void>('/auth/change-password', {
-    currentPassword,
-    newPassword,
-  })
 }
 
 export async function restoreSession() {

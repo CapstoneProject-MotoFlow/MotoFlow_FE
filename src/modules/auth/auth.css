@@ -57,9 +57,6 @@
   font-size: 1.125rem;
 }
 @media (max-width: 420px) {
-  .desktop-break {
-    display: none;
-  }
   .change-password-form h1 {
     font-size: 1.875rem;
   }

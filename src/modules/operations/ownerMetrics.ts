@@ -5,8 +5,6 @@ import type { Page } from '../inventory/types'
 import type { Debtor } from '../receivables/types'
 import { mapConcurrent } from '../../shared/utils/mapConcurrent'
 
-type Sale = { storeId: number; total: number | null }
-
 async function readPages<T>(url: string, signal: AbortSignal) {
   const items: T[] = []
   let page = 0
@@ -56,19 +54,6 @@ function useTotals<T>(
   }
 }
 
-async function salesTotals(url: string, signal: AbortSignal) {
-  const orders = await readPages<Sale>(url, signal)
-  const stores = new Map<number, number>()
-  let total = 0
-  for (const order of orders) {
-    if (order.total == null)
-      throw new Error('Thiếu số tiền của đơn bán đã hoàn tất.')
-    total += order.total
-    stores.set(order.storeId, (stores.get(order.storeId) ?? 0) + order.total)
-  }
-  return { total, stores }
-}
-
 const isoDay = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(
     date,
@@ -90,13 +75,6 @@ async function debtTotals(url: string, signal: AbortSignal) {
           : 0),
     }),
     { debt: 0, overdueDebt: 0, dueSoonCustomers: 0 },
-  )
-}
-
-export function useOwnerSalesTotals(day: string) {
-  return useTotals(
-    `/sales-orders?view=COMPLETED&createdFrom=${day}&createdTo=${day}`,
-    salesTotals,
   )
 }
 
