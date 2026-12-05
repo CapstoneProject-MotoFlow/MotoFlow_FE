@@ -40,7 +40,7 @@ test('supplier inspection separates document shortages from excess against outst
     wrongItemQty: 1,
     damagedQty: 2,
     passedQty: 7,
-    shortQty: 3,
+    shortQty: 2,
     excessQty: 2,
   })
   assert.deepEqual(inspectionResult(['7', '8', '3', '3'], 7), {
@@ -49,7 +49,7 @@ test('supplier inspection separates document shortages from excess against outst
     wrongItemQty: 3,
     damagedQty: 3,
     passedQty: 2,
-    shortQty: 2,
+    shortQty: 0,
     excessQty: 0,
   })
   assert.deepEqual(inspectionResult(['8', '12', '4', '3'], 8), {
@@ -61,6 +61,8 @@ test('supplier inspection separates document shortages from excess against outst
     shortQty: 0,
     excessQty: 0,
   })
+  // BR-24 (W-15): giao đủ 10, sai 2 → thiếu 0, sai 2
+  assert.equal(inspectionResult(['10', '10', '2', '0'], 10).shortQty, 0)
   assert.equal(inspectionResult(['', '0', '0', '0'], 5), null)
   assert.equal(inspectionResult(['12', '2', '1', '2'], 5), null)
   assert.equal(inspectionResult(['0', '0', '0', '0'], 5).shortQty, 0)
