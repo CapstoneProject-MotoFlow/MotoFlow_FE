@@ -7,6 +7,7 @@ import { apiMessage } from '../suppliers/supplierService'
 import ReceiptActionDialog from './ReceiptActionDialog'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import {
+  excessDecisionBody,
   inspectionCountFields,
   inspectionResult,
   inspectionResultFields,
@@ -37,6 +38,8 @@ type Line = {
   toStockQty: number
   excessQty: number
   excessDecision: string
+  /** W-02 (05/12): lý do Owner từ chối hàng thừa, null khi chưa từ chối. */
+  excessRejectReason?: string | null
   unitPrice?: number | null
   manufacturerLotNo: string | null
   manufactureDate: string | null
@@ -68,6 +71,12 @@ type Receipt = {
 type CountField = (typeof inspectionCountFields)[number][0]
 type Counts = Record<number, Partial<Record<CountField, string>>>
 type Screen = 'inspection' | 'confirmation' | 'excess'
+
+const excessDecisionLabels: Record<string, string> = {
+  AWAITING_OWNER: 'Chờ Owner duyệt',
+  ACCEPTED: 'Chấp nhận',
+  REJECTED: 'Từ chối',
+}
 
 export default function LiveReceiptPage({
   id,
@@ -211,6 +220,10 @@ function ReceiptForm({
   const [error, setError] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [recountOpen, setRecountOpen] = useState(false)
+  const [excessDecisions, setExcessDecisions] = useState<
+    Record<number, string>
+  >({})
+  const [excessReasons, setExcessReasons] = useState<Record<number, string>>({})
   const dirty =
     Object.keys(counts).length > 0 ||
     inspectionNote !== (receipt.inspectionNote ?? '') ||
@@ -350,6 +363,13 @@ function ReceiptForm({
       setError('Nhập lý do trả về kiểm lại.')
       return
     }
+    const excessBody = reviewing
+      ? excessDecisionBody(rows, excessDecisions, excessReasons)
+      : null
+    if (typeof excessBody === 'string') {
+      setError(excessBody)
+      return
+    }
     setError('')
     setSaving(true)
     try {
@@ -373,12 +393,7 @@ function ReceiptForm({
           arrivedAt: arrivedAt || null,
         })
       } else if (reviewing) {
-        await axiosClient.post(path + '/excess-decision', {
-          lines: rows.map((line) => ({
-            lineId: line.id,
-            decision: fields.get('decision' + line.id),
-          })),
-        })
+        await axiosClient.post(path + '/excess-decision', excessBody)
       } else if (recount) {
         await axiosClient.post(path + '/recount', { reason })
       } else {
@@ -535,6 +550,7 @@ function ReceiptForm({
                 )}
                 {editing && <th>Đạt đủ</th>}
                 {reviewing && <th>Quyết định</th>}
+                {screen === 'excess' && !reviewing && <th>Quyết định</th>}
               </tr>
             </thead>
             <tbody>
@@ -684,12 +700,43 @@ function ReceiptForm({
                           name={'decision' + line.id}
                           aria-label={'Quyết định ' + line.sku}
                           required
-                          defaultValue=""
+                          value={excessDecisions[line.id] ?? ''}
+                          onChange={(event) =>
+                            setExcessDecisions((previous) => ({
+                              ...previous,
+                              [line.id]: event.target.value,
+                            }))
+                          }
                         >
                           <option value="">Chọn quyết định</option>
                           <option value="ACCEPTED">Chấp nhận</option>
                           <option value="REJECTED">Từ chối</option>
                         </select>
+                        {excessDecisions[line.id] === 'REJECTED' && (
+                          <input
+                            name={'reason' + line.id}
+                            aria-label={'Lý do từ chối ' + line.sku}
+                            required
+                            maxLength={255}
+                            placeholder="Bắt buộc"
+                            value={excessReasons[line.id] ?? ''}
+                            onChange={(event) =>
+                              setExcessReasons((previous) => ({
+                                ...previous,
+                                [line.id]: event.target.value,
+                              }))
+                            }
+                          />
+                        )}
+                      </td>
+                    )}
+                    {screen === 'excess' && !reviewing && (
+                      <td>
+                        {excessDecisionLabels[line.excessDecision] ?? '—'}
+                        {line.excessDecision === 'REJECTED' &&
+                        line.excessRejectReason
+                          ? ' · Lý do: ' + line.excessRejectReason
+                          : null}
                       </td>
                     )}
                   </tr>

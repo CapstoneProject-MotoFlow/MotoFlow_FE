@@ -28,6 +28,7 @@ const {
   decisionDraft,
   decisionDraftError,
   decisionNeedsOwner,
+  proposalReasonError,
   decisionLine,
   decisionSaveButtons,
   standardReplacement,
@@ -269,6 +270,86 @@ test('caseProgress splits held goods by kind and only lists open work', () => {
   })
   assert.equal(caseProgress({ ...row, decisionStatus: 'AWAITING_OWNER' }).label, 'Chờ Owner duyệt')
   assert.equal(caseProgress({ ...row, status: 'CLOSED' }).label, 'Đã đóng')
+})
+
+test('W-01: hướng do Owner chốt hoặc duyệt thì BM chỉ được đề nghị đổi', () => {
+  const standard = decisionDraft(undecided)
+  assert.equal(decisionNeedsOwner(undecided, standard, false), false)
+  const decidedByBm = {
+    ...undecided,
+    decisionStatus: 'DECIDED',
+    decidedByOwner: false,
+  }
+  assert.equal(decisionNeedsOwner(decidedByBm, standard, false), false)
+  const decidedByOwner = {
+    ...undecided,
+    decisionStatus: 'DECIDED',
+    decidedByOwner: true,
+  }
+  assert.equal(decisionNeedsOwner(decidedByOwner, standard, false), true)
+  assert.equal(decisionNeedsOwner(decidedByOwner, standard, true), false)
+  // Đề nghị đè hướng Owner còn chờ duyệt: BM lưu lại vẫn chỉ là đề nghị.
+  const pendingOverOwner = {
+    ...undecided,
+    decisionStatus: 'AWAITING_OWNER',
+    decidedByOwner: true,
+  }
+  assert.equal(decisionNeedsOwner(pendingOverOwner, standard, false), true)
+  assert.match(decisionSaveButtons(true, false).save.blocked, /Owner duyệt/)
+})
+
+test('W-03: đề nghị Owner duyệt bắt buộc có lý do; không cần duyệt thì không bắt buộc', () => {
+  assert.equal(
+    proposalReasonError(true, ''),
+    'Vui lòng nhập lý do đề nghị Owner duyệt hướng xử lý.',
+  )
+  assert.equal(
+    proposalReasonError(true, '   '),
+    'Vui lòng nhập lý do đề nghị Owner duyệt hướng xử lý.',
+  )
+  assert.equal(proposalReasonError(true, 'NCC hẹn giao bù tuần sau'), '')
+  assert.equal(proposalReasonError(false, ''), '')
+})
+
+test('W-03: Owner thấy lý do BM ở dòng đang chờ duyệt', async () => {
+  const server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    appType: 'custom',
+  })
+  try {
+    const { default: DecisionTable } = await server.ssrLoadModule(
+      '/src/modules/suppliers/discrepancy/DecisionTable.tsx',
+    )
+    const html = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        null,
+        createElement(DecisionTable, {
+          rows: [
+            {
+              ...undecided,
+              decisionStatus: 'AWAITING_OWNER',
+              decisionType: 'RETURN_AND_REPLACE',
+              proposalReason: 'NCC hẹn giao bù tuần sau',
+              canHandle: false,
+              canApproveDecision: true,
+            },
+          ],
+          owner: true,
+          busy: false,
+          onSave: async () => true,
+          onApprove: async () => true,
+          onReject: async () => true,
+          onAction: () => {},
+          onAcceptance: () => {},
+        }),
+      ),
+    )
+    assert.match(html, /Lý do BM: NCC hẹn giao bù tuần sau/)
+  } finally {
+    await server.close()
+  }
 })
 
 test('Owner still sees Nhận hàng lỗi / Nhận hàng sai when case is UNDECIDED (R-01)', async () => {

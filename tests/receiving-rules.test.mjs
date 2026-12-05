@@ -19,6 +19,7 @@ const {
   receiptDateLimits,
   receiptDatesInFuture,
   purchaseOrderFormError,
+  excessDecisionBody,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -175,5 +176,30 @@ test('replenishment purchase popup skips zero lines but needs one', () => {
       lines: [{ ...line, quantity: '3' }],
     }),
     'Vui lòng nhập giá nhập của BUG-1.',
+  )
+})
+
+test('W-02: Owner từ chối hàng thừa phải có lý do; chấp nhận thì lý do là null', () => {
+  const rows = [{ id: 1 }, { id: 2 }]
+  assert.equal(
+    excessDecisionBody(rows, { 1: 'REJECTED', 2: 'ACCEPTED' }, { 2: 'x' }),
+    'Vui lòng nhập lý do không nhận phần hàng thừa.',
+  )
+  assert.equal(
+    excessDecisionBody(rows, { 1: 'REJECTED', 2: 'ACCEPTED' }, { 1: '   ' }),
+    'Vui lòng nhập lý do không nhận phần hàng thừa.',
+  )
+  assert.deepEqual(
+    excessDecisionBody(
+      rows,
+      { 1: 'REJECTED', 2: 'ACCEPTED' },
+      { 1: '  NCC không nhận lại  ', 2: 'bỏ' },
+    ),
+    {
+      lines: [
+        { lineId: 1, decision: 'REJECTED', reason: 'NCC không nhận lại' },
+        { lineId: 2, decision: 'ACCEPTED', reason: null },
+      ],
+    },
   )
 })

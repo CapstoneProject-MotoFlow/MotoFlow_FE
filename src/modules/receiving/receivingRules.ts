@@ -132,3 +132,30 @@ export function purchaseOrderFormError(form: {
     return 'Vui lòng nhập số lượng mua cho ít nhất một phụ tùng.'
   return ''
 }
+
+/**
+ * W-02 (R3 UC-45): Owner chấp nhận hoặc từ chối từng dòng hàng thừa; từ chối bắt buộc có lý do (BE trả 400 nếu thiếu).
+ * Trả body gửi POST excess-decision, hoặc câu lỗi nếu có dòng từ chối thiếu lý do.
+ */
+export function excessDecisionBody(
+  rows: { id: number }[],
+  decisions: Record<number, string>,
+  reasons: Record<number, string>,
+):
+  | string
+  | { lines: { lineId: number; decision: string; reason: string | null }[] } {
+  const lines: { lineId: number; decision: string; reason: string | null }[] =
+    []
+  for (const row of rows) {
+    const decision = decisions[row.id] ?? ''
+    const reason = (reasons[row.id] ?? '').trim()
+    if (decision === 'REJECTED' && !reason)
+      return 'Vui lòng nhập lý do không nhận phần hàng thừa.'
+    lines.push({
+      lineId: row.id,
+      decision,
+      reason: decision === 'REJECTED' ? reason : null,
+    })
+  }
+  return { lines }
+}
