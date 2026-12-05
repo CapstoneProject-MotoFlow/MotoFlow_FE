@@ -352,3 +352,28 @@ export function wrongParts(
     })
     .join(', ')
 }
+
+/**
+ * Hồ sơ lệch của một phụ tùng mà lệnh giao bù còn chọn được: chưa đóng và còn số giao bù được > 0 (X-02).
+ * Số giao bù được lấy từ BE (makeupOpenQty); khi BE chưa trả field này thì dùng số thiếu gốc (shortQty).
+ */
+export function makeupChoices(
+  discrepancies: {
+    id: number
+    productId: number
+    shortQty: number
+    makeupOpenQty?: number
+    status: string
+  }[],
+  productId: number,
+) {
+  return discrepancies
+    .filter(
+      (c) =>
+        c.productId === productId &&
+        c.status !== 'CLOSED' &&
+        c.status !== 'RESOLVED',
+    )
+    .map((c) => ({ id: c.id, openQty: c.makeupOpenQty ?? c.shortQty }))
+    .filter((c) => c.openQty > 0)
+}
