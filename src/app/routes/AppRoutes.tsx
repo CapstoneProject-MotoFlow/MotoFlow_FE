@@ -394,10 +394,6 @@ export default function AppRoutes() {
               />
               <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
               <Route
-                path="/goods-receipt-notes"
-                element={<GoodsReceiptListPage />}
-              />
-              <Route
                 path="/goods-receipt-notes/:id"
                 element={<GoodsReceiptPage />}
               />
@@ -408,6 +404,10 @@ export default function AppRoutes() {
               <Route
                 path="/purchase-orders/:id"
                 element={<PurchaseOrderDetailPage />}
+              />
+              <Route
+                path="/goods-receipt-notes"
+                element={<GoodsReceiptListPage />}
               />
             </Route>
             <Route element={<RequireRole roles={['OWNER']} />}>

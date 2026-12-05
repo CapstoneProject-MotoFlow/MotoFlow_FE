@@ -4,7 +4,7 @@ import FormDialog from '../../../shared/ui/FormDialog'
 import MoneyInput from '../../../shared/ui/MoneyInput'
 import { formatDateTime } from '../../../shared/utils/format'
 import ProductPicker, { type ProductOption } from '../../receiving/ProductPicker'
-import { acceptanceOpenTypes } from '../discrepancyRules'
+import { acceptAsVariantBody, acceptanceOpenTypes } from '../discrepancyRules'
 import ChoiceToggle from './ChoiceToggle'
 import {
   acceptanceLabels,
@@ -106,13 +106,14 @@ export default function AcceptanceDialog({
       return
     }
     if (mode === 'damaged') {
-      if (!salePrice || Number(salePrice) <= 0) {
-        setError('Vui lòng nhập giá bán hàng lỗi lớn hơn 0.')
+      const body = acceptAsVariantBody(value, Number(unitCost), salePrice)
+      if (typeof body === 'string') {
+        setError(body)
         return
       }
       void post(
         '/damaged/accept-as-variant',
-        { quantity: value, unitCost: Number(unitCost), salePrice: Number(salePrice) },
+        body,
         `Đã nhận ${value} hàng lỗi vào mã ${row.sku}-M.`,
       )
       return
@@ -248,10 +249,9 @@ export default function AcceptanceDialog({
             )}
             {mode === 'damaged' && (
               <label className="sd-field">
-                <span>Giá bán</span>
+                <span>Giá bán (tùy chọn)</span>
                 <MoneyInput
                   value={salePrice}
-                  required
                   disabled={saving}
                   onValueChange={setSalePrice}
                 />
@@ -276,7 +276,8 @@ export default function AcceptanceDialog({
           )}
           {mode === 'damaged' && (
             <p className="sd-callout">
-              Sẽ tạo hoặc dùng mã <strong>{row.sku}-M</strong> (hàng lỗi), để ở Khu hàng lỗi.
+              Sẽ tạo hoặc dùng mã <strong>{row.sku}-M</strong> (hàng lỗi), để ở Khu hàng lỗi. Bỏ trống giá bán để giữ
+              giá bán hiện tại của mã <strong>{row.sku}-M</strong>.
             </p>
           )}
           {mode === 'wrong' && (
