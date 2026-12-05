@@ -387,7 +387,7 @@ export default function CaseListView({
                   const open = row.status === 'OPEN'
                   const kinds = (
                     [
-                      ['Thiếu', row.documentShortQty ?? row.shortQty],
+                      ['Thiếu', row.shortQty],
                       ['Sai', row.wrongItemQty],
                       ['Hỏng', row.damagedQty],
                       ['Thừa', row.rejectedExcessQty],
