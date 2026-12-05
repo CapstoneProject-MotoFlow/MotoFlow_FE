@@ -136,6 +136,8 @@ export type Transfer = Omit<
     id: number
     productId: number
     shortQty: number
+    /** Review đợt 3 (X-02): số còn giao bù được sau các phiếu giao bù đã tạo và phần đã quyết không giao bù. */
+    makeupOpenQty?: number
     /** BE #98: hồ sơ giao sai / hỏng cũng cần kho nhận xác nhận (MSG336). */
     wrongItemQty?: number
     damagedQty?: number
