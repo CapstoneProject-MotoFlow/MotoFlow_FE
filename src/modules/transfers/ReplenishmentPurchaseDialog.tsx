@@ -177,7 +177,6 @@ export default function ReplenishmentPurchaseDialog({
               quantity: l.quantity,
               price: prices[l.productId] ?? '',
               allowZero: true,
-              maxQuantity: Number.MAX_SAFE_INTEGER,
             })),
           })
           if (formError) {

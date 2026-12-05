@@ -279,3 +279,18 @@ export function caseProgress(row: Case): CaseProgress {
   if (lines.length === 0) return { label: 'Đã xử lý đủ', tone: 'success', lines }
   return { label: 'Đã chốt', tone: 'info', lines }
 }
+
+/**
+ * W-10 (05/12): Owner nhận hàng lỗi thành mã "-M". Bỏ trống giá bán thì gửi null để BE giữ giá hiện tại của mã -M
+ * (BE báo MSG311 nếu mã đó chưa có giá); có nhập thì phải lớn hơn 0.
+ */
+export function acceptAsVariantBody(
+  quantity: number,
+  unitCost: number,
+  salePrice: string,
+) {
+  if (salePrice.trim() === '') return { quantity, unitCost, salePrice: null }
+  const price = Number(salePrice)
+  if (!(price > 0)) return 'Vui lòng nhập giá bán hàng lỗi lớn hơn 0.'
+  return { quantity, unitCost, salePrice: price }
+}

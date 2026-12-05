@@ -29,6 +29,7 @@ const {
   decisionDraftError,
   decisionNeedsOwner,
   proposalReasonError,
+  acceptAsVariantBody,
   decisionLine,
   decisionSaveButtons,
   standardReplacement,
@@ -350,6 +351,32 @@ test('W-03: Owner thấy lý do BM ở dòng đang chờ duyệt', async () => {
   } finally {
     await server.close()
   }
+})
+
+test('W-10: nhận hàng lỗi bỏ trống giá bán thì gửi null; có nhập thì phải lớn hơn 0', () => {
+  assert.deepEqual(acceptAsVariantBody(2, 15000, ''), {
+    quantity: 2,
+    unitCost: 15000,
+    salePrice: null,
+  })
+  assert.deepEqual(acceptAsVariantBody(2, 15000, '   '), {
+    quantity: 2,
+    unitCost: 15000,
+    salePrice: null,
+  })
+  assert.equal(
+    acceptAsVariantBody(2, 15000, '0'),
+    'Vui lòng nhập giá bán hàng lỗi lớn hơn 0.',
+  )
+  assert.equal(
+    acceptAsVariantBody(2, 15000, '-5'),
+    'Vui lòng nhập giá bán hàng lỗi lớn hơn 0.',
+  )
+  assert.deepEqual(acceptAsVariantBody(2, 15000, '20000'), {
+    quantity: 2,
+    unitCost: 15000,
+    salePrice: 20000,
+  })
 })
 
 test('Owner still sees Nhận hàng lỗi / Nhận hàng sai when case is UNDECIDED (R-01)', async () => {
