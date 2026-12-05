@@ -200,7 +200,7 @@ const noPortal = fileURLToPath(
   new URL('./helpers/react-dom-no-portal.mjs', import.meta.url),
 )
 
-test('cancelling a waiting order with a deposit warns that the customer forfeits it', async () => {
+test('cancelling a waiting order with a deposit asks refund or keep, with no default and no forfeit banner yet', async () => {
   const prevDocument = globalThis.document
   const server = await createServer({
     configFile: false,
@@ -225,8 +225,12 @@ test('cancelling a waiting order with a deposit warns that the customer forfeits
         onClose: () => {},
       }),
     )
-    assert.match(html, /Khách sẽ mất cọc/)
-    assert.match(html, /500\.000/)
+    assert.match(html, /<legend>Tiền cọc còn 500\.000/)
+    assert.match(html, /Hoàn cọc cho khách/)
+    assert.match(html, /Cửa hàng giữ cọc \(khách bỏ đơn\)/)
+    assert.doesNotMatch(html, /checked=""/)
+    assert.doesNotMatch(html, /Khách sẽ mất cọc/)
+    assert.doesNotMatch(html, /không được hoàn/)
   } finally {
     if (prevDocument === undefined) delete globalThis.document
     else globalThis.document = prevDocument
@@ -377,7 +381,11 @@ test('a deposit refund row is labelled "Trả lại cọc" and cannot be refunde
       recordedBy: 'Chủ cửa hàng',
     })
     const refund = renderDetail(
-      order(null, { canRefund: true }, { payments: [payment('DEPOSIT_REFUND')] }),
+      order(
+        null,
+        { canRefund: true },
+        { payments: [payment('DEPOSIT_REFUND')] },
+      ),
     )
     assert.match(refund, /Trả lại cọc/)
     assert.doesNotMatch(refund, /Hoàn khoản này/)
