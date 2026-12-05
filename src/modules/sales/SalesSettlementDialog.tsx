@@ -11,6 +11,7 @@ import {
   needsDepositChoice,
   type DepositChoice,
 } from './salesCancel'
+import { creditKeptPrepaymentNotice } from './salesCredit'
 import {
   creditPrepaymentBody,
   creditPrepaymentFigures,
@@ -306,7 +307,8 @@ export default function SalesSettlementDialog({
           const form = new FormData(e.currentTarget),
             text = (key: string) => String(form.get(key) ?? '').trim()
           let path = action,
-            body: unknown
+            body: unknown,
+            prepaid = 0
           if (action === 'confirm') {
             if (!agreed) {
               setError('Cần xác nhận khách hàng đồng ý.')
@@ -377,9 +379,11 @@ export default function SalesSettlementDialog({
               setError('Cần xác nhận khách đồng ý số tiền và hạn trả.')
               return
             }
+            const prepay = creditPrepaymentBody(paymentState, remaining)
+            prepaid = prepay.cashAmount + prepay.transferAmount
             body = {
               version: order.version,
-              ...creditPrepaymentBody(paymentState, remaining),
+              ...prepay,
               dueDate: text('dueDate'),
               customerAgreed: agreed,
             }
@@ -434,6 +438,20 @@ export default function SalesSettlementDialog({
             )
             onClose(action === 'confirm' ? 'payment' : undefined)
           } catch (error) {
+            // R3 UC-61 AF5: MSG171 vẫn giữ tiền trả trước; tải lại đơn để bấm lại không bị MSG190.
+            const kept =
+              action === 'credit' && isAxiosError<{ code?: string }>(error)
+                ? creditKeptPrepaymentNotice(
+                    error.response?.data?.code,
+                    prepaid,
+                    inventoryError(error),
+                  )
+                : null
+            if (kept) {
+              refreshSales(kept)
+              onClose()
+              return
+            }
             const field =
               splitMode && isAxiosError(error)
                 ? splitPaymentErrorField(error.response?.data ?? {})
