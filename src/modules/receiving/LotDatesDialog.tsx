@@ -86,7 +86,7 @@ export default function LotDatesDialog({
           Số lô NSX
           <input
             type="text"
-            maxLength={100}
+            maxLength={50}
             placeholder="Ví dụ: LOT-2026-01"
             value={manufacturerLotNo}
             onChange={(event) => {

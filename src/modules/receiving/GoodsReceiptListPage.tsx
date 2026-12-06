@@ -32,8 +32,9 @@ type PageResult = {
   page: number
   size: number
   totalItems: number
-  totalPages: number
 }
+
+const PAGE_SIZE = 20
 
 const statusLabels: Record<string, string> = {
   AWAITING_INSPECTION: 'Chờ kiểm nhận',
@@ -74,7 +75,7 @@ export default function GoodsReceiptListPage() {
       excessAwaiting: excessOnly ? true : undefined,
       unassigned: unassignedOnly ? true : undefined,
       page,
-      size: 20,
+      size: PAGE_SIZE,
     },
     0,
     true,
@@ -82,7 +83,10 @@ export default function GoodsReceiptListPage() {
   )
 
   const items = list.data?.items ?? []
-  const totalPages = Math.max(1, list.data?.totalPages ?? 1)
+  const totalPages = Math.max(
+    1,
+    Math.ceil((list.data?.totalItems ?? 0) / PAGE_SIZE),
+  )
 
   return (
     <main className="dashboard-content receiving-page receiving-bm-list">

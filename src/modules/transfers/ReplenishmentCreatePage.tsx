@@ -459,7 +459,12 @@ export function PartChoice({
   const [query, setQuery] = useState<string | null>(null)
   const choices = useInventoryData<
     Page<{ id: number; sku: string; partName: string }>
-  >('/products', { q: query?.trim(), page: 0, size: 10 }, 0, query !== null)
+  >(
+    '/products',
+    { q: query?.trim(), status: 'ACTIVE', page: 0, size: 10 },
+    0,
+    query !== null,
+  )
   const parts =
     // BH8 (GVHD 20/11): yêu cầu bổ sung không xin mã hàng lỗi.
     choices.data?.items.filter(
