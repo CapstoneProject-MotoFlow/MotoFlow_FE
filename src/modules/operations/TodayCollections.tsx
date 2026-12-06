@@ -9,7 +9,7 @@ type SalesSummary = {
   stores: {
     storeId: number
     storeName: string
-    figures: { totalCollected: number }
+    figures: { totalCollected: number; confirmedCollected?: number }
   }[]
 }
 
@@ -32,8 +32,8 @@ export default function TodayCollections() {
         <div>
           <h2 id="today-collections-title">Tiền thu hôm nay</h2>
           <p>
-            Tổng tiền bán đã thu và thu nợ đã xác nhận. Chưa tách tiền mặt và
-            chuyển khoản.
+            Tiền bán, tiền cọc và thu nợ đã xác nhận hôm nay. Chưa tách tiền mặt
+            và chuyển khoản.
           </p>
         </div>
         <time dateTime={today}>{today.split('-').reverse().join('/')}</time>
@@ -48,7 +48,12 @@ export default function TodayCollections() {
           {summary.data.stores.map((store) => (
             <div key={store.storeId}>
               <span>{store.storeName}</span>
-              <strong>{formatMoney(store.figures.totalCollected)}</strong>
+              <strong>
+                {formatMoney(
+                  store.figures.confirmedCollected ??
+                    store.figures.totalCollected,
+                )}
+              </strong>
             </div>
           ))}
           {!summary.data.stores.length && <p>Chưa có số liệu cửa hàng hôm nay.</p>}

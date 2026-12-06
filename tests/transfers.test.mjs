@@ -35,6 +35,7 @@ const {
   reconciliationTimeline,
   openWrongItems,
   wrongParts,
+  makeupChoices,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -429,4 +430,40 @@ test('wrongParts excludes rejected or cancelled wrong-item returns and receipts 
     wrongParts(order, 10),
     'BUGI-A x1 hoàn trả (chờ kho gửi), BUGI-B x2 nhập kho',
   )
+})
+
+test('make-up choices only list open cases of the same part (X-02)', () => {
+  const discrepancies = [
+    { id: 1, productId: 10, shortQty: 3, status: 'OPEN' },
+    { id: 2, productId: 11, shortQty: 4, status: 'OPEN' },
+  ]
+  assert.deepEqual(makeupChoices(discrepancies, 10), [{ id: 1, openQty: 3 }])
+})
+
+test('make-up choices hide closed and resolved cases (X-02)', () => {
+  const discrepancies = [
+    { id: 1, productId: 10, shortQty: 3, status: 'CLOSED' },
+    { id: 2, productId: 10, shortQty: 2, status: 'RESOLVED' },
+    { id: 3, productId: 10, shortQty: 5, status: 'OPEN' },
+  ]
+  assert.deepEqual(makeupChoices(discrepancies, 10), [{ id: 3, openQty: 5 }])
+})
+
+test('make-up choices hide cases with nothing left to make up (X-02)', () => {
+  const discrepancies = [
+    { id: 1, productId: 10, shortQty: 3, makeupOpenQty: 0, status: 'OPEN' },
+    { id: 2, productId: 10, shortQty: 3, makeupOpenQty: 1, status: 'OPEN' },
+  ]
+  assert.deepEqual(makeupChoices(discrepancies, 10), [{ id: 2, openQty: 1 }])
+})
+
+test('make-up choices fall back to shortQty when BE sends no makeupOpenQty (X-02)', () => {
+  const discrepancies = [
+    { id: 1, productId: 10, shortQty: 3, status: 'OPEN' },
+    { id: 2, productId: 10, shortQty: 6, makeupOpenQty: 2, status: 'OPEN' },
+  ]
+  assert.deepEqual(makeupChoices(discrepancies, 10), [
+    { id: 1, openQty: 3 },
+    { id: 2, openQty: 2 },
+  ])
 })

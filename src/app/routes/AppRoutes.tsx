@@ -645,10 +645,12 @@ export default function AppRoutes() {
                 path="/replenishment-requests/:id"
                 element={<ReplenishmentDetailPage />}
               />
-              <Route
-                path="/transfer-orders/:id/extra"
-                element={<TransferWorkPage mode="extra" />}
-              />
+              <Route element={<RequireRole roles={['BRANCH_MANAGER']} />}>
+                <Route
+                  path="/transfer-orders/:id/extra"
+                  element={<TransferWorkPage mode="extra" />}
+                />
+              </Route>
               <Route
                 path="/inventory/past-date-stock"
                 element={<PastDateStockPage />}
