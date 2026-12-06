@@ -57,7 +57,8 @@ export function inspectionResult(values: string[], expectedQty: number) {
     wrongItemQty,
     damagedQty,
     passedQty,
-    shortQty: Math.max(documentQty - (deliveredQty - wrongItemQty), 0),
+    // BR-24: thiếu = chứng từ − thực giao; hàng giao sai đã tính ở cột Sai.
+    shortQty: Math.max(documentQty - deliveredQty, 0),
     // BR-67: the order or replacement case determines how much passed stock is still needed.
     excessQty: Math.max(passedQty - expectedQty, 0),
   }

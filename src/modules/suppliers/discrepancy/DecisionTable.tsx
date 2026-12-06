@@ -61,7 +61,7 @@ export default function DecisionTable({
   )
   // Dòng chỉ có hàng thừa bị từ chối thì không cần chọn hướng xử lý (chỉ trả NCC).
   const hasCoreDiscrepancy = (row: Case) =>
-    (row.documentShortQty ?? row.shortQty) + row.wrongItemQty + row.damagedQty > 0
+    row.shortQty + row.wrongItemQty + row.damagedQty > 0
   const isDecidable = (row: Case) => row.status === 'OPEN' && hasCoreDiscrepancy(row)
   const decidable = rows.filter(isDecidable)
   const editing = decidable.filter(
@@ -323,7 +323,7 @@ export default function DecisionTable({
                   </th>
                   <td className="sd-num" data-label="Thiếu">
                     {core ? (
-                      <Qty value={row.documentShortQty ?? row.shortQty} />
+                      <Qty value={row.shortQty} />
                     ) : (
                       <span className="sd-qty-zero">—</span>
                     )}
