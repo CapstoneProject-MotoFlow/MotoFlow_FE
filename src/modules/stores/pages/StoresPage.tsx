@@ -18,7 +18,7 @@ import {
   setStoreOwnerManager,
 } from '../services/storeService'
 import { useAuth } from '../../../shared/hooks/useAuth'
-import { roleNames } from '../../../shared/utils/roles'
+import { roleNames, roleLabel } from '../../../shared/utils/roles'
 import '../stores.css'
 
 type StoreEmployee = {
@@ -562,7 +562,7 @@ export default function StoresPage() {
                   <article className="store-personnel-card" key={employee.id}>
                     <strong>{employee.fullName}</strong>
                     <span>
-                      {roleNames[employee.role] || 'Chưa xác định vai trò'}
+                      {roleLabel(employee.role, personnelStore?.central) || 'Chưa xác định vai trò'}
                     </span>
                     <span>Điện thoại: {employee.phone || '—'}</span>
                     <span>

@@ -6,7 +6,7 @@
 import type { AuthUser } from '../../../shared/types/auth'
 import type { DashboardData, DashboardProduct } from '../types/dashboardTypes'
 import { DashboardIcon, MetricCard, StoreStatusPanel } from './DashboardWidgets'
-import { roleNames } from '../../../shared/utils/roles'
+import { roleLabel } from '../../../shared/utils/roles'
 
 /** BusinessOverview: Các khối tổng quan nghiệp vụ dùng dữ liệu sản phẩm, tồn và cửa hàng. */
 export default function BusinessOverview({
@@ -124,7 +124,7 @@ function WorkScopePanel({ user, role }: { user: AuthUser; role: string }) {
         <span className="metric-icon tone-blue">
           <DashboardIcon name="users" />
         </span>
-        <strong>{roleNames[role] || role}</strong>
+        <strong>{roleLabel(role, user.central)}</strong>
         <p>
           {user.storeId
             ? `Cửa hàng ID ${user.storeId}`
