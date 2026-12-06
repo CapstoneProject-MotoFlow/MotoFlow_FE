@@ -879,7 +879,7 @@
   font-size: 14px;
   color: #344054;
 }
-.sales-transaction-dialog input:not([type='checkbox']),
+.sales-transaction-dialog input:not([type='checkbox']):not([type='radio']),
 .sales-transaction-dialog select,
 .sales-transaction-dialog textarea {
   box-sizing: border-box;
@@ -892,16 +892,34 @@
   color: #101828;
   font: inherit;
 }
-.sales-transaction-dialog label:has(input[type='checkbox']) {
+.sales-transaction-dialog label:has(input[type='checkbox']),
+.sales-transaction-dialog label:has(input[type='radio']) {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.sales-transaction-dialog input[type='checkbox'] {
+.sales-transaction-dialog input[type='checkbox'],
+.sales-transaction-dialog input[type='radio'] {
   width: 18px;
   height: 18px;
   accent-color: #465fff;
   flex: none;
+}
+/* R3 UC-56 AF3: huỷ đơn chờ còn cọc, chọn hoàn cọc hay giữ cọc. */
+.sales-transaction-dialog .sales-deposit-choice {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+}
+.sales-transaction-dialog .sales-deposit-choice legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
 }
 .sales-transaction-dialog textarea {
   min-height: 80px;
