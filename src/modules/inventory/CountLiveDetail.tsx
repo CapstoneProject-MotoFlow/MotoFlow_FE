@@ -414,7 +414,7 @@ export default function CountLiveDetail() {
                   confirm: 'Xác minh kết quả',
                   recount: 'Yêu cầu đếm lại',
                   cancel: 'Hủy phiếu kiểm kê',
-                  approve: 'Duyệt chênh lệch',
+                  approve: d.countType === 'OPENING' ? 'Duyệt tồn đầu kỳ' : 'Duyệt chênh lệch',
                 }[action] ?? ''
               }
               formId="count-live-action"
