@@ -66,7 +66,6 @@ function order({ lines, depositOverrides, hasDeposit = true, discount = 0 }) {
     deposit: hasDeposit ? deposit(depositOverrides) : null,
     actions: { canRelease: true },
     lines,
-    versions: [],
     events: [],
     payments: [],
   }
