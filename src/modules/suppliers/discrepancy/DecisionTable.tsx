@@ -10,6 +10,7 @@ import {
   decisionOptions,
   decisionReturnMax,
   decisionSaveButtons,
+  proposalReasonError,
   type DecisionDraft,
 } from '../discrepancyRules'
 import type { AcceptanceMode } from './AcceptanceDialog'
@@ -50,6 +51,7 @@ export default function DecisionTable({
   const ids = useId()
   const [drafts, setDrafts] = useState<Record<number, DecisionDraft>>({})
   const [note, setNote] = useState('')
+  const [noteError, setNoteError] = useState('')
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
 
@@ -59,7 +61,7 @@ export default function DecisionTable({
   )
   // Dòng chỉ có hàng thừa bị từ chối thì không cần chọn hướng xử lý (chỉ trả NCC).
   const hasCoreDiscrepancy = (row: Case) =>
-    (row.documentShortQty ?? row.shortQty) + row.wrongItemQty + row.damagedQty > 0
+    row.shortQty + row.wrongItemQty + row.damagedQty > 0
   const isDecidable = (row: Case) => row.status === 'OPEN' && hasCoreDiscrepancy(row)
   const decidable = rows.filter(isDecidable)
   const editing = decidable.filter(
@@ -103,9 +105,13 @@ export default function DecisionTable({
 
   async function save() {
     if (!picked.length || errors.length || busy) return
+    const reasonError = proposalReasonError(needsOwner, note)
+    setNoteError(reasonError)
+    if (reasonError) return
     if (await onSave(picked.map((row) => decisionLine(row, draftOf(row))), note.trim())) {
       setDrafts({})
       setNote('')
+      setNoteError('')
     }
   }
 
@@ -317,7 +323,7 @@ export default function DecisionTable({
                   </th>
                   <td className="sd-num" data-label="Thiếu">
                     {core ? (
-                      <Qty value={row.documentShortQty ?? row.shortQty} />
+                      <Qty value={row.shortQty} />
                     ) : (
                       <span className="sd-qty-zero">—</span>
                     )}
@@ -413,6 +419,11 @@ export default function DecisionTable({
                         ))}
                       </ul>
                     )}
+                    {status === 'AWAITING_OWNER' && row.proposalReason && (
+                      <p className="sd-cell-note">
+                        Lý do BM: {row.proposalReason}
+                      </p>
+                    )}
                     <CaseActions
                       row={row}
                       saving={busy}
@@ -430,14 +441,26 @@ export default function DecisionTable({
       {editing.length > 0 && (
         <div className={'sd-savebar' + (picked.length ? ' is-active' : '')}>
           <label className="sd-field sd-savebar-note">
-            <span>Ghi chú</span>
+            <span>{needsOwner ? 'Lý do đề nghị Owner duyệt' : 'Ghi chú'}</span>
             <input
               value={note}
               maxLength={255}
-              placeholder="Tùy chọn"
+              required={needsOwner}
+              placeholder={
+                needsOwner ? 'Bắt buộc khi gửi Owner duyệt' : 'Tùy chọn'
+              }
               disabled={busy}
-              onChange={(event) => setNote(event.target.value)}
+              aria-invalid={noteError ? true : undefined}
+              onChange={(event) => {
+                setNote(event.target.value)
+                setNoteError('')
+              }}
             />
+            {noteError && (
+              <span className="sd-field-error" role="alert">
+                {noteError}
+              </span>
+            )}
           </label>
           <div className="sd-savebar-actions">
             {picked.length > 0 && (

@@ -19,6 +19,7 @@ const {
   receiptDateLimits,
   receiptDatesInFuture,
   purchaseOrderFormError,
+  excessDecisionBody,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -40,7 +41,7 @@ test('supplier inspection separates document shortages from excess against outst
     wrongItemQty: 1,
     damagedQty: 2,
     passedQty: 7,
-    shortQty: 3,
+    shortQty: 2,
     excessQty: 2,
   })
   assert.deepEqual(inspectionResult(['7', '8', '3', '3'], 7), {
@@ -49,7 +50,7 @@ test('supplier inspection separates document shortages from excess against outst
     wrongItemQty: 3,
     damagedQty: 3,
     passedQty: 2,
-    shortQty: 2,
+    shortQty: 0,
     excessQty: 0,
   })
   assert.deepEqual(inspectionResult(['8', '12', '4', '3'], 8), {
@@ -61,6 +62,8 @@ test('supplier inspection separates document shortages from excess against outst
     shortQty: 0,
     excessQty: 0,
   })
+  // BR-24 (W-15): giao đủ 10, sai 2 → thiếu 0, sai 2
+  assert.equal(inspectionResult(['10', '10', '2', '0'], 10).shortQty, 0)
   assert.equal(inspectionResult(['', '0', '0', '0'], 5), null)
   assert.equal(inspectionResult(['12', '2', '1', '2'], 5), null)
   assert.equal(inspectionResult(['0', '0', '0', '0'], 5).shortQty, 0)
@@ -175,5 +178,30 @@ test('replenishment purchase popup skips zero lines but needs one', () => {
       lines: [{ ...line, quantity: '3' }],
     }),
     'Vui lòng nhập giá nhập của BUG-1.',
+  )
+})
+
+test('W-02: Owner từ chối hàng thừa phải có lý do; chấp nhận thì lý do là null', () => {
+  const rows = [{ id: 1 }, { id: 2 }]
+  assert.equal(
+    excessDecisionBody(rows, { 1: 'REJECTED', 2: 'ACCEPTED' }, { 2: 'x' }),
+    'Vui lòng nhập lý do không nhận phần hàng thừa.',
+  )
+  assert.equal(
+    excessDecisionBody(rows, { 1: 'REJECTED', 2: 'ACCEPTED' }, { 1: '   ' }),
+    'Vui lòng nhập lý do không nhận phần hàng thừa.',
+  )
+  assert.deepEqual(
+    excessDecisionBody(
+      rows,
+      { 1: 'REJECTED', 2: 'ACCEPTED' },
+      { 1: '  NCC không nhận lại  ', 2: 'bỏ' },
+    ),
+    {
+      lines: [
+        { lineId: 1, decision: 'REJECTED', reason: 'NCC không nhận lại' },
+        { lineId: 2, decision: 'ACCEPTED', reason: null },
+      ],
+    },
   )
 })

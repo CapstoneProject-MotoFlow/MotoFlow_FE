@@ -6,6 +6,13 @@ import { inventoryError } from '../inventory/api'
 import { today, money } from '../inventory/presentation'
 import { discountedPrice, salesTotal, type SalesOrder } from './salesModel'
 import {
+  cancelBody,
+  cancelDepositNotice,
+  needsDepositChoice,
+  type DepositChoice,
+} from './salesCancel'
+import { creditKeptPrepaymentNotice } from './salesCredit'
+import {
   creditPrepaymentBody,
   creditPrepaymentFigures,
   fullPaymentFigures,
@@ -54,7 +61,13 @@ export default function SalesSettlementDialog({
         : '',
     ),
     [verified, setVerified] = useState(false),
-    [agreed, setAgreed] = useState(false)
+    [agreed, setAgreed] = useState(false),
+    // R3 UC-56 AF3: đơn chờ còn cọc phải chọn hoàn cọc hoặc giữ cọc, không có mặc định.
+    [depositChoice, setDepositChoice] = useState<DepositChoice | null>(null)
+  const cancelHasDeposit =
+    action === 'cancel' && needsDepositChoice(order.actions, order.deposit)
+  const depositRemaining = order.deposit?.remaining ?? 0
+  const depositRefund = cancelHasDeposit && depositChoice === 'REFUND'
   // Góp ý 23/11: Thanh toán luôn thu đủ, tiền mặt thu = payableNow − chuyển khoản; khách đưa trống nghĩa là bằng
   // tiền mặt. Ghi nợ có thể kèm trả trước (3b), người bán gõ tiền mặt và chuyển khoản trả trước.
   const payable = order.payableNow ?? 0
@@ -77,9 +90,7 @@ export default function SalesSettlementDialog({
   const paymentState = { ...paymentText, reference }
   const prepayment = creditPrepaymentFigures(paymentState, remaining)
   const figures =
-    action === 'credit'
-      ? prepayment
-      : fullPaymentFigures(paymentState, payable)
+    action === 'credit' ? prepayment : fullPaymentFigures(paymentState, payable)
   const { cash, transfer } = figures
   // Lỗi BE gắn vào ô được ưu tiên; lỗi tự kiểm chỉ hiện sau khi bấm Ghi hoặc sau khi sửa ô đó.
   const fieldError = (field: SplitPaymentField) =>
@@ -296,7 +307,8 @@ export default function SalesSettlementDialog({
           const form = new FormData(e.currentTarget),
             text = (key: string) => String(form.get(key) ?? '').trim()
           let path = action,
-            body: unknown
+            body: unknown,
+            prepaid = 0
           if (action === 'confirm') {
             if (!agreed) {
               setError('Cần xác nhận khách hàng đồng ý.')
@@ -367,29 +379,30 @@ export default function SalesSettlementDialog({
               setError('Cần xác nhận khách đồng ý số tiền và hạn trả.')
               return
             }
+            const prepay = creditPrepaymentBody(paymentState, remaining)
+            prepaid = prepay.cashAmount + prepay.transferAmount
             body = {
               version: order.version,
-              ...creditPrepaymentBody(paymentState, remaining),
+              ...prepay,
               dueDate: text('dueDate'),
               customerAgreed: agreed,
             }
           } else if (action === 'cancel') {
-            if (order.netPaid > 0 && !verified) {
-              setError('Xác nhận đã hoàn tiền cho khách trước khi hủy.')
+            const built = cancelBody({
+              reason: text('reason'),
+              netPaid: order.netPaid,
+              depositRemaining,
+              needsDeposit: cancelHasDeposit,
+              depositChoice,
+              method,
+              reference: text('reference'),
+              verified,
+            })
+            if ('error' in built) {
+              setError(built.error)
               return
             }
-            body = {
-              reason: text('reason'),
-              refund:
-                order.netPaid > 0
-                  ? {
-                      amount: order.netPaid,
-                      paymentMethod: method,
-                      transactionReference: text('reference') || null,
-                      paidToCustomer: verified,
-                    }
-                  : null,
-            }
+            body = built.body
           } else if (action === 'complete') body = { version: order.version }
           else {
             if (!paymentId) {
@@ -416,10 +429,29 @@ export default function SalesSettlementDialog({
                   ? 'Đã xác nhận đơn. Phần thiếu chuyển sang đơn chờ SO-' +
                     data.split.waitingOrderId +
                     '.'
-                  : 'Đã lưu ' + titles[action].toLowerCase() + '.',
+                  : cancelHasDeposit && depositChoice
+                    ? cancelDepositNotice(
+                        depositChoice,
+                        formatMoney(depositRemaining),
+                      )
+                    : 'Đã lưu ' + titles[action].toLowerCase() + '.',
             )
             onClose(action === 'confirm' ? 'payment' : undefined)
           } catch (error) {
+            // R3 UC-61 AF5: MSG171 vẫn giữ tiền trả trước; tải lại đơn để bấm lại không bị MSG190.
+            const kept =
+              action === 'credit' && isAxiosError<{ code?: string }>(error)
+                ? creditKeptPrepaymentNotice(
+                    error.response?.data?.code,
+                    prepaid,
+                    inventoryError(error),
+                  )
+                : null
+            if (kept) {
+              refreshSales(kept)
+              onClose()
+              return
+            }
             const field =
               splitMode && isAxiosError(error)
                 ? splitPaymentErrorField(error.response?.data ?? {})
@@ -708,8 +740,34 @@ export default function SalesSettlementDialog({
             <FieldError message={validation.errors.refundAmount} />
           </label>
         )}
+        {cancelHasDeposit && (
+          <fieldset className="sales-deposit-choice">
+            <legend>Tiền cọc còn {formatMoney(depositRemaining)}</legend>
+            <label>
+              <input
+                type="radio"
+                name="depositChoice"
+                value="REFUND"
+                checked={depositChoice === 'REFUND'}
+                onChange={() => setDepositChoice('REFUND')}
+              />
+              Hoàn cọc cho khách
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="depositChoice"
+                value="KEEP"
+                checked={depositChoice === 'KEEP'}
+                onChange={() => setDepositChoice('KEEP')}
+              />
+              Cửa hàng giữ cọc (khách bỏ đơn)
+            </label>
+          </fieldset>
+        )}
         {(action === 'refund' ||
-          (action === 'cancel' && order.netPaid > 0)) && (
+          (action === 'cancel' && order.netPaid > 0) ||
+          depositRefund) && (
           <>
             <label>
               Phương thức
@@ -788,14 +846,12 @@ export default function SalesSettlementDialog({
             <FieldError message={validation.errors.paymentId} />
           </label>
         )}
-        {action === 'cancel' &&
-          order.actions?.cancelForfeitsDeposit &&
-          (order.deposit?.remaining ?? 0) > 0 && (
-            <p className="sales-deposit-banner" role="alert">
-              Khách sẽ mất cọc {formatMoney(order.deposit?.remaining)}. Tiền cọc
-              không được hoàn.
-            </p>
-          )}
+        {cancelHasDeposit && depositChoice === 'KEEP' && (
+          <p className="sales-deposit-banner" role="alert">
+            Khách sẽ mất cọc {formatMoney(depositRemaining)}. Tiền cọc không
+            được hoàn.
+          </p>
+        )}
         {(action === 'cancel' || action === 'reject') && (
           <label>
             Lý do *<textarea name="reason" required maxLength={255} />
@@ -804,7 +860,8 @@ export default function SalesSettlementDialog({
         )}
         {action === 'cancel' && order.netPaid > 0 && (
           <p>
-            Hủy đơn sẽ hoàn toàn bộ {money.format(order.netPaid)} đã thu cho khách.
+            Hủy đơn sẽ hoàn toàn bộ {money.format(order.netPaid)} đã thu cho
+            khách.
           </p>
         )}
         {action === 'complete' && (

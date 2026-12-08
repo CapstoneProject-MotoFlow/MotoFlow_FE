@@ -77,7 +77,6 @@ export type Case = {
   deliveryDate?: string
   /** Số nhận được lúc nhập hàng. */
   shortQty: number
-  documentShortQty?: number
   wrongItemQty: number
   damagedQty: number
   rejectedExcessQty: number
@@ -125,6 +124,13 @@ export type Case = {
   /** Đã có trả hàng, giao bù, nhận vào kho hoặc bỏ giao bù: không sửa hướng được nữa (BE MSG355). */
   decisionLocked?: boolean
   canApproveDecision?: boolean
+  /**
+   * W-01 (05/12): hướng đã chốt do Owner lưu hoặc duyệt, hoặc đang có đề nghị đè lên hướng đã chốt chờ Owner;
+   * BM chỉ được đề nghị đổi.
+   */
+  decidedByOwner?: boolean
+  /** W-03 (05/12): lý do BM gửi kèm đề nghị đang chờ Owner. */
+  proposalReason?: string | null
 }
 
 export function errorMessage(error: unknown) {

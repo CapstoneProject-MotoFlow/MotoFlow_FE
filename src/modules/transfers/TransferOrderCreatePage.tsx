@@ -1,4 +1,4 @@
-import { unplannedQuantity } from './transferRules'
+import { makeupChoices, unplannedQuantity } from './transferRules'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
@@ -93,15 +93,23 @@ export default function TransferOrderCreatePage() {
         rows.map((r) => ({ productId: r.productId, quantity: r.qty })),
       ) &&
       (!requestId || !!request.data) &&
-      rows.every(
-        (r) =>
-          !request.data ||
-          !!r.makeupForCaseId ||
-          r.qty <=
-            unplannedQuantity(
-              request.data.lines.find((l) => l.productId === r.productId),
-            ),
+      rows.every((r) =>
+        r.makeupForCaseId
+          ? r.qty <= makeupOpenQty(r)
+          : !request.data ||
+            r.qty <=
+              unplannedQuantity(
+                request.data.lines.find((l) => l.productId === r.productId),
+              ),
       )
+  /** X-02: số còn giao bù được của hồ sơ lệch mà dòng đã chọn; 0 nếu chưa chọn hoặc không còn. */
+  function makeupOpenQty(row: Row) {
+    return (
+      makeupChoices(origin.data?.discrepancies ?? [], row.productId).find(
+        (c) => c.id === row.makeupForCaseId,
+      )?.openQty ?? 0
+    )
+  }
   async function save() {
     if (lock.current || !valid) return
     lock.current = true
@@ -334,20 +342,22 @@ export default function TransferOrderCreatePage() {
                             }
                           >
                             <option value="">Không liên kết bù thiếu</option>
-                            {origin.data.discrepancies
-                              .filter(
-                                (c) =>
-                                  c.productId === row.productId &&
-                                  c.status !== 'CLOSED' &&
-                                  c.status !== 'RESOLVED',
-                              )
-                              .map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  Sai lệch #{c.id} · thiếu {c.shortQty}
-                                </option>
-                              ))}
+                            {makeupChoices(
+                              origin.data.discrepancies,
+                              row.productId,
+                            ).map((c) => (
+                              <option key={c.id} value={c.id}>
+                                Sai lệch #{c.id} · còn giao bù được {c.openQty}
+                              </option>
+                            ))}
                           </select>
                         )}
+                        {row.makeupForCaseId &&
+                          row.qty > makeupOpenQty(row) && (
+                            <small role="alert">
+                              Vượt số còn giao bù được ({makeupOpenQty(row)}).
+                            </small>
+                          )}
                         {request.data && row.productId > 0 && (
                           <small>
                             Còn cần:{' '}
@@ -381,13 +391,15 @@ export default function TransferOrderCreatePage() {
                           type="number"
                           min={1}
                           max={
-                            request.data && !row.makeupForCaseId
-                              ? unplannedQuantity(
-                                  request.data.lines.find(
-                                    (l) => l.productId === row.productId,
-                                  ),
-                                )
-                              : 2147483647
+                            row.makeupForCaseId
+                              ? makeupOpenQty(row)
+                              : request.data
+                                ? unplannedQuantity(
+                                    request.data.lines.find(
+                                      (l) => l.productId === row.productId,
+                                    ),
+                                  )
+                                : 2147483647
                           }
                           value={row.qty}
                           onChange={(e) =>

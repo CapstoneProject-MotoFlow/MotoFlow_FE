@@ -394,10 +394,6 @@ export default function AppRoutes() {
               />
               <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
               <Route
-                path="/goods-receipt-notes"
-                element={<GoodsReceiptListPage />}
-              />
-              <Route
                 path="/goods-receipt-notes/:id"
                 element={<GoodsReceiptPage />}
               />
@@ -408,6 +404,10 @@ export default function AppRoutes() {
               <Route
                 path="/purchase-orders/:id"
                 element={<PurchaseOrderDetailPage />}
+              />
+              <Route
+                path="/goods-receipt-notes"
+                element={<GoodsReceiptListPage />}
               />
             </Route>
             <Route element={<RequireRole roles={['OWNER']} />}>
@@ -645,10 +645,12 @@ export default function AppRoutes() {
                 path="/replenishment-requests/:id"
                 element={<ReplenishmentDetailPage />}
               />
-              <Route
-                path="/transfer-orders/:id/extra"
-                element={<TransferWorkPage mode="extra" />}
-              />
+              <Route element={<RequireRole roles={['BRANCH_MANAGER']} />}>
+                <Route
+                  path="/transfer-orders/:id/extra"
+                  element={<TransferWorkPage mode="extra" />}
+                />
+              </Route>
               <Route
                 path="/inventory/past-date-stock"
                 element={<PastDateStockPage />}

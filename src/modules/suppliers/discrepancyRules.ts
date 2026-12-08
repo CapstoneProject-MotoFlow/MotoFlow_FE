@@ -187,12 +187,24 @@ export function decisionDraftError(row: Case, draft: DecisionDraft) {
   return ''
 }
 
-/** PM Q2: BM tự lưu chỉ hướng (2) với giao bù chuẩn; còn lại phải Owner duyệt. Owner lưu là chốt luôn. */
+/**
+ * PM Q2: BM tự lưu chỉ hướng (2) với giao bù chuẩn; còn lại phải Owner duyệt. Owner lưu là chốt luôn.
+ * Hướng do Owner chốt hoặc duyệt thì BM chỉ đề nghị đổi (Vinh 05/12, W-01). BE cũng báo `decidedByOwner`
+ * khi đề nghị đè lên hướng đã chốt còn chờ Owner, nên không xét trạng thái ở đây.
+ */
 export function decisionNeedsOwner(row: Case, draft: DecisionDraft, owner: boolean) {
   if (owner) return false
+  if (row.decidedByOwner) return true
   if (draft.type !== 'RETURN_AND_REPLACE') return true
   const { wrong, damaged, replacement } = decisionNumbers(row, draft)
   return replacement !== standardReplacement(row, wrong, damaged)
+}
+
+/** W-03 (R3 5.3.3): BM đề nghị Owner duyệt phải ghi lý do; BE trả MSG368 nếu thiếu. Hợp lệ thì trả chuỗi rỗng. */
+export function proposalReasonError(needsOwner: boolean, note: string) {
+  return needsOwner && note.trim() === ''
+    ? 'Vui lòng nhập lý do đề nghị Owner duyệt hướng xử lý.'
+    : ''
 }
 
 /** Dòng gửi PUT /goods-receipt-notes/{id}/discrepancies. */
@@ -266,4 +278,19 @@ export function caseProgress(row: Case): CaseProgress {
   if (status === 'AWAITING_OWNER') return { label: 'Chờ Owner duyệt', tone: 'info', lines }
   if (lines.length === 0) return { label: 'Đã xử lý đủ', tone: 'success', lines }
   return { label: 'Đã chốt', tone: 'info', lines }
+}
+
+/**
+ * W-10 (05/12): Owner nhận hàng lỗi thành mã "-M". Bỏ trống giá bán thì gửi null để BE giữ giá hiện tại của mã -M
+ * (BE báo MSG311 nếu mã đó chưa có giá); có nhập thì phải lớn hơn 0.
+ */
+export function acceptAsVariantBody(
+  quantity: number,
+  unitCost: number,
+  salePrice: string,
+) {
+  if (salePrice.trim() === '') return { quantity, unitCost, salePrice: null }
+  const price = Number(salePrice)
+  if (!(price > 0)) return 'Vui lòng nhập giá bán hàng lỗi lớn hơn 0.'
+  return { quantity, unitCost, salePrice: price }
 }
