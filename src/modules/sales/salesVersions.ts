@@ -16,7 +16,7 @@ export type SalesOrderVersionLine = {
 
 export type SalesOrderVersionDto = {
   version: number
-  cause: 'CREATED' | 'UPDATE' | 'DELIVERY' | string
+  cause: 'CREATED' | 'UPDATE' | 'DELIVERY' | 'RELEASE' | string
   savedById: number | null
   savedBy: string | null
   savedAt: string
@@ -35,6 +35,8 @@ export const versionCauseLabel: Record<string, string> = {
   CREATED: 'Tạo đơn',
   UPDATE: 'Sửa đơn',
   DELIVERY: 'Giao thiếu khi xác nhận',
+  // GVHD 20/11: đơn chờ hàng chuyển một phần hay cả đơn sang soạn, tính lại theo giá lúc chuyển.
+  RELEASE: 'Chuyển sang soạn',
 }
 
 /** Thành tiền một dòng: số đã giao nếu có, không thì số yêu cầu, nhân đơn giá thực. */

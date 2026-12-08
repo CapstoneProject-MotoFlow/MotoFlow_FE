@@ -202,4 +202,5 @@ test('every saving cause has a label', () => {
   assert.equal(versionCauseLabel.CREATED, 'Tạo đơn')
   assert.equal(versionCauseLabel.UPDATE, 'Sửa đơn')
   assert.equal(versionCauseLabel.DELIVERY, 'Giao thiếu khi xác nhận')
+  assert.equal(versionCauseLabel.RELEASE, 'Chuyển sang soạn')
 })
