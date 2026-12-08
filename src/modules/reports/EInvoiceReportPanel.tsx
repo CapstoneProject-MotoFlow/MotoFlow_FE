@@ -35,6 +35,7 @@ import {
   canSelectForBatch,
   einvoiceListFileName,
   einvoiceRangeError,
+  einvoiceStatus,
   einvoiceTotalsText,
   keepSelectable,
   MAX_BATCH_ORDERS,
@@ -91,6 +92,15 @@ function BatchButton({
     >
       Đợt #{batchId}
     </button>
+  )
+}
+
+function StatusBadge({ row }: { row: Parameters<typeof einvoiceStatus>[0] }) {
+  const status = einvoiceStatus(row)
+  return (
+    <span className={'einv-status einv-status--' + status.tone}>
+      {status.label}
+    </span>
   )
 }
 
@@ -432,15 +442,7 @@ export function EInvoiceReportPanel() {
                       <td>{row.buyerTaxCode ?? '—'}</td>
                       <td>
                         <div className="einv-status-cell">
-                          {row.buyerType != null ? (
-                            <span className="einv-status einv-status--done">
-                              Đã xuất
-                            </span>
-                          ) : (
-                            <span className="einv-status einv-status--todo">
-                              Chưa xuất
-                            </span>
-                          )}
+                          <StatusBadge row={row} />
                           {row.batchId != null && (
                             <BatchButton
                               batchId={row.batchId}

@@ -661,3 +661,9 @@
   background: #f2f4f7;
   color: #475467;
 }
+/* Đơn 0 đ chưa xuất: không phải việc còn tồn, nên không có nền. */
+.einv-status--none {
+  padding-left: 0;
+  font-weight: 500;
+  color: #98a2b3;
+}

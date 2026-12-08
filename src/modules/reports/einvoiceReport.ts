@@ -59,6 +59,15 @@ export function exportPathLabel(
   return noExportNeeded(row) ? 'Không cần xuất' : buyerTypeLabel(row.buyerType)
 }
 
+/** Ô "Trạng thái" của bảng: đã xuất, chưa xuất, hoặc không cần xuất (đơn 0 đ chưa xuất, nhãn trung tính). */
+export function einvoiceStatus(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'amount'>,
+): { label: string; tone: 'done' | 'todo' | 'none' } {
+  if (row.buyerType != null) return { label: 'Đã xuất', tone: 'done' }
+  if (noExportNeeded(row)) return { label: 'Không cần xuất', tone: 'none' }
+  return { label: 'Chưa xuất', tone: 'todo' }
+}
+
 /**
  * Dòng tổng cho bảng và file Excel. BE đếm đơn 0 đ chưa xuất vào notExported; tách chúng ra
  * thành "không cần xuất" để khớp nhãn từng dòng.

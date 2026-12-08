@@ -18,6 +18,7 @@ const {
   buyerTypeLabel,
   noExportNeeded,
   exportPathLabel,
+  einvoiceStatus,
   einvoiceTotalsText,
   einvoiceRangeError,
   buildEInvoiceListRows,
@@ -252,6 +253,21 @@ test('only unexported, not-under-correction orders with an amount can be ticked'
   assert.equal(canSelectForBatch({ ...base, buyerType: 'COMPANY' }), false)
   assert.equal(canSelectForBatch({ ...base, openCorrection: true }), false)
   assert.equal(canSelectForBatch({ ...base, amount: 0 }), false)
+})
+
+test('the status cell says an unexported 0 đ order needs no export, in a neutral tone', () => {
+  assert.deepEqual(einvoiceStatus({ buyerType: 'COMPANY', amount: 0 }), {
+    label: 'Đã xuất',
+    tone: 'done',
+  })
+  assert.deepEqual(einvoiceStatus({ buyerType: null, amount: 0 }), {
+    label: 'Không cần xuất',
+    tone: 'none',
+  })
+  assert.deepEqual(einvoiceStatus({ buyerType: null, amount: 100000 }), {
+    label: 'Chưa xuất',
+    tone: 'todo',
+  })
 })
 
 test('a row that cannot be ticked says why', () => {
