@@ -42,6 +42,7 @@ import { depositBadge, depositStatusLabels, todayIso } from './salesDeposit'
 import SalesDepositPanel from './SalesDepositPanel'
 import { viewDate } from './salesDepositDate'
 import SalesSettlementDialog from './SalesSettlementDialog'
+import EInvoiceDialog from './EInvoiceDialog'
 import SalesPendingReleaseDialog from './SalesPendingReleaseDialog'
 import { inventoryError } from '../inventory/api'
 import { useChoicePages, useSalesList } from './useSalesList'
@@ -162,6 +163,8 @@ export function SalesOrderListPage({
               depositApplied: 0,
               depositStatus: o.depositStatus ?? null,
               depositRemaining: o.depositRemaining ?? null,
+              einvoice: null,
+              einvoiceExported: o.einvoiceExported ?? false,
             }) as SalesOrderRow,
         )
   const createAction = (
@@ -341,6 +344,11 @@ export function SalesOrderListPage({
                         {badge.text}
                       </span>
                     )}
+                    {!staff && order.einvoiceExported && (
+                      <span className="sales-einvoice-badge">
+                        Đã xuất HĐĐT
+                      </span>
+                    )}
                   </td>
                   <td>
                     <div className="mf-row-actions">
@@ -509,6 +517,8 @@ function SalesOrderDetailContent() {
     releaseQty?: Record<number, number>
   } | null
   const [revision, setRevision] = useState(0),
+    // Popup HĐĐT giữ ở đây (ngoài SalesOrderDetailView) để không mất khi trang tải lại sau khi lưu.
+    [eInvoiceOrder, setEInvoiceOrder] = useState<SalesOrder>(),
     [notice, setNotice] = useState(initialNotice?.notice ?? ''),
     [linkedOrders, setLinkedOrders] = useState({
       primaryOrderId: initialNotice?.primaryOrderId,
@@ -559,7 +569,21 @@ function SalesOrderDetailContent() {
         order={resource.data ? orderFromDto(resource.data) : undefined}
         id={id}
         role={scope.user?.role ?? ''}
+        onEInvoice={(next) => setEInvoiceOrder(next)}
       />
+      {eInvoiceOrder && (
+        <EInvoiceDialog
+          order={eInvoiceOrder}
+          onClose={() => setEInvoiceOrder(undefined)}
+          onDone={() =>
+            window.dispatchEvent(
+              new CustomEvent('sales-changed', {
+                detail: 'Đã lưu dữ liệu HĐĐT.',
+              }),
+            )
+          }
+        />
+      )}
     </>
   )
 }
@@ -579,10 +603,13 @@ export function SalesOrderDetailView({
   order,
   id,
   role,
+  onEInvoice,
 }: {
   order?: SalesOrder
   id?: string
   role: string
+  /** Mở popup xuất HĐĐT cho đơn (do trang chi tiết giữ popup). */
+  onEInvoice?: (order: SalesOrder) => void
 }) {
   const staff = role === 'STAFF',
     bm = role === 'BRANCH_MANAGER'
@@ -657,6 +684,9 @@ export function SalesOrderDetailView({
     PAYMENT_REJECTED: 'Từ chối thanh toán',
     COMPLETED: 'Hoàn tất đơn',
     CANCELLED: 'Đã hủy',
+    EINVOICE_EXPORTED: 'Xuất HĐĐT (có MST)',
+    EINVOICE_BATCHED: 'Gom vào file khách lẻ',
+    EINVOICE_REEXPORTED: 'Xuất lại HĐĐT',
   }
   return (
     <Shell
@@ -673,6 +703,19 @@ export function SalesOrderDetailView({
                 {order && (
                   <span className={'sales-status sales-status-' + order.status}>
                     {salesStates[order.status]}
+                  </span>
+                )}
+                {order?.einvoice?.exported && (
+                  <span className="sales-einvoice-badge">Đã xuất HĐĐT</span>
+                )}
+                {order?.einvoice?.openCorrection && (
+                  <span className="sales-einvoice-badge tone-warning">
+                    Đang điều chỉnh
+                  </span>
+                )}
+                {order?.einvoice?.correctedAfterExport && (
+                  <span className="sales-einvoice-badge tone-warning">
+                    Điều chỉnh sau khi xuất
                   </span>
                 )}
                 <span className="sales-version">
@@ -776,6 +819,17 @@ export function SalesOrderDetailView({
                         In phiếu bán hàng
                       </Link>
                     )}
+                    {order.actions?.canExportEInvoice &&
+                      order.einvoice?.buyerType !== 'CONSUMER' && (
+                        <button
+                          type="button"
+                          onClick={() => onEInvoice?.(order)}
+                        >
+                          {order.einvoice?.exported
+                            ? 'Sửa và xuất lại'
+                            : 'Xuất HĐĐT'}
+                        </button>
+                      )}
                   </>
                 )}
                 {order?.status === 'AWAITING_STOCK' &&

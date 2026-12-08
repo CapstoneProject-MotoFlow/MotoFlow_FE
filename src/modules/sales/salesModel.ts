@@ -1,6 +1,7 @@
 import type {
   OrderActions,
   OrderDeposit,
+  OrderEInvoice,
   SalesPaymentType,
 } from './salesApi'
 /** UI model mapped from the BE sales DTO. */
@@ -59,6 +60,10 @@ export type SalesOrder = {
   depositApplied: number
   /** PM 21/11: null với Staff và đơn nháp. */
   deposit: OrderDeposit | null
+  /** Xuất HĐĐT; null với Staff và đơn chưa COMPLETED. */
+  einvoice: OrderEInvoice | null
+  /** Danh sách: đơn đã xuất HĐĐT (từ SummaryDto). */
+  einvoiceExported?: boolean
   actions?: OrderActions
   code: string
   version: number

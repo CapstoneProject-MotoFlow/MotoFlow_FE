@@ -5,8 +5,8 @@
  * 4 thẻ so sánh với kỳ trước; biểu đồ cột (mỗi cửa hàng một cột); đối chiếu công nợ phải thu;
  * bảng theo cửa hàng và chi tiết theo ngày. Số liệu lấy từ BE GET /reports/sales-collection, FE chỉ cộng/chia để hiển thị.
  */
-import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useState, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import Icon, { type IconName } from '../../shared/ui/Icon'
 import InfoTip from '../../shared/ui/InfoTip'
@@ -15,6 +15,7 @@ import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { mapConcurrent } from '../../shared/utils/mapConcurrent'
 import { createXlsx, downloadBlob } from '../../shared/utils/xlsx'
 import { useInventoryScope } from '../inventory/api'
+import { EInvoiceReportPanel } from './EInvoiceReportPanel'
 import { day, defaultTo, useLoad } from './reportData'
 import './reports.css'
 import './sales-report.css'
@@ -305,7 +306,8 @@ function SalesChart({
   )
 }
 
-export function SalesReportPage() {
+/** Thân báo cáo bán hàng và thu tiền (tab mặc định). `tabs` là thanh chọn tab hiện dưới tiêu đề. */
+function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
   const scope = useInventoryScope()
   const today = defaultTo()
   const [preset, setPreset] = useState<Preset>('month')
@@ -542,6 +544,7 @@ export function SalesReportPage() {
           </>
         }
       />
+      {tabs}
       <section className="sr-filters" aria-label="Bộ lọc báo cáo">
         <label className="sr-field">
           <span>Kỳ báo cáo</span>
@@ -925,6 +928,51 @@ export function SalesReportPage() {
       ) : (
         <div className="report-state">Đang tải dữ liệu…</div>
       )}
+    </main>
+  )
+}
+
+const salesReportTitle = 'Báo cáo bán hàng và thu tiền'
+
+/** Màn báo cáo bán hàng có hai tab; tab HĐĐT chọn bằng ?tab=einvoice, các tham số khác (storeId...) giữ nguyên. */
+export function SalesReportPage() {
+  const [params, setParams] = useSearchParams()
+  const einvoice = params.get('tab') === 'einvoice'
+  const tabs = (
+    <div
+      className="report-inventory-tabs sr-report-tabs"
+      role="tablist"
+      aria-label="Loại báo cáo"
+    >
+      {[
+        { key: 'sales', label: 'Bán hàng và thu tiền' },
+        { key: 'einvoice', label: 'HĐĐT theo ngày' },
+      ].map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          role="tab"
+          aria-selected={einvoice === (tab.key === 'einvoice')}
+          onClick={() =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              if (tab.key === 'einvoice') next.set('tab', 'einvoice')
+              else next.delete('tab')
+              return next
+            })
+          }
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  )
+  if (!einvoice) return <SalesCollectionReport tabs={tabs} />
+  return (
+    <main className="reports-page sales-report-page">
+      <PageHeader title={salesReportTitle} />
+      {tabs}
+      <EInvoiceReportPanel />
     </main>
   )
 }

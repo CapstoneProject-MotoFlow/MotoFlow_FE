@@ -18,6 +18,8 @@ export type OrderActions = {
   canChangeDepositExpiry?: boolean
   canForfeitDeposit?: boolean
   cancelForfeitsDeposit?: boolean
+  /** BE: Owner, BM và đơn COMPLETED; Staff không bao giờ có. */
+  canExportEInvoice?: boolean
 }
 /** Loại khoản tiền: thu/hoàn đơn, thu/hoàn nợ, cọc và hoàn cọc. */
 export type SalesPaymentType =
@@ -40,6 +42,23 @@ export type DepositExpiryChange = {
   changedBy: string | null
   changedAt: string
 }
+/** Trạng thái xuất HĐĐT của đơn (chi tiết đơn); null với Staff và đơn chưa COMPLETED. */
+export type OrderEInvoice = {
+  exported: boolean
+  /** COMPANY = có MST (đường A); CONSUMER = khách lẻ (đường B). */
+  buyerType: 'COMPANY' | 'CONSUMER' | null
+  exportCount: number
+  /** ISO LocalDateTime */
+  lastExportedAt: string | null
+  lastExportedById: number | null
+  lastExportedBy: string | null
+  batchId: number | null
+  /** Đang có yêu cầu điều chỉnh chưa áp dụng → không xuất được. */
+  openCorrection: boolean
+  /** Có điều chỉnh áp dụng sau lần xuất gần nhất → cần xuất lại. */
+  correctedAfterExport: boolean
+}
+
 /** Cọc của đơn chờ hàng; null với Staff và đơn nháp. */
 export type OrderDeposit = {
   total: number
@@ -101,6 +120,8 @@ export type OrderDto = {
   actions: OrderActions
   /** PM 21/11: null với Staff và đơn nháp. */
   deposit?: OrderDeposit | null
+  /** null với Staff và đơn chưa COMPLETED. */
+  einvoice?: OrderEInvoice | null
   history: { action: string; actorName: string | null; occurredAt: string }[]
   /** BE #79: đơn này tách từ đơn nào ("Tách từ BH-xxx"). */
   splitFromOrderId?: number | null
@@ -150,6 +171,8 @@ export type SummaryDto = {
   depositRemaining?: number | null
   /** YYYY-MM-DD */
   depositExpiresOn?: string | null
+  /** Đơn đã xuất HĐĐT (dấu "Đã xuất HĐĐT" trên danh sách). */
+  einvoiceExported?: boolean
 }
 
 /**
@@ -202,6 +225,7 @@ export function orderFromDto(dto: OrderDto): SalesOrder {
     unverifiedCount: dto.money?.unverifiedCount,
     depositApplied: dto.money?.depositApplied ?? 0,
     deposit: dto.deposit ?? null,
+    einvoice: dto.einvoice ?? null,
     actions: dto.actions,
     lines: dto.lines.map((l) => ({
       productId: l.productId,

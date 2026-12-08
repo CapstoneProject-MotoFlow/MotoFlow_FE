@@ -476,7 +476,8 @@
       .dashboard-header,
       .mf-page-header-side,
       .sr-filters,
-      .sr-link
+      .sr-link,
+      .sr-report-tabs
     ) {
     display: none !important;
   }
@@ -498,4 +499,76 @@
   .sr-table-wrap {
     overflow: visible;
   }
+}
+
+/* Tab HĐĐT theo ngày (dưới tiêu đề): tái dùng .report-inventory-tabs, bỏ lề để thẳng hàng với nội dung trang. */
+.sales-report-page .sr-report-tabs {
+  margin: 0;
+  align-self: flex-start;
+  max-width: 100%;
+}
+.einv-note {
+  margin: -8px 0 0;
+  color: #667085;
+  font-size: 13px;
+}
+.einv-toolbar {
+  justify-content: space-between;
+}
+.einv-toolbar h2 {
+  flex: 1;
+}
+.einv-toolbar .mf-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.einv-flag {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.einv-flag--warn {
+  background: #fff4e5;
+  color: #b54708;
+}
+.einv-flag--alert {
+  background: #fef3f2;
+  color: #b42318;
+}
+/* Bảng HĐĐT: 11–12 cột nên ô hẹp lề hơn bảng báo cáo chung; ô số, mã, ngày không xuống dòng, tên người mua và
+   cửa hàng xuống dòng nhưng giữ độ rộng tối thiểu; không đủ chỗ (xem toàn chuỗi) thì cuộn ngang. */
+.report-table-wrap.einv-table-wrap {
+  overflow-x: auto;
+}
+.report-table-wrap .einv-table :is(th, td) {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.report-table-wrap .einv-table :is(th, td):first-child {
+  padding-left: 18px;
+}
+.report-table-wrap .einv-table :is(th, td):last-child {
+  padding-right: 18px;
+}
+.report-table-wrap .einv-table th {
+  white-space: normal;
+}
+.report-table-wrap .einv-table td {
+  white-space: nowrap;
+}
+.report-table-wrap .einv-table .einv-buyer {
+  min-width: 170px;
+  white-space: normal;
+}
+.report-table-wrap .einv-table .einv-store {
+  min-width: 120px;
+  white-space: normal;
+}
+/* Thông báo lỗi khoảng ngày thẳng hàng với các thẻ và bảng phía trên và dưới. */
+.report-error.einv-error {
+  margin: 0;
 }
