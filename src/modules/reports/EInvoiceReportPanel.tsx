@@ -16,7 +16,8 @@ import { useInventoryScope } from '../inventory/api'
 import { defaultTo, useLoad } from './reportData'
 import {
   buildEInvoiceListRows,
-  buyerTypeLabel,
+  einvoiceTotalsText,
+  exportPathLabel,
   einvoiceListFileName,
   einvoiceRangeError,
   type EInvoiceReport,
@@ -226,7 +227,7 @@ export function EInvoiceReportPanel() {
                           <div className="einv-store">{row.storeName}</div>
                         </td>
                       )}
-                      <td>{buyerTypeLabel(row.buyerType)}</td>
+                      <td>{exportPathLabel(row)}</td>
                       <td>
                         <div className="einv-buyer">{row.buyerName ?? '—'}</div>
                       </td>
@@ -256,9 +257,7 @@ export function EInvoiceReportPanel() {
                 <tfoot>
                   <tr>
                     <th colSpan={showStore ? 9 : 8}>
-                      Tổng: {data.totals.orders} đơn · đã xuất{' '}
-                      {data.totals.exported} · chưa xuất{' '}
-                      {data.totals.notExported}
+                      {einvoiceTotalsText(data)}
                     </th>
                     <td>{formatMoney(data.totals.amount)}</td>
                     <td colSpan={2} />

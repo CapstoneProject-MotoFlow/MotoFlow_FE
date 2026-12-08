@@ -16,6 +16,9 @@ const { outputText } = ts.transpileModule(
 )
 const {
   buyerTypeLabel,
+  noExportNeeded,
+  exportPathLabel,
+  einvoiceTotalsText,
   einvoiceRangeError,
   buildEInvoiceListRows,
   einvoiceListFileName,
@@ -143,6 +146,60 @@ test('list rows have a title, header, one row per order and a total row', () => 
   const total = rows[rows.length - 1]
   assert.equal(total[0], 'Tổng: 3 đơn · đã xuất 1 · chưa xuất 2')
   assert.equal(total[9], 1550000)
+})
+
+test('an unexported order adjusted down to 0 needs no e-invoice', () => {
+  const zero = row({
+    buyerType: null,
+    buyerName: null,
+    buyerTaxCode: null,
+    amount: 0,
+  })
+  assert.equal(noExportNeeded(zero), true)
+  assert.equal(exportPathLabel(zero), 'Không cần xuất')
+  assert.equal(noExportNeeded(row({ buyerType: null, amount: 300000 })), false)
+  assert.equal(
+    exportPathLabel(row({ buyerType: null, amount: 300000 })),
+    'Chưa xuất',
+  )
+  // Đã xuất rồi mới điều chỉnh về 0 đ thì vẫn là đơn đã xuất.
+  assert.equal(noExportNeeded(row({ buyerType: 'CONSUMER', amount: 0 })), false)
+  assert.equal(
+    exportPathLabel(row({ buyerType: 'CONSUMER', amount: 0 })),
+    'Khách lẻ',
+  )
+})
+
+test('the total row counts 0 đ orders as not needing export, not as unexported', () => {
+  const withZero = {
+    ...report,
+    rows: [
+      ...report.rows,
+      row({
+        orderId: 15,
+        buyerType: null,
+        buyerName: null,
+        buyerTaxCode: null,
+        amount: 0,
+      }),
+    ],
+    totals: { orders: 4, exported: 1, notExported: 3, amount: 1550000 },
+  }
+  assert.equal(
+    einvoiceTotalsText(withZero),
+    'Tổng: 4 đơn · đã xuất 1 · chưa xuất 2 · không cần xuất 1',
+  )
+  const rows = buildEInvoiceListRows(withZero, true)
+  assert.equal(rows[8][3], 'Không cần xuất')
+  assert.equal(
+    rows.at(-1)[0],
+    'Tổng: 4 đơn · đã xuất 1 · chưa xuất 2 · không cần xuất 1',
+  )
+  // Không có đơn 0 đ thì dòng tổng giữ nguyên như cũ.
+  assert.equal(
+    einvoiceTotalsText(report),
+    'Tổng: 3 đơn · đã xuất 1 · chưa xuất 2',
+  )
 })
 
 test('the store column appears only when showStore is true', () => {

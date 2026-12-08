@@ -45,6 +45,35 @@ export function buyerTypeLabel(type: EInvoiceBuyerType | null | undefined) {
   return 'Chưa xuất'
 }
 
+/** PM 08/12: đơn chưa xuất mà điều chỉnh về 0 đ thì không cần xuất HĐĐT. */
+export function noExportNeeded(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'amount'>,
+) {
+  return row.buyerType == null && row.amount <= 0
+}
+
+/** Nhãn đường xuất của một đơn, kể cả "Không cần xuất" cho đơn 0 đ chưa xuất. */
+export function exportPathLabel(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'amount'>,
+) {
+  return noExportNeeded(row) ? 'Không cần xuất' : buyerTypeLabel(row.buyerType)
+}
+
+/**
+ * Dòng tổng cho bảng và file Excel. BE đếm đơn 0 đ chưa xuất vào notExported; tách chúng ra
+ * thành "không cần xuất" để khớp nhãn từng dòng.
+ */
+export function einvoiceTotalsText(
+  report: Pick<EInvoiceReport, 'rows' | 'totals'>,
+) {
+  const { orders, exported, notExported } = report.totals
+  const noNeed = report.rows.filter(noExportNeeded).length
+  return (
+    `Tổng: ${orders} đơn · đã xuất ${exported} · chưa xuất ${notExported - noNeed}` +
+    (noNeed ? ` · không cần xuất ${noNeed}` : '')
+  )
+}
+
 const MAX_DAYS = 31
 
 /** "2026-11-05" -> "05/11/2026". */
@@ -119,7 +148,7 @@ export function buildEInvoiceListRows(
     dateTimeText(row.completedAt),
     `SO-${row.orderId}`,
     ...(showStore ? [row.storeName] : []),
-    buyerTypeLabel(row.buyerType),
+    exportPathLabel(row),
     row.buyerName ?? '',
     row.buyerTaxCode ?? '',
     dateTimeText(row.lastExportedAt),
@@ -129,12 +158,8 @@ export function buildEInvoiceListRows(
     row.vatRate ?? '',
     warningText(row),
   ])
-  const { orders, exported, notExported, amount } = report.totals
-  const total = [
-    `Tổng: ${orders} đơn · đã xuất ${exported} · chưa xuất ${notExported}`,
-    ...Array(head.length - 1).fill(''),
-  ]
-  total[head.indexOf('Tiền hàng')] = amount
+  const total = [einvoiceTotalsText(report), ...Array(head.length - 1).fill('')]
+  total[head.indexOf('Tiền hàng')] = report.totals.amount
   return [
     ['Danh sách HĐĐT theo ngày'],
     ['Từ ngày', dmy(report.from)],
