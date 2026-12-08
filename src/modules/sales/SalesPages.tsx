@@ -43,6 +43,7 @@ import SalesDepositPanel from './SalesDepositPanel'
 import { viewDate } from './salesDepositDate'
 import SalesSettlementDialog from './SalesSettlementDialog'
 import SalesPendingReleaseDialog from './SalesPendingReleaseDialog'
+import SalesVersionsDialog from './SalesVersionsDialog'
 import { inventoryError } from '../inventory/api'
 import { useChoicePages, useSalesList } from './useSalesList'
 import DemandReplenishment from './DemandReplenishment'
@@ -155,7 +156,6 @@ export function SalesOrderListPage({
               netPaid: 0,
               credit: 0,
               lines: [],
-              versions: [],
               events: [],
               nextAction: o.nextAction,
               deposit: null,
@@ -596,6 +596,7 @@ export function SalesOrderDetailView({
     () => params.get('action') === 'release' && !!order?.actions?.canRelease,
   )
   const [pendingPayment, setPendingPayment] = useState(false)
+  const [versionsOpen, setVersionsOpen] = useState(false)
   const [action, setAction] = useState<string | undefined>(() =>
     params.get('action') === 'assign' && order?.actions?.canAssignPicker
       ? 'assign'
@@ -1085,6 +1086,17 @@ export function SalesOrderDetailView({
         {!staff && (
           <aside className="sales-detail-history">
             <h2>Lịch sử</h2>
+            {order && order.version > 1 && (
+              <div className="sales-versions-open">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setVersionsOpen(true)}
+                >
+                  Xem các phiên bản ({order.version})
+                </button>
+              </div>
+            )}
             {order?.events.length ? (
               <ol>
                 {[...order.events].reverse().map((event, i) => (
@@ -1126,6 +1138,13 @@ export function SalesOrderDetailView({
             if (nextAction === 'payment') setPendingPayment(true)
             setAction(undefined)
           }}
+        />
+      )}
+      {versionsOpen && order && !staff && (
+        <SalesVersionsDialog
+          orderId={order.id}
+          code={order.code}
+          onClose={() => setVersionsOpen(false)}
         />
       )}
       {releaseOpen && order && (

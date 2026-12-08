@@ -496,6 +496,133 @@
 .sales-detail-staff {
   grid-template-columns: minmax(0, 1fr);
 }
+.sales-versions-open {
+  padding: 14px 20px 0;
+}
+.sales-versions-open .secondary-button {
+  width: 100%;
+  font-size: 13px;
+}
+.ui-form-dialog.sales-versions-dialog {
+  width: min(960px, calc(100vw - 32px));
+  max-width: 960px;
+}
+.sales-versions-message {
+  margin: 0;
+  font-size: 13px;
+  color: #667085;
+}
+.sales-versions-message[role='alert'] {
+  color: #b42318;
+}
+.sales-versions {
+  display: grid;
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sales-versions > li {
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sales-versions h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 14px 16px 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sales-versions h3 small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #667085;
+}
+.sales-versions-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0 16px 12px;
+  font-size: 13px;
+  color: #475467;
+}
+.sales-versions-facts .changed {
+  font-weight: 600;
+  color: #1d2939;
+}
+.sales-versions-table {
+  overflow-x: auto;
+  border-top: 1px solid #eaecf0;
+}
+.sales-versions-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.sales-versions-table th,
+.sales-versions-table td {
+  padding: 8px 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+.sales-versions-table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: #667085;
+  background: #f9fafb;
+}
+.sales-versions-table tbody td {
+  border-top: 1px solid #f2f4f7;
+}
+.sales-versions-table td:nth-child(2) {
+  white-space: normal;
+}
+.sales-versions-table th:nth-child(n + 3),
+.sales-versions-table td:nth-child(n + 3) {
+  text-align: right;
+}
+.sales-versions-table tfoot th {
+  font-weight: 500;
+  text-align: right;
+  color: #475467;
+}
+.sales-versions-table tfoot td {
+  font-weight: 600;
+}
+.sales-versions-table tfoot tr:first-child > * {
+  border-top: 1px solid #eaecf0;
+}
+.sales-versions-table small {
+  display: block;
+  font-size: 11px;
+  color: #667085;
+}
+.sales-versions-added td {
+  background: #ecfdf3;
+}
+.sales-versions-removed td {
+  color: #98a2b3;
+}
+.sales-versions-removed td:not(:nth-child(2)),
+.sales-versions-removed td > span {
+  text-decoration: line-through;
+}
+.sales-versions-changed ins {
+  font-weight: 600;
+  text-decoration: none;
+}
+.sales-versions-short td:nth-child(4) {
+  font-weight: 600;
+  color: #b54708;
+}
+.sales-versions-old {
+  color: #98a2b3;
+}
 @media (max-width: 950px) {
   .sales-detail-layout {
     grid-template-columns: minmax(0, 1fr);

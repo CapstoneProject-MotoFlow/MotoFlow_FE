@@ -54,7 +54,6 @@ function order(depositOverrides, actions = {}, extra = {}) {
       ...actions,
     },
     lines: [],
-    versions: [],
     events: [],
     payments: [],
     ...extra,
