@@ -86,6 +86,115 @@
   background: #f2f4f7;
   color: var(--mf-muted);
 }
+.sales-einvoice-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #eef4ff;
+  color: #1f4fa3;
+}
+.sales-einvoice-badge.tone-warning {
+  background: var(--mf-warning-soft);
+  color: var(--mf-warning);
+}
+.sales-einvoice-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mf-muted);
+}
+/* Form HĐĐT: cùng kiểu ô nhập với popup thanh toán (font, viền, đệm), ghi lại vì popup nằm ngoài sales-workspace. */
+.sales-einvoice-dialog .sales-form {
+  display: grid;
+  gap: 16px;
+}
+.sales-einvoice-dialog label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: #344054;
+  min-width: 0;
+}
+.sales-einvoice-dialog input:not([type='checkbox']):not([type='radio']),
+.sales-einvoice-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #d0d5dd;
+  border-radius: 7px;
+  padding: 9px 12px;
+  background: #fff;
+  color: #101828;
+  font: inherit;
+}
+.sales-einvoice-dialog textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.sales-einvoice-dialog input:disabled,
+.sales-einvoice-dialog textarea:disabled {
+  background: #f9fafb;
+  color: #667085;
+}
+.sales-einvoice-buyer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* An error under one field must not stretch the field beside it. */
+  align-items: start;
+  gap: 14px 16px;
+  margin: 0;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.sales-einvoice-buyer legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+}
+.sales-einvoice-wide {
+  grid-column: 1 / -1;
+}
+.sales-einvoice-dialog .sales-required {
+  color: #f04438;
+  margin-left: 2px;
+}
+.sales-einvoice-dialog .sales-einvoice-result {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.sales-einvoice-dialog .sales-einvoice-result p {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .sales-einvoice-buyer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sales-einvoice-buyer .sales-einvoice-wide {
+    grid-column: auto;
+  }
+}
+.sales-einvoice-dialog {
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: 720px !important;
+}
+.sales-einvoice-preview {
+  overflow-x: auto;
+}
+.sales-einvoice-preview p {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 0;
+}
+.sales-einvoice-warning {
+  color: var(--mf-warning);
+  font-weight: 600;
+}
 .sales-workspace button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

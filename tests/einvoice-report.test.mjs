@@ -1,0 +1,223 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
+const { outputText } = ts.transpileModule(
+  readFileSync(
+    new URL('../src/modules/reports/einvoiceReport.ts', import.meta.url),
+    'utf8',
+  ),
+  {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022,
+    },
+  },
+)
+const {
+  buyerTypeLabel,
+  noExportNeeded,
+  exportPathLabel,
+  einvoiceTotalsText,
+  einvoiceRangeError,
+  buildEInvoiceListRows,
+  einvoiceListFileName,
+} = await import(
+  'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
+)
+
+const row = (overrides = {}) => ({
+  orderId: 12,
+  completedAt: '2026-12-01T15:07:00',
+  storeId: 1,
+  storeName: 'Cửa hàng Bình Tân',
+  buyerType: 'COMPANY',
+  buyerName: 'Công ty ABC',
+  buyerTaxCode: '0123456789-001',
+  lastExportedAt: null,
+  exportCount: 0,
+  batchId: null,
+  amount: 1250000,
+  vatRate: 8,
+  openCorrection: false,
+  correctedAfterExport: false,
+  ...overrides,
+})
+const report = {
+  from: '2026-12-01',
+  to: '2026-12-02',
+  startDate: '2026-12-01',
+  storeId: null,
+  rows: [
+    row(),
+    row({
+      orderId: 13,
+      storeId: 2,
+      storeName: 'Cửa hàng Thủ Đức',
+      buyerType: null,
+      buyerName: null,
+      buyerTaxCode: null,
+      amount: 300000,
+      vatRate: null,
+      openCorrection: true,
+      batchId: null,
+    }),
+    row({
+      orderId: 14,
+      buyerType: 'CONSUMER',
+      buyerName: null,
+      buyerTaxCode: null,
+      exportCount: 2,
+      lastExportedAt: '2026-12-02T09:30:00',
+      batchId: 7,
+      correctedAfterExport: true,
+    }),
+  ],
+  totals: { orders: 3, exported: 1, notExported: 2, amount: 1550000 },
+}
+
+test('buyer type label follows the three export paths', () => {
+  assert.equal(buyerTypeLabel('COMPANY'), 'Có MST')
+  assert.equal(buyerTypeLabel('CONSUMER'), 'Khách lẻ')
+  assert.equal(buyerTypeLabel(null), 'Chưa xuất')
+  assert.equal(buyerTypeLabel(undefined), 'Chưa xuất')
+})
+
+test('range needs both dates and an order from-to', () => {
+  assert.equal(
+    einvoiceRangeError('', '2026-12-02'),
+    'Chọn đủ từ ngày và đến ngày.',
+  )
+  assert.equal(
+    einvoiceRangeError('2026-12-01', ''),
+    'Chọn đủ từ ngày và đến ngày.',
+  )
+  assert.equal(
+    einvoiceRangeError('2026-12-03', '2026-12-02'),
+    'Từ ngày phải trước hoặc bằng đến ngày.',
+  )
+  assert.equal(einvoiceRangeError('2026-12-02', '2026-12-02'), '')
+})
+
+test('range allows at most 31 days counting both ends', () => {
+  assert.equal(einvoiceRangeError('2026-12-01', '2026-12-31'), '')
+  assert.equal(
+    einvoiceRangeError('2026-12-01', '2027-01-01'),
+    'Mỗi lần xem tối đa 31 ngày.',
+  )
+  // Tháng 1/2028 có đủ 31 ngày; 1/1 đến 1/2 là 32 ngày.
+  assert.equal(einvoiceRangeError('2028-01-01', '2028-01-31'), '')
+  assert.equal(
+    einvoiceRangeError('2028-01-01', '2028-02-01'),
+    'Mỗi lần xem tối đa 31 ngày.',
+  )
+})
+
+test('range before the start date is clamped by BE, but ending before it is an error', () => {
+  assert.equal(einvoiceRangeError('2026-11-20', '2026-12-08', '2026-12-07'), '')
+  assert.equal(einvoiceRangeError('2026-12-07', '2026-12-07', '2026-12-07'), '')
+  assert.equal(
+    einvoiceRangeError('2026-11-20', '2026-12-06', '2026-12-07'),
+    'Danh sách HĐĐT bắt đầu từ 07/12/2026.',
+  )
+  // Chưa biết startDate (lần tải đầu) thì không kiểm tra mốc này.
+  assert.equal(einvoiceRangeError('2026-11-20', '2026-11-25'), '')
+  assert.equal(einvoiceRangeError('2026-11-20', '2026-11-25', null), '')
+})
+
+test('list rows have a title, header, one row per order and a total row', () => {
+  const rows = buildEInvoiceListRows(report, true)
+  const header = rows[4]
+  assert.equal(header[0], 'Ngày hoàn tất')
+  assert.equal(header[2], 'Cửa hàng')
+  assert.equal(rows.length, 5 + report.rows.length + 1)
+  const first = rows[5]
+  assert.equal(first[1], 'SO-12')
+  assert.equal(first[3], 'Có MST')
+  assert.equal(first[5], '0123456789-001')
+  assert.equal(typeof first[5], 'string')
+  assert.equal(first[9], 1250000)
+  assert.equal(typeof first[9], 'number')
+  assert.equal(first[10], 8)
+  assert.equal(rows[6][3], 'Chưa xuất')
+  assert.equal(rows[6][11], 'Đang điều chỉnh')
+  assert.equal(rows[7][8], '#7')
+  assert.equal(rows[7][11], 'Điều chỉnh sau khi xuất')
+  const total = rows[rows.length - 1]
+  assert.equal(total[0], 'Tổng: 3 đơn · đã xuất 1 · chưa xuất 2')
+  assert.equal(total[9], 1550000)
+})
+
+test('an unexported order adjusted down to 0 needs no e-invoice', () => {
+  const zero = row({
+    buyerType: null,
+    buyerName: null,
+    buyerTaxCode: null,
+    amount: 0,
+  })
+  assert.equal(noExportNeeded(zero), true)
+  assert.equal(exportPathLabel(zero), 'Không cần xuất')
+  assert.equal(noExportNeeded(row({ buyerType: null, amount: 300000 })), false)
+  assert.equal(
+    exportPathLabel(row({ buyerType: null, amount: 300000 })),
+    'Chưa xuất',
+  )
+  // Đã xuất rồi mới điều chỉnh về 0 đ thì vẫn là đơn đã xuất.
+  assert.equal(noExportNeeded(row({ buyerType: 'CONSUMER', amount: 0 })), false)
+  assert.equal(
+    exportPathLabel(row({ buyerType: 'CONSUMER', amount: 0 })),
+    'Khách lẻ',
+  )
+})
+
+test('the total row counts 0 đ orders as not needing export, not as unexported', () => {
+  const withZero = {
+    ...report,
+    rows: [
+      ...report.rows,
+      row({
+        orderId: 15,
+        buyerType: null,
+        buyerName: null,
+        buyerTaxCode: null,
+        amount: 0,
+      }),
+    ],
+    totals: { orders: 4, exported: 1, notExported: 3, amount: 1550000 },
+  }
+  assert.equal(
+    einvoiceTotalsText(withZero),
+    'Tổng: 4 đơn · đã xuất 1 · chưa xuất 2 · không cần xuất 1',
+  )
+  const rows = buildEInvoiceListRows(withZero, true)
+  assert.equal(rows[8][3], 'Không cần xuất')
+  assert.equal(
+    rows.at(-1)[0],
+    'Tổng: 4 đơn · đã xuất 1 · chưa xuất 2 · không cần xuất 1',
+  )
+  // Không có đơn 0 đ thì dòng tổng giữ nguyên như cũ.
+  assert.equal(
+    einvoiceTotalsText(report),
+    'Tổng: 3 đơn · đã xuất 1 · chưa xuất 2',
+  )
+})
+
+test('the store column appears only when showStore is true', () => {
+  const withStore = buildEInvoiceListRows(report, true)[4]
+  const withoutStore = buildEInvoiceListRows(report, false)[4]
+  assert.ok(withStore.includes('Cửa hàng'))
+  assert.ok(!withoutStore.includes('Cửa hàng'))
+  assert.equal(withoutStore.length, withStore.length - 1)
+  const dataRow = buildEInvoiceListRows(report, false)[5]
+  assert.equal(dataRow[2], 'Có MST')
+  // Dòng tổng vẫn thẳng cột tiền hàng khi không có cột cửa hàng.
+  const total = buildEInvoiceListRows(report, false).at(-1)
+  assert.equal(total[8], 1550000)
+})
+
+test('list file name uses compact start and end dates', () => {
+  assert.equal(
+    einvoiceListFileName('2026-12-01', '2026-12-31'),
+    'HDDT_DanhSach_20261201_20261231.xlsx',
+  )
+})
