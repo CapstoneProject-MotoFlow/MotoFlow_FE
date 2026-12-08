@@ -124,7 +124,8 @@ export type EInvoiceBatchSkipped = {
   orderId: number
   /** ISO LocalDateTime */
   completedAt: string
-  reason: 'OPEN_CORRECTION' | 'NOTHING_LEFT'
+  /** ALREADY_EXPORTED: đơn được tick nhưng đã có người xuất trước khi tạo đợt. */
+  reason: 'OPEN_CORRECTION' | 'NOTHING_LEFT' | 'ALREADY_EXPORTED'
 }
 
 /** Đợt xuất file khách lẻ của một cửa hàng (POST/GET /einvoice-batches). */
@@ -144,10 +145,12 @@ export type EInvoiceBatchData = {
   skipped: EInvoiceBatchSkipped[]
 }
 
+/** Tạo đợt từ các đơn được tick (orderIds bắt buộc, khác rỗng); BE chỉ gom những đơn này. */
 export async function createEInvoiceBatch(body: {
   storeId: number
   from: string
   to: string
+  orderIds: number[]
 }) {
   const { data } = await axiosClient.post<EInvoiceBatchData>(
     '/einvoice-batches',

@@ -23,10 +23,15 @@ const {
   buildEInvoiceListRows,
   einvoiceListFileName,
   batchFromDate,
+  batchBlockReason,
   batchConfirmMessage,
   batchDisabledReason,
   batchErrorTone,
   canReexportConsumer,
+  canSelectForBatch,
+  keepSelectable,
+  MAX_BATCH_ORDERS,
+  selectBlockReason,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -233,20 +238,87 @@ test('batch from is clamped to the start date', () => {
   assert.equal(batchFromDate('2026-12-01', undefined), '2026-12-01')
 })
 
-test('batch confirm message names the store and the dd/MM/yyyy range', () => {
+test('batch confirm message names the store and the number of ticked orders', () => {
   assert.equal(
-    batchConfirmMessage('Cửa hàng Bình Tân', '2026-12-07', '2026-12-08'),
-    'Gom các đơn khách lẻ chưa xuất HĐĐT của cửa hàng Cửa hàng Bình Tân từ 07/12/2026 đến 08/12/2026 vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì xuất HĐĐT có MST trước khi gom.',
+    batchConfirmMessage('Cửa hàng Bình Tân', 3),
+    'Gom 3 đơn đã chọn của cửa hàng Cửa hàng Bình Tân vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì bỏ chọn và xuất HĐĐT có MST ở trang chi tiết đơn.',
   )
 })
 
-test('batch button is disabled for an owner viewing all stores or an invalid range', () => {
+test('only unexported, not-under-correction orders with an amount can be ticked', () => {
+  const base = { buyerType: null, openCorrection: false, amount: 100000 }
+  assert.equal(canSelectForBatch(base), true)
+  assert.equal(canSelectForBatch({ ...base, buyerType: 'CONSUMER' }), false)
+  assert.equal(canSelectForBatch({ ...base, buyerType: 'COMPANY' }), false)
+  assert.equal(canSelectForBatch({ ...base, openCorrection: true }), false)
+  assert.equal(canSelectForBatch({ ...base, amount: 0 }), false)
+})
+
+test('a row that cannot be ticked says why', () => {
+  const base = { buyerType: null, openCorrection: false, amount: 100000 }
+  assert.equal(selectBlockReason(base), null)
   assert.equal(
-    batchDisabledReason({ owner: true, storeId: null, rangeError: '' }),
+    selectBlockReason({ ...base, buyerType: 'CONSUMER', openCorrection: true }),
+    'Đơn đã xuất HĐĐT.',
+  )
+  assert.equal(
+    selectBlockReason({ ...base, openCorrection: true }),
+    'Đơn đang điều chỉnh, chưa gom được.',
+  )
+  assert.equal(
+    selectBlockReason({ ...base, amount: 0 }),
+    'Đơn không còn tiền hàng sau điều chỉnh.',
+  )
+  assert.equal(MAX_BATCH_ORDERS, 1000)
+})
+
+test('the tick column is blocked only by the store and the date range, not by the ticks', () => {
+  assert.equal(
+    batchBlockReason({ owner: true, storeId: null, rangeError: '' }),
     'Chọn một cửa hàng để xuất file khách lẻ.',
   )
   assert.equal(
-    batchDisabledReason({ owner: true, storeId: 0, rangeError: '' }),
+    batchBlockReason({ owner: false, storeId: 2, rangeError: 'Quá 31 ngày.' }),
+    'Quá 31 ngày.',
+  )
+  assert.equal(
+    batchBlockReason({ owner: false, storeId: 2, rangeError: '' }),
+    null,
+  )
+})
+
+test('keepSelectable keeps only ticked ids still listed and selectable, without touching the input', () => {
+  const rows = [
+    { orderId: 1, buyerType: null, openCorrection: false, amount: 10 },
+    { orderId: 2, buyerType: 'CONSUMER', openCorrection: false, amount: 10 },
+    { orderId: 3, buyerType: null, openCorrection: true, amount: 10 },
+    { orderId: 4, buyerType: null, openCorrection: false, amount: 10 },
+  ]
+  const selected = new Set([1, 2, 3, 9])
+  const kept = keepSelectable(selected, rows)
+  assert.deepEqual([...kept].sort(), [1])
+  assert.deepEqual([...selected].sort(), [1, 2, 3, 9])
+  assert.notEqual(kept, selected)
+  assert.equal(keepSelectable(new Set(), rows).size, 0)
+})
+
+test('batch button is disabled for an owner viewing all stores, an invalid range, or no ticked order', () => {
+  assert.equal(
+    batchDisabledReason({
+      owner: true,
+      storeId: null,
+      rangeError: '',
+      selected: 2,
+    }),
+    'Chọn một cửa hàng để xuất file khách lẻ.',
+  )
+  assert.equal(
+    batchDisabledReason({
+      owner: true,
+      storeId: 0,
+      rangeError: '',
+      selected: 2,
+    }),
     'Chọn một cửa hàng để xuất file khách lẻ.',
   )
   assert.equal(
@@ -254,15 +326,35 @@ test('batch button is disabled for an owner viewing all stores or an invalid ran
       owner: true,
       storeId: 3,
       rangeError: 'Mỗi lần xem tối đa 31 ngày.',
+      selected: 2,
     }),
     'Mỗi lần xem tối đa 31 ngày.',
   )
   assert.equal(
-    batchDisabledReason({ owner: false, storeId: 5, rangeError: '' }),
+    batchDisabledReason({
+      owner: false,
+      storeId: 5,
+      rangeError: '',
+      selected: 0,
+    }),
+    'Tick các đơn khách lẻ cần xuất.',
+  )
+  assert.equal(
+    batchDisabledReason({
+      owner: false,
+      storeId: 5,
+      rangeError: '',
+      selected: 1,
+    }),
     null,
   )
   assert.equal(
-    batchDisabledReason({ owner: false, storeId: undefined, rangeError: '' }),
+    batchDisabledReason({
+      owner: false,
+      storeId: undefined,
+      rangeError: '',
+      selected: 1,
+    }),
     'Tài khoản chưa gắn cửa hàng.',
   )
 })

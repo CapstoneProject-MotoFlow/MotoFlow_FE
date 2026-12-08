@@ -240,9 +240,22 @@ test('batch result messages cover skipped orders and the no-skip case', () => {
   assert.deepEqual(batchResultMessage(batch), {
     message: 'Đã xuất file khách lẻ đợt #9: 2 đơn.',
     skipped:
-      'Bỏ qua 2 đơn: SO-24 (đang điều chỉnh), SO-25 (không còn hàng sau điều chỉnh). Xử lý xong rồi xuất ở đợt sau.',
+      'Bỏ qua 2 đơn: SO-24 (đang điều chỉnh), SO-25 (không còn hàng sau điều chỉnh). Đơn đang điều chỉnh xử lý xong thì xuất ở đợt sau.',
   })
   assert.equal(batchResultMessage({ ...batch, skipped: [] }).skipped, null)
+  assert.equal(
+    batchResultMessage({
+      ...batch,
+      skipped: [
+        {
+          orderId: 26,
+          completedAt: '2026-12-05T10:00:00',
+          reason: 'ALREADY_EXPORTED',
+        },
+      ],
+    }).skipped,
+    'Bỏ qua 1 đơn: SO-26 (đã được xuất trước đó).',
+  )
 })
 
 test('consumer re-export message depends on whether the export was counted', () => {
@@ -270,7 +283,7 @@ test('a saved batch whose file fails rejects with EInvoiceFileError, counted, na
       assert.match(error.message, /#9/)
       assert.equal(
         error.message,
-        'Đã gom đợt #9 nhưng không tạo được file. Bấm #9 ở cột Đợt để tải lại file.',
+        'Đã gom đợt #9 nhưng không tạo được file. Bấm Đợt #9 ở cột Trạng thái để tải lại file.',
       )
       return true
     },

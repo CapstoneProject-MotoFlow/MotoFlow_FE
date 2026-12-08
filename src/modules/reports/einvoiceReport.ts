@@ -181,20 +181,53 @@ export function batchFromDate(from: string, startDate?: string | null) {
   return startDate && from < startDate ? startDate : from
 }
 
-/** Câu hỏi xác nhận trước khi gom đợt khách lẻ; from/to là ngày đã kẹp (xem batchFromDate). */
-export function batchConfirmMessage(
-  storeName: string,
-  from: string,
-  to: string,
+/** Câu hỏi xác nhận trước khi gom các đơn đã tick vào một đợt khách lẻ. */
+export function batchConfirmMessage(storeName: string, count: number) {
+  return `Gom ${count} đơn đã chọn của cửa hàng ${storeName} vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì bỏ chọn và xuất HĐĐT có MST ở trang chi tiết đơn.`
+}
+
+/** Số đơn tối đa của một đợt (BE trả 400 nếu gửi quá). */
+export const MAX_BATCH_ORDERS = 1000
+
+/** Lý do một đơn không tick được để gom đợt khách lẻ (hiện ở ô tick), hoặc null khi tick được. */
+export function selectBlockReason(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'openCorrection' | 'amount'>,
 ) {
-  return `Gom các đơn khách lẻ chưa xuất HĐĐT của cửa hàng ${storeName} từ ${dmy(from)} đến ${dmy(to)} vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì xuất HĐĐT có MST trước khi gom.`
+  if (row.buyerType != null) return 'Đơn đã xuất HĐĐT.'
+  if (row.openCorrection) return 'Đơn đang điều chỉnh, chưa gom được.'
+  if (row.amount <= 0) return 'Đơn không còn tiền hàng sau điều chỉnh.'
+  return null
+}
+
+/** Một đơn có được tick để gom vào đợt khách lẻ: chưa xuất, không đang điều chỉnh, còn tiền hàng. */
+export function canSelectForBatch(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'openCorrection' | 'amount'>,
+) {
+  return selectBlockReason(row) === null
 }
 
 /**
- * Lý do nút "Xuất file khách lẻ" bị khóa, hoặc null khi được bấm.
- * Owner đang xem toàn chuỗi thì phải chọn một cửa hàng; lỗi khoảng ngày thì trả chính câu lỗi đó.
+ * Giữ lại các đơn đã tick vẫn còn trong danh sách và vẫn gom được (đổi bộ lọc hoặc đơn vừa xuất nơi khác thì bỏ chọn).
+ * Trả về Set mới, không sửa Set đầu vào.
  */
-export function batchDisabledReason(input: {
+export function keepSelectable(
+  selected: ReadonlySet<number>,
+  rows: readonly Pick<
+    EInvoiceReportRow,
+    'orderId' | 'buyerType' | 'openCorrection' | 'amount'
+  >[],
+) {
+  const kept = new Set<number>()
+  for (const row of rows)
+    if (selected.has(row.orderId) && canSelectForBatch(row))
+      kept.add(row.orderId)
+  return kept
+}
+
+/**
+ * Lý do cả cột tick bị khóa, hoặc null khi tick được: chưa chọn cửa hàng (Owner xem toàn chuỗi), lỗi khoảng ngày.
+ */
+export function batchBlockReason(input: {
   owner: boolean
   storeId: number | null | undefined
   rangeError: string
@@ -204,6 +237,22 @@ export function batchDisabledReason(input: {
       ? 'Chọn một cửa hàng để xuất file khách lẻ.'
       : 'Tài khoản chưa gắn cửa hàng.'
   return input.rangeError || null
+}
+
+/**
+ * Lý do nút "Xuất file khách lẻ" bị khóa, hoặc null khi được bấm.
+ * Thứ tự: chưa chọn cửa hàng, lỗi khoảng ngày (batchBlockReason), chưa tick đơn nào.
+ */
+export function batchDisabledReason(input: {
+  owner: boolean
+  storeId: number | null | undefined
+  rangeError: string
+  selected: number
+}) {
+  const blocked = batchBlockReason(input)
+  if (blocked) return blocked
+  if (input.selected === 0) return 'Tick các đơn khách lẻ cần xuất.'
+  return null
 }
 
 /** MSG380 (không có đơn khách lẻ nào để gom) là thông báo trung tính, còn lại là lỗi. */

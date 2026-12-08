@@ -47,9 +47,9 @@ export function finishBatchFile(
     throw new EInvoiceFileError(
       'Đã gom đợt #' +
         batch.id +
-        ' nhưng không tạo được file. Bấm #' +
+        ' nhưng không tạo được file. Bấm Đợt #' +
         batch.id +
-        ' ở cột Đợt để tải lại file.',
+        ' ở cột Trạng thái để tải lại file.',
       true,
     )
   }
@@ -80,6 +80,7 @@ export async function createEInvoiceBatchFile(body: {
   storeId: number
   from: string
   to: string
+  orderIds: number[]
 }) {
   return finishBatchFile(await createEInvoiceBatch(body))
 }
@@ -95,11 +96,12 @@ const skippedReasons: Record<
 > = {
   OPEN_CORRECTION: 'đang điều chỉnh',
   NOTHING_LEFT: 'không còn hàng sau điều chỉnh',
+  ALREADY_EXPORTED: 'đã được xuất trước đó',
 }
 
 /**
  * batchResultMessage: câu sau khi tạo đợt. "n đơn" là số đơn khách lẻ trong file; đơn đã chuyển sang MST không tính.
- * skipped null khi không có đơn bị bỏ qua.
+ * skipped null khi không có đơn bị bỏ qua; lời nhắc xuất ở đợt sau chỉ có khi có đơn đang điều chỉnh.
  */
 export function batchResultMessage(batch: EInvoiceBatchData): {
   message: string
@@ -108,6 +110,9 @@ export function batchResultMessage(batch: EInvoiceBatchData): {
   const count = batch.orders.filter(
     (order) => order.buyerType === 'CONSUMER',
   ).length
+  const waiting = batch.skipped.some(
+    (item) => item.reason === 'OPEN_CORRECTION',
+  )
   const skipped = batch.skipped.length
     ? 'Bỏ qua ' +
       batch.skipped.length +
@@ -118,7 +123,8 @@ export function batchResultMessage(batch: EInvoiceBatchData): {
             'SO-' + item.orderId + ' (' + skippedReasons[item.reason] + ')',
         )
         .join(', ') +
-      '. Xử lý xong rồi xuất ở đợt sau.'
+      '.' +
+      (waiting ? ' Đơn đang điều chỉnh xử lý xong thì xuất ở đợt sau.' : '')
     : null
   return {
     message: 'Đã xuất file khách lẻ đợt #' + batch.id + ': ' + count + ' đơn.',

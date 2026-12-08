@@ -627,3 +627,37 @@
 .einv-warnings .einv-flag {
   margin: 0;
 }
+
+/* Cột tick chọn đơn gom đợt: hẹp, căn giữa theo chiều dọc. */
+.report-table-wrap .einv-table .einv-check {
+  width: 36px;
+  padding-right: 0;
+  vertical-align: middle;
+}
+.report-table-wrap .einv-table .einv-check input {
+  margin: 0;
+  vertical-align: middle;
+}
+/* Cột Trạng thái: nhãn và số đợt xếp dọc, cột chỉ rộng bằng phần tử rộng nhất. */
+.einv-status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.einv-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.einv-status--done {
+  background: #ecfdf3;
+  color: #067647;
+}
+.einv-status--todo {
+  background: #f2f4f7;
+  color: #475467;
+}
