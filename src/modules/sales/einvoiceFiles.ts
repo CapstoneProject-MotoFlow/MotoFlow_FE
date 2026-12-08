@@ -18,6 +18,22 @@ export type EInvoiceExportInfo = {
 const text = (value: string | null | undefined) =>
   value == null ? '' : String(value)
 
+const paymentMethodNames: Record<string, string> = {
+  TM: 'Tiền mặt',
+  CK: 'Chuyển khoản',
+  'TM/CK': 'Tiền mặt hoặc chuyển khoản',
+}
+
+/**
+ * paymentMethodLabel: mã hình thức thanh toán kèm nghĩa, ví dụ "TM (Tiền mặt)". Giữ mã vì ô này trên MISA meInvoice
+ * chọn theo mã TM, CK, TM/CK; mã lạ giữ nguyên.
+ */
+export function paymentMethodLabel(code: string | null | undefined) {
+  if (!code) return ''
+  const name = paymentMethodNames[code]
+  return name ? code + ' (' + name + ')' : code
+}
+
 /** Ngày từ chuỗi ISO LocalDateTime (giờ Việt Nam), giữ nguyên ngày; trả null nếu không đọc được. */
 function datePart(value: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '')
@@ -82,7 +98,7 @@ export function buildOrderEInvoiceRows(
     ['Họ tên người mua hàng', consumer ? '' : text(data.buyer.contact)],
     ['Số điện thoại người mua', consumer ? '' : text(data.buyer.phone)],
     ['Email nhận hóa đơn', consumer ? '' : text(data.buyer.email)],
-    ['Hình thức thanh toán', data.paymentMethod],
+    ['Hình thức thanh toán', paymentMethodLabel(data.paymentMethod)],
     [
       'Tỷ lệ % GTGT (tham khảo, không ghi lên hóa đơn bán hàng)',
       data.vatRate ?? '',

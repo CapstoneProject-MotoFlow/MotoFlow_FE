@@ -27,6 +27,7 @@ const {
   buildOrderEInvoiceRows,
   orderEInvoiceFileName,
   buildOrderEInvoiceFile,
+  paymentMethodLabel,
 } = await server.ssrLoadModule('/src/modules/sales/einvoiceFiles.ts')
 const { SalesOrderDetailView } = await server.ssrLoadModule(
   '/src/modules/sales/SalesPages.tsx',
@@ -193,6 +194,10 @@ test('export rows keep seller tax code and phone as text and total as a number',
   assert.equal(rowValue(rows, 'Mã địa điểm kinh doanh'), '0001')
   assert.equal(rowValue(rows, 'Ngày bán'), '07/12/2026')
   assert.equal(rowValue(rows, 'Họ tên người mua hàng'), '')
+  assert.equal(
+    rowValue(rows, 'Hình thức thanh toán'),
+    'TM/CK (Tiền mặt hoặc chuyển khoản)',
+  )
   const total = rows.find((row) => row[0] === 'Cộng tiền hàng')
   assert.equal(total[6], 300000)
   assert.equal(typeof total[6], 'number')
@@ -497,4 +502,15 @@ test('consumer order and not yet exported company order show the right button', 
   )
   assert.ok(buttonTag(fresh, 'Xuất HĐĐT'))
   assert.doesNotMatch(fresh, /Đã xuất HĐĐT/)
+})
+
+test('payment method codes keep the code and say what it means', () => {
+  assert.equal(paymentMethodLabel('TM'), 'TM (Tiền mặt)')
+  assert.equal(paymentMethodLabel('CK'), 'CK (Chuyển khoản)')
+  assert.equal(
+    paymentMethodLabel('TM/CK'),
+    'TM/CK (Tiền mặt hoặc chuyển khoản)',
+  )
+  assert.equal(paymentMethodLabel('XYZ'), 'XYZ')
+  assert.equal(paymentMethodLabel(null), '')
 })

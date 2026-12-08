@@ -35,7 +35,7 @@ import {
   saveResultMessage,
   validateEInvoiceBuyer,
 } from './einvoiceBuyer'
-import { buildOrderEInvoiceFile } from './einvoiceFiles'
+import { buildOrderEInvoiceFile, paymentMethodLabel } from './einvoiceFiles'
 import type { SalesOrder } from './salesModel'
 
 type BuyerKey = EInvoiceField | 'reason'
@@ -448,7 +448,7 @@ function EInvoiceEditor({
           </p>
           <p>
             <span>Hình thức thanh toán</span>
-            <strong>{data.paymentMethod}</strong>
+            <strong>{paymentMethodLabel(data.paymentMethod)}</strong>
           </p>
           <p>
             <span>
