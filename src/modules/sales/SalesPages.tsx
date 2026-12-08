@@ -43,6 +43,12 @@ import SalesDepositPanel from './SalesDepositPanel'
 import { viewDate } from './salesDepositDate'
 import SalesSettlementDialog from './SalesSettlementDialog'
 import EInvoiceDialog from './EInvoiceDialog'
+import {
+  consumerReexportMessage,
+  downloadEInvoiceBatch,
+  EInvoiceFileError,
+  reexportConsumerOrderFile,
+} from './einvoiceActions'
 import SalesPendingReleaseDialog from './SalesPendingReleaseDialog'
 import { inventoryError } from '../inventory/api'
 import { useChoicePages, useSalesList } from './useSalesList'
@@ -623,6 +629,33 @@ export function SalesOrderDetailView({
     () => params.get('action') === 'release' && !!order?.actions?.canRelease,
   )
   const [pendingPayment, setPendingPayment] = useState(false)
+  // Thao tác HĐĐT khách lẻ (tải lại file đợt, xuất lại đơn): đang chạy và thông báo/lỗi trong khung đầu trang.
+  const [eBusy, setEBusy] = useState(false)
+  const [eNotice, setENotice] = useState<{ text: string; error?: boolean }>()
+  async function runEInvoice(
+    task: () => Promise<{ text: string; reload: boolean }>,
+  ) {
+    setEBusy(true)
+    setENotice(undefined)
+    try {
+      const done = await task()
+      // Đổi dữ liệu thì báo trang tải lại (thông báo nằm ở đầu trang); không đổi thì giữ thông báo tại đây.
+      if (done.reload)
+        window.dispatchEvent(
+          new CustomEvent('sales-changed', { detail: done.text }),
+        )
+      else setENotice({ text: done.text })
+    } catch (error) {
+      // Đã ghi nhận lượt xuất nhưng chỉ lỗi tải file: tải lại trang để thấy số lần xuất và dấu mới.
+      if (error instanceof EInvoiceFileError && error.counted)
+        window.dispatchEvent(
+          new CustomEvent('sales-changed', { detail: error.message }),
+        )
+      else setENotice({ text: inventoryError(error), error: true })
+    } finally {
+      setEBusy(false)
+    }
+  }
   const [action, setAction] = useState<string | undefined>(() =>
     params.get('action') === 'assign' && order?.actions?.canAssignPicker
       ? 'assign'
@@ -649,6 +682,11 @@ export function SalesOrderDetailView({
   const steps = ['AWAITING_PICKING', 'PICKED', 'CONFIRMED', 'COMPLETED']
   const stage = order ? steps.indexOf(order.status) : -1
   const creditReason = order ? creditBlockReason(order) : null
+  // Mã đợt khách lẻ của đơn (chỉ đơn khách lẻ): nút "Tải lại file đợt" dùng mã này.
+  const consumerBatchId =
+    order?.einvoice?.buyerType === 'CONSUMER'
+      ? (order.einvoice.batchId ?? null)
+      : null
   const financial =
     order?.total ??
     (order
@@ -830,6 +868,56 @@ export function SalesOrderDetailView({
                             : 'Xuất HĐĐT'}
                         </button>
                       )}
+                    {order.einvoice?.buyerType === 'CONSUMER' && (
+                      <>
+                        {consumerBatchId != null && (
+                          <button
+                            type="button"
+                            disabled={eBusy}
+                            onClick={() =>
+                              void runEInvoice(async () => {
+                                const batch =
+                                  await downloadEInvoiceBatch(consumerBatchId)
+                                return {
+                                  text:
+                                    'Đã tải lại file đợt #' + batch.id + '.',
+                                  reload: false,
+                                }
+                              })
+                            }
+                          >
+                            Tải lại file đợt
+                          </button>
+                        )}
+                        {order.actions?.canExportEInvoice && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={eBusy}
+                              onClick={() =>
+                                void runEInvoice(async () => {
+                                  const result =
+                                    await reexportConsumerOrderFile(order.id)
+                                  return {
+                                    text: consumerReexportMessage(result),
+                                    reload: result.counted,
+                                  }
+                                })
+                              }
+                            >
+                              Xuất lại đơn này
+                            </button>
+                            <button
+                              type="button"
+                              disabled={eBusy}
+                              onClick={() => onEInvoice?.(order)}
+                            >
+                              Chuyển sang HĐĐT có MST
+                            </button>
+                          </>
+                        )}
+                      </>
+                    )}
                   </>
                 )}
                 {order?.status === 'AWAITING_STOCK' &&
@@ -853,6 +941,16 @@ export function SalesOrderDetailView({
                 )}
               </div>
             </div>
+            {eNotice && (
+              <InventoryNotice
+                error={eNotice.error ? eNotice.text : undefined}
+              />
+            )}
+            {eNotice && !eNotice.error && (
+              <p className="mf-success-notice" role="status">
+                {eNotice.text}
+              </p>
+            )}
             {creditReason && (
               <small className="sales-action-reason">{creditReason}</small>
             )}

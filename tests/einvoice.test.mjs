@@ -17,6 +17,9 @@ const {
   buildBuyerBody,
   saveResultMessage,
   hasPrefilledBuyer,
+  consumerMoveNotice,
+  moveNoticeShown,
+  reasonFieldLabel,
   markTouched,
   errorToShow,
 } = await server.ssrLoadModule('/src/modules/sales/einvoiceBuyer.ts')
@@ -513,4 +516,102 @@ test('payment method codes keep the code and say what it means', () => {
   )
   assert.equal(paymentMethodLabel('XYZ'), 'XYZ')
   assert.equal(paymentMethodLabel(null), '')
+})
+
+test('move notice names the batch and its dates, and drops them without a batch', () => {
+  assert.equal(
+    consumerMoveNotice({ id: 9, dateFrom: '2026-12-01', dateTo: '2026-12-07' }),
+    'Đơn này đã nằm trong file khách lẻ đợt #9 (01/12/2026 – 07/12/2026). Lưu thì đơn chuyển sang hóa đơn có MST. Nếu kế toán đã lập hóa đơn khách lẻ cho đơn này, báo kế toán xử lý hóa đơn đó.',
+  )
+  assert.equal(
+    consumerMoveNotice(null),
+    'Đơn này đã nằm trong file khách lẻ. Lưu thì đơn chuyển sang hóa đơn có MST. Nếu kế toán đã lập hóa đơn khách lẻ cho đơn này, báo kế toán xử lý hóa đơn đó.',
+  )
+})
+
+const consumerEInvoice = (overrides) => ({
+  exported: true,
+  buyerType: 'CONSUMER',
+  exportCount: 1,
+  lastExportedAt: '2026-12-07T16:00:00',
+  lastExportedById: 1,
+  lastExportedBy: 'Chủ',
+  batchId: 9,
+  openCorrection: false,
+  correctedAfterExport: false,
+  ...overrides,
+})
+
+test('consumer order shows batch download, re-export and move buttons for owner and branch manager', () => {
+  for (const role of ['OWNER', 'BRANCH_MANAGER']) {
+    const html = renderDetail(
+      detailOrder({
+        actions: { canExportEInvoice: true, canCancel: false },
+        einvoice: consumerEInvoice(),
+      }),
+      role,
+    )
+    for (const label of [
+      'Tải lại file đợt',
+      'Xuất lại đơn này',
+      'Chuyển sang HĐĐT có MST',
+    ]) {
+      const tag = buttonTag(html, label)
+      assert.ok(tag, label + ' ' + role)
+      assert.doesNotMatch(tag, /disabled/)
+    }
+    assert.doesNotMatch(html, /Sửa và xuất lại|>Xuất HĐĐT</)
+  }
+})
+
+test('consumer order without export permission keeps only the batch download', () => {
+  const html = renderDetail(
+    detailOrder({
+      actions: { canExportEInvoice: false, canCancel: false },
+      einvoice: consumerEInvoice(),
+    }),
+    'OWNER',
+  )
+  assert.ok(buttonTag(html, 'Tải lại file đợt'))
+  assert.doesNotMatch(html, /Xuất lại đơn này|Chuyển sang HĐĐT có MST/)
+})
+
+test('staff never sees consumer export buttons', () => {
+  const html = renderDetail(
+    detailOrder({
+      actions: { canExportEInvoice: true, canCancel: false },
+      einvoice: consumerEInvoice(),
+    }),
+    'STAFF',
+  )
+  assert.doesNotMatch(
+    html,
+    /Tải lại file đợt|Xuất lại đơn này|Chuyển sang HĐĐT có MST/,
+  )
+})
+
+test('company order keeps only the re-export-with-MST button', () => {
+  const html = renderDetail(
+    detailOrder({
+      actions: { canExportEInvoice: true, canCancel: false },
+      einvoice: consumerEInvoice({ buyerType: 'COMPANY', batchId: null }),
+    }),
+    'OWNER',
+  )
+  assert.ok(buttonTag(html, 'Sửa và xuất lại'))
+  assert.doesNotMatch(
+    html,
+    /Tải lại file đợt|Xuất lại đơn này|Chuyển sang HĐĐT có MST/,
+  )
+})
+
+test('move notice is shown only before saving a consumer order', () => {
+  assert.equal(moveNoticeShown(true, false), true)
+  assert.equal(moveNoticeShown(true, true), false)
+  assert.equal(moveNoticeShown(false, false), false)
+})
+
+test('reason field is labelled for a move and for a correction', () => {
+  assert.equal(reasonFieldLabel(true), 'Lý do chuyển')
+  assert.equal(reasonFieldLabel(false), 'Lý do sửa')
 })

@@ -572,3 +572,58 @@
 .report-error.einv-error {
   margin: 0;
 }
+
+/* Thông báo sau thao tác đợt khách lẻ / xuất lại đơn: xanh (thành công), xanh nhạt (info, MSG380), đỏ (lỗi). */
+.einv-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.einv-notice p {
+  margin: 0;
+}
+.einv-notice p + p {
+  margin-top: 4px;
+}
+.einv-notice--success {
+  border-color: #abefc6;
+  background: #ecfdf3;
+  color: #067647;
+}
+.einv-notice--info {
+  border-color: #b2ddff;
+  background: #eff8ff;
+  color: #175cd3;
+}
+.einv-notice--error {
+  border-color: #fecdca;
+  background: #fef3f2;
+  color: #b42318;
+}
+/* Nút dạng liên kết trong ô bảng (đợt, xuất lại đơn). */
+.report-table-wrap .einv-table .einv-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #465fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.report-table-wrap .einv-table .einv-link-button:disabled {
+  color: #98a2b3;
+  cursor: default;
+}
+/* Cột Cảnh báo: các nhãn và nút xếp dọc, cột chỉ rộng bằng phần tử rộng nhất; ô trống không có chiều cao. */
+.einv-warnings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.einv-warnings .einv-flag {
+  margin: 0;
+}

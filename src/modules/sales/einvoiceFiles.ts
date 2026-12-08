@@ -6,7 +6,14 @@
  */
 import { createXlsx } from '../../shared/utils/xlsx'
 import { numberToVietnameseWords } from '../../shared/utils/numberToVietnameseWords'
-import type { EInvoiceCause, EInvoiceData, EInvoiceField } from './einvoiceApi'
+import type {
+  EInvoiceBatchData,
+  EInvoiceBatchOrder,
+  EInvoiceCause,
+  EInvoiceData,
+  EInvoiceField,
+  EInvoiceLine,
+} from './einvoiceApi'
 import { einvoiceFieldLabels } from './einvoiceBuyer'
 
 /** Thông tin của lần lưu (PUT) dùng để ghi lý do xuất lại; không có khi chỉ tải lại file. */
@@ -61,6 +68,41 @@ function reasonText(data: EInvoiceData, info?: EInvoiceExportInfo) {
   return parts.join('; ')
 }
 
+/** Thông tin cửa hàng bán (dùng chung cho file một đơn và file đợt). */
+function sellerRows(seller: EInvoiceData['seller']): unknown[][] {
+  return [
+    ['Cửa hàng bán', text(seller.storeName)],
+    ['MST người bán (hộ kinh doanh)', text(seller.taxCode)],
+    ['Mã địa điểm kinh doanh', text(seller.businessLocationCode)],
+    ['Địa chỉ cửa hàng', text(seller.address)],
+    ['Số điện thoại cửa hàng', text(seller.phone)],
+  ]
+}
+
+/** Tiêu đề và dòng hàng của bảng hàng hóa HĐĐT (chiết khấu luôn 0). */
+function lineTableRows(lines: EInvoiceLine[]): unknown[][] {
+  return [
+    [
+      'STT',
+      'Tên hàng hóa, dịch vụ',
+      'Đơn vị tính',
+      'Số lượng',
+      'Đơn giá',
+      'Tiền chiết khấu',
+      'Thành tiền',
+    ],
+    ...lines.map((line) => [
+      line.no,
+      line.sku + '_' + line.partName,
+      line.unit,
+      line.quantity,
+      line.unitPrice,
+      0,
+      line.amount,
+    ]),
+  ]
+}
+
 /**
  * buildOrderEInvoiceRows: các dòng của sheet HDDT theo đúng thứ tự: lý do xuất lại (từ lần 2), bảng thông tin,
  * bảng hàng hóa, cộng tiền và số tiền bằng chữ.
@@ -84,11 +126,7 @@ export function buildOrderEInvoiceRows(
     ['Trường', 'Giá trị'],
     ['Mã đơn MotoFlow', 'SO-' + data.orderId],
     ['Ngày bán', date ? date.day + '/' + date.month + '/' + date.year : ''],
-    ['Cửa hàng bán', text(data.seller.storeName)],
-    ['MST người bán (hộ kinh doanh)', text(data.seller.taxCode)],
-    ['Mã địa điểm kinh doanh', text(data.seller.businessLocationCode)],
-    ['Địa chỉ cửa hàng', text(data.seller.address)],
-    ['Số điện thoại cửa hàng', text(data.seller.phone)],
+    ...sellerRows(data.seller),
     [
       'Tên đơn vị mua',
       consumer ? 'Người mua không cung cấp thông tin' : text(data.buyer.name),
@@ -104,27 +142,7 @@ export function buildOrderEInvoiceRows(
       data.vatRate ?? '',
     ],
     [],
-    [
-      'STT',
-      'Tên hàng hóa, dịch vụ',
-      'Đơn vị tính',
-      'Số lượng',
-      'Đơn giá',
-      'Tiền chiết khấu',
-      'Thành tiền',
-    ],
-  )
-  for (const line of data.lines)
-    rows.push([
-      line.no,
-      line.sku + '_' + line.partName,
-      line.unit,
-      line.quantity,
-      line.unitPrice,
-      0,
-      line.amount,
-    ])
-  rows.push(
+    ...lineTableRows(data.lines),
     [],
     ['Cộng tiền hàng', '', '', '', '', '', data.total],
     ['Số tiền viết bằng chữ', numberToVietnameseWords(data.total)],
@@ -161,5 +179,128 @@ export function buildOrderEInvoiceFile(
     blob: createXlsx([
       { name: 'HDDT', rows: buildOrderEInvoiceRows(data, info) },
     ]),
+  }
+}
+
+/** yyyyMMdd từ ngày YYYY-MM-DD; chuỗi lạ trả ''. */
+function ymd(value: string | null | undefined) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? value!.replace(/-/g, '') : ''
+}
+
+/** dd/MM/yyyy từ YYYY-MM-DD hoặc ISO LocalDateTime; trả '' nếu không đọc được. */
+function dmy(value: string | null | undefined) {
+  const date = datePart(value)
+  return date ? date.day + '/' + date.month + '/' + date.year : ''
+}
+
+/** Tên file đợt: HDDT_KhachLe_CH<storeId>_<yyyyMMdd từ>_<yyyyMMdd đến>_dot<id>.xlsx. */
+export function batchEInvoiceFileName(batch: EInvoiceBatchData) {
+  return (
+    'HDDT_KhachLe_CH' +
+    batch.storeId +
+    '_' +
+    ymd(batch.dateFrom) +
+    '_' +
+    ymd(batch.dateTo) +
+    '_dot' +
+    batch.id +
+    '.xlsx'
+  )
+}
+
+/** Ghi chú của một đơn trong sheet TongHop; trống nếu không có gì cần lưu ý. */
+function batchOrderNote(order: EInvoiceBatchOrder) {
+  if (order.buyerType === 'COMPANY') {
+    const switched = dmy(order.switchedToCompanyAt)
+    return (
+      'Đã chuyển sang hóa đơn có MST' +
+      (switched ? ' ngày ' + switched : '') +
+      ', không lập hóa đơn khách lẻ'
+    )
+  }
+  return order.correctedAfterExport
+    ? 'Có điều chỉnh sau khi xuất, xuất lại đơn này'
+    : ''
+}
+
+/** Sheet TongHop: thông tin đợt, một dòng cho mỗi đơn (kể cả đơn đã chuyển) và tổng các đơn khách lẻ. */
+function batchSummaryRows(batch: EInvoiceBatchData): unknown[][] {
+  const consumers = batch.orders.filter(
+    (order) => order.buyerType === 'CONSUMER',
+  )
+  const total = consumers.reduce((sum, order) => sum + order.total, 0)
+  return [
+    ['File HĐĐT khách lẻ – đợt #' + batch.id],
+    ['Cửa hàng', text(batch.seller.storeName)],
+    ['Từ ngày', dmy(batch.dateFrom)],
+    ['Đến ngày', dmy(batch.dateTo)],
+    ['Người mua', 'Người mua không cung cấp thông tin'],
+    [],
+    [
+      'STT',
+      'Mã đơn',
+      'Ngày bán',
+      'Hình thức thanh toán',
+      'Tổng tiền',
+      'Ghi chú',
+    ],
+    ...batch.orders.map((order, index) => [
+      index + 1,
+      'SO-' + order.orderId,
+      dmy(order.completedAt),
+      paymentMethodLabel(order.paymentMethod),
+      order.total,
+      batchOrderNote(order),
+    ]),
+    [
+      'Tổng cộng (' + consumers.length + ' đơn khách lẻ)',
+      '',
+      '',
+      '',
+      total,
+      '',
+    ],
+  ]
+}
+
+/**
+ * Sheet HDDT của đợt: thông tin người bán một lần, rồi mỗi đơn khách lẻ một khối (đơn đã chuyển không có khối).
+ */
+function batchInvoiceRows(batch: EInvoiceBatchData): unknown[][] {
+  const rows: unknown[][] = [
+    ['Trường', 'Giá trị'],
+    ...sellerRows(batch.seller),
+    ['Người mua', 'Người mua không cung cấp thông tin'],
+  ]
+  const blocks = batch.orders
+    .filter((order) => order.buyerType === 'CONSUMER')
+    .map((order) => [
+      ['Đơn SO-' + order.orderId + ' – ' + dmy(order.completedAt)],
+      ['Hình thức thanh toán', paymentMethodLabel(order.paymentMethod)],
+      [
+        'Tỷ lệ % GTGT (tham khảo, không ghi lên hóa đơn bán hàng)',
+        order.vatRate ?? '',
+      ],
+      ...lineTableRows(order.lines),
+      ['Cộng tiền hàng', '', '', '', '', '', order.total],
+      ['Số tiền viết bằng chữ', numberToVietnameseWords(order.total)],
+    ])
+  for (const block of blocks) rows.push([], ...block)
+  return rows
+}
+
+/** buildBatchEInvoiceSheets: hai sheet của file đợt: TongHop và HDDT. */
+export function buildBatchEInvoiceSheets(batch: EInvoiceBatchData) {
+  return [
+    { name: 'TongHop', rows: batchSummaryRows(batch) },
+    { name: 'HDDT', rows: batchInvoiceRows(batch) },
+  ]
+}
+
+/** buildBatchEInvoiceFile: tên file và nội dung Excel của một đợt khách lẻ. */
+export function buildBatchEInvoiceFile(batch: EInvoiceBatchData) {
+  return {
+    name: batchEInvoiceFileName(batch),
+    blob: createXlsx(buildBatchEInvoiceSheets(batch)),
   }
 }

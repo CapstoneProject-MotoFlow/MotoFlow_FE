@@ -159,3 +159,38 @@ export function errorToShow(
 ) {
   return state.attempted || state.touched ? message : undefined
 }
+
+/** dd/MM/yyyy từ YYYY-MM-DD; chuỗi lạ trả ''. */
+function dmyDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  return match ? match[3] + '/' + match[2] + '/' + match[1] : ''
+}
+
+/**
+ * consumerMoveNotice: câu cảnh báo đầu popup khi chuyển đơn khách lẻ (đã nằm trong đợt) sang HĐĐT có MST.
+ * Không có đợt (batch null) thì bỏ phần "đợt #… (từ – đến)".
+ */
+export function consumerMoveNotice(
+  batch: { id: number; dateFrom: string; dateTo: string } | null,
+) {
+  const from = batch ? dmyDate(batch.dateFrom) : ''
+  const to = batch ? dmyDate(batch.dateTo) : ''
+  const where = batch
+    ? ' đợt #' + batch.id + (from && to ? ' (' + from + ' – ' + to + ')' : '')
+    : ''
+  return (
+    'Đơn này đã nằm trong file khách lẻ' +
+    where +
+    '. Lưu thì đơn chuyển sang hóa đơn có MST. Nếu kế toán đã lập hóa đơn khách lẻ cho đơn này, báo kế toán xử lý hóa đơn đó.'
+  )
+}
+
+/** Cảnh báo chuyển đơn khách lẻ chỉ hiện trước khi lưu; sau khi lưu đã có câu MSG381 trong khối kết quả. */
+export function moveNoticeShown(move: boolean, done: boolean) {
+  return move && !done
+}
+
+/** Nhãn ô lý do: đơn khách lẻ đang chuyển sang MST gọi là "Lý do chuyển", các trường hợp khác "Lý do sửa". */
+export function reasonFieldLabel(move: boolean) {
+  return move ? 'Lý do chuyển' : 'Lý do sửa'
+}

@@ -175,3 +175,56 @@ export function buildEInvoiceListRows(
 export function einvoiceListFileName(from: string, to: string) {
   return `HDDT_DanhSach_${from.replaceAll('-', '')}_${to.replaceAll('-', '')}.xlsx`
 }
+
+/** Ngày bắt đầu của đợt sau khi BE kẹp: from nhỏ hơn startDate thì dùng startDate. */
+export function batchFromDate(from: string, startDate?: string | null) {
+  return startDate && from < startDate ? startDate : from
+}
+
+/** Câu hỏi xác nhận trước khi gom đợt khách lẻ; from/to là ngày đã kẹp (xem batchFromDate). */
+export function batchConfirmMessage(
+  storeName: string,
+  from: string,
+  to: string,
+) {
+  return `Gom các đơn khách lẻ chưa xuất HĐĐT của cửa hàng ${storeName} từ ${dmy(from)} đến ${dmy(to)} vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì xuất HĐĐT có MST trước khi gom.`
+}
+
+/**
+ * Lý do nút "Xuất file khách lẻ" bị khóa, hoặc null khi được bấm.
+ * Owner đang xem toàn chuỗi thì phải chọn một cửa hàng; lỗi khoảng ngày thì trả chính câu lỗi đó.
+ */
+export function batchDisabledReason(input: {
+  owner: boolean
+  storeId: number | null | undefined
+  rangeError: string
+}) {
+  if (!input.storeId)
+    return input.owner
+      ? 'Chọn một cửa hàng để xuất file khách lẻ.'
+      : 'Tài khoản chưa gắn cửa hàng.'
+  return input.rangeError || null
+}
+
+/** MSG380 (không có đơn khách lẻ nào để gom) là thông báo trung tính, còn lại là lỗi. */
+export function batchErrorTone(code: string | null | undefined) {
+  return code === 'MSG380' ? ('info' as const) : ('error' as const)
+}
+
+/**
+ * Nút "Xuất lại đơn này" chỉ hiện cho đơn khách lẻ đã có điều chỉnh sau lần xuất, không còn yêu cầu đang mở,
+ * và còn tiền hàng (đơn không còn gì sau điều chỉnh thì BE trả MSG382).
+ */
+export function canReexportConsumer(
+  row: Pick<
+    EInvoiceReportRow,
+    'buyerType' | 'correctedAfterExport' | 'openCorrection' | 'amount'
+  >,
+) {
+  return (
+    row.buyerType === 'CONSUMER' &&
+    row.correctedAfterExport &&
+    !row.openCorrection &&
+    row.amount > 0
+  )
+}

@@ -191,6 +191,15 @@
   justify-content: space-between;
   margin: 6px 0 0;
 }
+.sales-einvoice-move-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mf-warning-soft);
+  color: var(--mf-warning);
+  font-size: 14px;
+  font-weight: 500;
+}
 .sales-einvoice-warning {
   color: var(--mf-warning);
   font-weight: 600;

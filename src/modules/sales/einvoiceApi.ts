@@ -98,3 +98,75 @@ export async function exportEInvoice(
   )
   return data
 }
+
+/** Một đơn trong đợt khách lẻ (sau điều chỉnh đã áp dụng). */
+export type EInvoiceBatchOrder = {
+  orderId: number
+  /** ISO LocalDateTime */
+  completedAt: string
+  paymentMethod: 'TM' | 'CK' | 'TM/CK'
+  vatRate: number | null
+  lines: EInvoiceLine[]
+  total: number
+  /** COMPANY = đơn đã chuyển sang hóa đơn có MST, vẫn nằm trong đợt. */
+  buyerType: 'COMPANY' | 'CONSUMER'
+  /** Lúc chuyển sang MST (khi buyerType COMPANY). */
+  switchedToCompanyAt: string | null
+  exportCount: number
+  lastExportedAt: string | null
+  lastExportedById: number | null
+  lastExportedBy: string | null
+  correctedAfterExport: boolean
+}
+
+/** Đơn bị bỏ qua khi tạo đợt; chỉ có khi vừa tạo (GET trả []). */
+export type EInvoiceBatchSkipped = {
+  orderId: number
+  /** ISO LocalDateTime */
+  completedAt: string
+  reason: 'OPEN_CORRECTION' | 'NOTHING_LEFT'
+}
+
+/** Đợt xuất file khách lẻ của một cửa hàng (POST/GET /einvoice-batches). */
+export type EInvoiceBatchData = {
+  id: number
+  storeId: number
+  /** YYYY-MM-DD (đã kẹp) */
+  dateFrom: string
+  dateTo: string
+  createdById: number
+  createdBy: string | null
+  /** ISO LocalDateTime */
+  createdAt: string
+  seller: EInvoiceData['seller']
+  /** Cũ nhất trước. */
+  orders: EInvoiceBatchOrder[]
+  skipped: EInvoiceBatchSkipped[]
+}
+
+export async function createEInvoiceBatch(body: {
+  storeId: number
+  from: string
+  to: string
+}) {
+  const { data } = await axiosClient.post<EInvoiceBatchData>(
+    '/einvoice-batches',
+    body,
+  )
+  return data
+}
+
+export async function getEInvoiceBatch(id: number) {
+  const { data } = await axiosClient.get<EInvoiceBatchData>(
+    '/einvoice-batches/' + id,
+  )
+  return data
+}
+
+/** Xuất lại một đơn khách lẻ (không body); chỉ ghi khi có điều chỉnh sau lần xuất gần nhất. */
+export async function reexportConsumerOrder(orderId: number) {
+  const { data } = await axiosClient.post<EInvoiceExport>(
+    '/sales-orders/' + orderId + '/einvoice/consumer-reexport',
+  )
+  return data
+}

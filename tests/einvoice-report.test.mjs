@@ -22,6 +22,11 @@ const {
   einvoiceRangeError,
   buildEInvoiceListRows,
   einvoiceListFileName,
+  batchFromDate,
+  batchConfirmMessage,
+  batchDisabledReason,
+  batchErrorTone,
+  canReexportConsumer,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -220,4 +225,68 @@ test('list file name uses compact start and end dates', () => {
     einvoiceListFileName('2026-12-01', '2026-12-31'),
     'HDDT_DanhSach_20261201_20261231.xlsx',
   )
+})
+
+test('batch from is clamped to the start date', () => {
+  assert.equal(batchFromDate('2026-11-20', '2026-12-07'), '2026-12-07')
+  assert.equal(batchFromDate('2026-12-08', '2026-12-07'), '2026-12-08')
+  assert.equal(batchFromDate('2026-12-01', undefined), '2026-12-01')
+})
+
+test('batch confirm message names the store and the dd/MM/yyyy range', () => {
+  assert.equal(
+    batchConfirmMessage('Cửa hàng Bình Tân', '2026-12-07', '2026-12-08'),
+    'Gom các đơn khách lẻ chưa xuất HĐĐT của cửa hàng Cửa hàng Bình Tân từ 07/12/2026 đến 08/12/2026 vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì xuất HĐĐT có MST trước khi gom.',
+  )
+})
+
+test('batch button is disabled for an owner viewing all stores or an invalid range', () => {
+  assert.equal(
+    batchDisabledReason({ owner: true, storeId: null, rangeError: '' }),
+    'Chọn một cửa hàng để xuất file khách lẻ.',
+  )
+  assert.equal(
+    batchDisabledReason({ owner: true, storeId: 0, rangeError: '' }),
+    'Chọn một cửa hàng để xuất file khách lẻ.',
+  )
+  assert.equal(
+    batchDisabledReason({
+      owner: true,
+      storeId: 3,
+      rangeError: 'Mỗi lần xem tối đa 31 ngày.',
+    }),
+    'Mỗi lần xem tối đa 31 ngày.',
+  )
+  assert.equal(
+    batchDisabledReason({ owner: false, storeId: 5, rangeError: '' }),
+    null,
+  )
+  assert.equal(
+    batchDisabledReason({ owner: false, storeId: undefined, rangeError: '' }),
+    'Tài khoản chưa gắn cửa hàng.',
+  )
+})
+
+test('MSG380 is an info notice, every other batch error is an error notice', () => {
+  assert.equal(batchErrorTone('MSG380'), 'info')
+  assert.equal(batchErrorTone('MSG05'), 'error')
+  assert.equal(batchErrorTone(undefined), 'error')
+})
+
+test('re-export button only for consumer orders corrected after export and not under open correction', () => {
+  const base = {
+    buyerType: 'CONSUMER',
+    correctedAfterExport: true,
+    openCorrection: false,
+    amount: 300000,
+  }
+  assert.equal(canReexportConsumer(base), true)
+  // Không còn tiền hàng sau điều chỉnh: BE trả MSG382, nên không hiện nút.
+  assert.equal(canReexportConsumer({ ...base, amount: 0 }), false)
+  assert.equal(canReexportConsumer({ ...base, buyerType: 'COMPANY' }), false)
+  assert.equal(
+    canReexportConsumer({ ...base, correctedAfterExport: false }),
+    false,
+  )
+  assert.equal(canReexportConsumer({ ...base, openCorrection: true }), false)
 })
