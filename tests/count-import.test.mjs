@@ -183,3 +183,64 @@ test('the count template lists every SKU and lot, and a filled template maps bac
     { id: 3, value: '30', note: '' },
   ])
 })
+
+const { mapOpeningSheet, openingTemplateRows, readExpiryCell } = await import(
+  'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
+)
+
+test('opening import reads SKU, expiry date, counted and damaged quantities', () => {
+  assert.deepEqual(
+    mapOpeningSheet([
+      ['SKU', 'Hạn sử dụng', 'Số đếm', 'Số hỏng'],
+      ['A', new Date(Date.UTC(2027, 4, 31)), 10, 1],
+      ['A', '15/06/2027', '4', ''],
+      ['B', '', 0, null],
+      [null, null, null, null],
+    ]),
+    [
+      { sku: 'A', expiryDate: '2027-05-31', countedQty: '10', damagedQty: '1' },
+      { sku: 'A', expiryDate: '2027-06-15', countedQty: '4', damagedQty: '0' },
+      { sku: 'B', expiryDate: '', countedQty: '0', damagedQty: '0' },
+    ],
+  )
+})
+
+test('opening import rejects bad rows with their row number', () => {
+  const head = ['SKU', 'Hạn sử dụng', 'Số đếm', 'Số hỏng']
+  assert.throws(() => mapOpeningSheet([['SKU', 'Số đếm']]), /Hạn sử dụng/)
+  assert.throws(
+    () => mapOpeningSheet([head, ['A', '31/02/2027', 1, 0]]),
+    /Dòng 2: Hạn sử dụng/,
+  )
+  assert.throws(
+    () => mapOpeningSheet([head, ['A', '', '', 0]]),
+    /Dòng 2: Số đếm/,
+  )
+  assert.throws(
+    () => mapOpeningSheet([head, ['A', '', 2, 3]]),
+    /Dòng 2: Số hỏng không được lớn hơn/,
+  )
+  assert.throws(
+    () =>
+      mapOpeningSheet([
+        head,
+        ['A', '2027-01-01', 1, 0],
+        ['a', '01/01/2027', 2, 0],
+      ]),
+    /Dòng 3: Trùng SKU/,
+  )
+  assert.throws(() => mapOpeningSheet([head]), /không có dòng dữ liệu/)
+})
+
+test('opening template keeps the rows already typed', () => {
+  assert.deepEqual(
+    openingTemplateRows([
+      { sku: 'A', expiryDate: '2027-05-31', countedQty: '3', damagedQty: '0' },
+    ]),
+    [
+      ['SKU', 'Hạn sử dụng', 'Số đếm', 'Số hỏng'],
+      ['A', '2027-05-31', '3', '0'],
+    ],
+  )
+  assert.equal(readExpiryCell('2027-13-01'), null)
+})

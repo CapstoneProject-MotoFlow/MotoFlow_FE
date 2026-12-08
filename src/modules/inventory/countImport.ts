@@ -92,3 +92,113 @@ export async function readCountFile(file: File) {
   const { readSheet } = await import('read-excel-file/browser')
   return readSheet(file)
 }
+
+/** One line of the opening count file: a part and an expiry date, as typed on screen. */
+export type OpeningImportRow = {
+  sku: string
+  expiryDate: string
+  countedQty: string
+  damagedQty: string
+}
+
+/** Mẫu Excel kiểm kê đầu kỳ (PM 06/12): mỗi dòng một phụ tùng và một hạn sử dụng, giống bảng nhập tay. */
+export function openingTemplateRows(
+  lines: Pick<
+    OpeningImportRow,
+    'sku' | 'expiryDate' | 'countedQty' | 'damagedQty'
+  >[],
+) {
+  return [
+    ['SKU', 'Hạn sử dụng', 'Số đếm', 'Số hỏng'],
+    ...lines.map((line) => [
+      line.sku,
+      line.expiryDate,
+      line.countedQty,
+      line.damagedQty,
+    ]),
+  ]
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const isoDate = (y: number, m: number, d: number) => {
+  const value = new Date(Date.UTC(y, m - 1, d))
+  return value.getUTCFullYear() === y &&
+    value.getUTCMonth() === m - 1 &&
+    value.getUTCDate() === d
+    ? `${y}-${pad(m)}-${pad(d)}`
+    : null
+}
+
+/** Ô hạn dùng: để trống, ô ngày của Excel, yyyy-mm-dd hoặc dd/mm/yyyy. Trả null khi không hợp lệ. */
+export function readExpiryCell(raw: unknown): string | null {
+  if (raw == null || String(raw).trim() === '') return ''
+  if (raw instanceof Date) {
+    return Number.isNaN(raw.getTime())
+      ? null
+      : isoDate(raw.getUTCFullYear(), raw.getUTCMonth() + 1, raw.getUTCDate())
+  }
+  const text = String(raw).trim()
+  let match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text)
+  if (match)
+    return isoDate(Number(match[1]), Number(match[2]), Number(match[3]))
+  match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text)
+  if (match)
+    return isoDate(Number(match[3]), Number(match[2]), Number(match[1]))
+  return null
+}
+
+const wholeNumber = (raw: unknown, allowBlank: boolean) => {
+  if (raw == null || String(raw).trim() === '') return allowBlank ? 0 : null
+  if (typeof raw !== 'number' && typeof raw !== 'string') return null
+  const text = String(raw).trim()
+  if (!/^\d+$/.test(text)) return null
+  const number = Number(text)
+  return Number.isSafeInteger(number) && number <= 2147483647 ? number : null
+}
+
+/** Đọc cả tệp trước khi đổi bảng; lỗi ở dòng nào thì báo dòng đó và không nhập gì. */
+export function mapOpeningSheet(rows: unknown[][]): OpeningImportRow[] {
+  const headers = (rows[0] ?? []).map(header)
+  const sku = headers.findIndex((x) => ['sku', 'ma phu tung'].includes(x))
+  const expiry = headers.findIndex((x) =>
+    ['han su dung', 'han dung', 'expirydate'].includes(x),
+  )
+  const counted = headers.findIndex((x) =>
+    ['so dem', 'so dem thuc te', 'countedqty'].includes(x),
+  )
+  const damaged = headers.findIndex((x) =>
+    ['so hong', 'hu hong', 'so hu hong', 'damagedqty'].includes(x),
+  )
+  if (sku < 0 || expiry < 0 || counted < 0)
+    throw new Error('Tệp cần cột SKU, Hạn sử dụng và Số đếm.')
+  const result: OpeningImportRow[] = []
+  const seen = new Set<string>()
+  rows.slice(1).forEach((row, index) => {
+    if (row.every((cell) => cell == null || String(cell).trim() === '')) return
+    const fail = (message: string): never => {
+      throw new Error('Dòng ' + (index + 2) + ': ' + message)
+    }
+    const code = String(row[sku] ?? '').trim()
+    if (!code) fail('Thiếu SKU.')
+    const expiryDate = readExpiryCell(row[expiry])
+    if (expiryDate === null)
+      fail('Hạn sử dụng phải là ngày hợp lệ (dd/mm/yyyy) hoặc để trống.')
+    const countedQty = wholeNumber(row[counted], false)
+    if (countedQty === null) fail('Số đếm phải là số nguyên không âm.')
+    const damagedQty = damaged < 0 ? 0 : wholeNumber(row[damaged], true)
+    if (damagedQty === null) fail('Số hỏng phải là số nguyên không âm.')
+    if ((damagedQty as number) > (countedQty as number))
+      fail('Số hỏng không được lớn hơn số đếm.')
+    const key = code.toUpperCase() + '|' + expiryDate
+    if (seen.has(key)) fail('Trùng SKU và hạn sử dụng trong tệp.')
+    seen.add(key)
+    result.push({
+      sku: code,
+      expiryDate: expiryDate as string,
+      countedQty: String(countedQty),
+      damagedQty: String(damagedQty),
+    })
+  })
+  if (!result.length) throw new Error('Tệp không có dòng dữ liệu.')
+  return result
+}

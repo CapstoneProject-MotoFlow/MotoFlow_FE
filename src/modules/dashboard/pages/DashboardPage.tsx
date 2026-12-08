@@ -14,7 +14,7 @@ import { loadDashboard } from '../services/dashboardService'
 import type { DashboardData } from '../types/dashboardTypes'
 import AdminDashboardOverview from '../components/AdminDashboardOverview'
 import BusinessOverview from '../components/BusinessOverview'
-import { roleNames } from '../../../shared/utils/roles'
+import { roleLabel } from '../../../shared/utils/roles'
 
 /** DashboardPage: Điều phối dữ liệu và nội dung dashboard theo role phù hợp; ô tìm kiếm và các khối tổng quan. */
 export default function DashboardPage() {
@@ -102,7 +102,7 @@ export default function DashboardPage() {
           <>
             <h1 className="dashboard-greeting">Chào {greetingName}</h1>
             <p className="dashboard-role-caption">
-              Tổng quan · {roleNames[role] || role}
+              Tổng quan · {roleLabel(role, user?.central)}
             </p>
           </>
         )}

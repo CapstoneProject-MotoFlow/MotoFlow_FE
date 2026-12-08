@@ -9,13 +9,21 @@ import { InventoryHeader, InventoryPanel, InventoryNotice } from './components'
 import { countFromDto, type CountDto } from './countApi'
 import type { Assignment } from './countAssignment'
 import { validCountQuantity } from './stockCountModel'
-import { countTemplateRows, mapCountSheet, readCountFile } from './countImport'
+import {
+  countTemplateRows,
+  mapCountSheet,
+  mapOpeningSheet,
+  openingTemplateRows,
+  readCountFile,
+} from './countImport'
 import { date, today } from './presentation'
 import axiosClient from '../../shared/api/axiosClient'
 import { createXlsx, downloadBlob } from '../../shared/utils/xlsx'
 import { refreshNotifications } from '../notifications/notificationService'
 import { documentCode } from '../../shared/utils/documentCode'
 import ProductPicker, { type ProductOption } from '../receiving/ProductPicker'
+import type { Page } from './types'
+import { isDamagedVariant } from '../../shared/utils/damagedVariant'
 import './stock-count.css'
 import CountLineTags from './CountLineTags'
 import ProductQuickView from '../catalog/components/ProductQuickView'
@@ -93,6 +101,7 @@ function OpeningEditor({
   const [confirmed, setConfirmed] = useState(false)
   const [sent, setSent] = useState(false)
   const [blocked, setBlocked] = useState(false)
+  const [importing, setImporting] = useState(false)
   const lock = useRef(false)
   // Chỉ BM đọc được /warehouse-tasks; Staff chỉ mở được phiếu mình được giao, BE chặn phần còn lại (MSG05).
   const assignment = useInventoryData<Assignment & { current: { assigneeId: number; assigneeName: string; status: string } | null }>(
@@ -113,7 +122,7 @@ function OpeningEditor({
         row.damagedQty !== String(line.damagedQty ?? 0)
       )
     })
-  useLiveReloadPause(!alreadySent && (openingDirty || busy))
+  useLiveReloadPause(!alreadySent && (openingDirty || busy || importing))
   const recountFingerprint =
     data.status +
     '|' +
@@ -217,6 +226,53 @@ function OpeningEditor({
       />
       <p>Mỗi dòng là một phụ tùng và hạn sử dụng. Có thể thêm nhiều lô/hạn dùng cho cùng một phụ tùng.</p>
     </div>}
+    {editable && <div className="stock-notice count-buttons count-excel-tools">
+      <span>Tải mẫu (cột SKU, Hạn sử dụng, Số đếm, Số hỏng), điền rồi chọn tệp để thay toàn bộ bảng bên dưới.</span>
+      <button
+        type="button"
+        disabled={busy || importing}
+        onClick={() => downloadBlob(
+          `Mau_${documentCode('KK', data.id)}_dau_ky.xlsx`,
+          createXlsx([{ name: 'Dau ky', rows: openingTemplateRows(rows.map((row) => ({ ...row, sku: row.product.sku }))) }]),
+        )}
+      >
+        Tải mẫu Excel
+      </button>
+      <LocalizedFileInput
+        buttonText="Chọn tệp đã điền"
+        accept=".xlsx"
+        disabled={busy || importing}
+        onChange={async (e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (!file) return
+          setImporting(true)
+          setError('')
+          setNotice('')
+          try {
+            const lines = mapOpeningSheet(await readCountFile(file))
+            const parts = await activeParts()
+            const unknown = [...new Set(lines.map((line) => line.sku).filter((sku) => !parts.has(sku.toUpperCase())))]
+            if (unknown.length) {
+              throw new Error('Không tìm thấy phụ tùng đang kinh doanh có SKU: ' + unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? '…' : '') + '.')
+            }
+            setRows(lines.map((line) => ({
+              key: 'import-' + ++nextRowKey.current,
+              product: parts.get(line.sku.toUpperCase()) as ProductOption,
+              expiryDate: line.expiryDate,
+              countedQty: line.countedQty,
+              damagedQty: line.damagedQty,
+            })))
+            setConfirmed(false)
+            setNotice('Đã nhập ' + lines.length + ' dòng từ tệp Excel. Kiểm tra rồi Lưu tạm hoặc gửi quản lý xác nhận.')
+          } catch (err) {
+            setError(inventoryError(err))
+          } finally {
+            setImporting(false)
+          }
+        }}
+      />
+    </div>}
     <div className="stock-table-scroll"><table className="stock-table opening-count-table">
       <thead><tr><th>Phụ tùng</th><th>Hạn sử dụng</th><th>Số đếm thực tế</th><th>Hư hỏng</th>{editable && <th />}</tr></thead>
       <tbody>{rows.map((row) => <tr key={row.key}>
@@ -230,8 +286,8 @@ function OpeningEditor({
     {editable && <div className="stock-notice count-buttons">
       <label><input type="checkbox" checked={confirmed} disabled={busy || !valid} onChange={(event) => setConfirmed(event.target.checked)} /> Tôi xác nhận số lượng và hạn sử dụng đã nhập chính xác.</label>
       <div className="count-submit-group">
-        <button disabled={busy || !valid} onClick={() => void act('save')}>Lưu tạm</button>
-        <button className="count-primary" disabled={busy || !valid || !confirmed} onClick={() => void act('submit')}>Gửi quản lý xác nhận</button>
+        <button disabled={busy || importing || !valid} onClick={() => void act('save')}>Lưu tạm</button>
+        <button className="count-primary" disabled={busy || importing || !valid || !confirmed} onClick={() => void act('submit')}>Gửi quản lý xác nhận</button>
       </div>
     </div>}
   </InventoryPanel>
@@ -637,4 +693,19 @@ function Editor({
       )}
     </InventoryPanel>
   )
+}
+
+/** Phụ tùng đang kinh doanh theo SKU (viết hoa), bỏ mã hàng lỗi "-M" như ô chọn phụ tùng của phiếu đầu kỳ. */
+async function activeParts() {
+  const parts = new Map<string, ProductOption>()
+  for (let page = 0; page < 100; page++) {
+    const { data } = await axiosClient.get<Page<ProductOption>>('/products', {
+      params: { status: 'ACTIVE', page, size: 100 },
+    })
+    data.items
+      .filter((part) => !isDamagedVariant(part))
+      .forEach((part) => parts.set(part.sku.toUpperCase(), { id: part.id, sku: part.sku, partName: part.partName }))
+    if ((page + 1) * 100 >= data.totalItems || data.items.length === 0) break
+  }
+  return parts
 }

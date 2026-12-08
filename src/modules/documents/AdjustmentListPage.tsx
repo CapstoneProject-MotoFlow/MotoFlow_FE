@@ -23,12 +23,9 @@ export default function AdjustmentListPage() {
     setParams,
     filter,
   } = useInventoryScope()
+  // PM 06/12: phiếu không còn lưu nháp, tab đầu của Owner và BM đều là phiếu chờ duyệt.
   const tabs = [
-    [
-      'open',
-      owner ? 'Chờ duyệt' : 'Nháp, chờ duyệt',
-      owner ? 'PENDING' : 'DRAFT,PENDING',
-    ],
+    ['open', 'Chờ duyệt', 'PENDING'],
     ['approved', 'Đã duyệt', 'APPROVED'],
     ['applied', 'Đã áp dụng', 'APPLIED'],
     ['closed', 'Từ chối / Đã rút', 'REJECTED,WITHDRAWN'],

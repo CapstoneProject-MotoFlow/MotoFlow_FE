@@ -78,7 +78,6 @@ export type SalesOrder = {
   netPaid: number
   credit: number
   lines: SalesLine[]
-  versions: { version: number; at: string; by: string }[]
   events: { at: string; by: string; text: string }[]
 }
 export function validQuantity(value: number) {

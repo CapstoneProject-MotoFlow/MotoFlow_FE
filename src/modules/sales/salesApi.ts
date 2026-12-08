@@ -255,7 +255,6 @@ export function orderFromDto(dto: OrderDto): SalesOrder {
         )
         .join('; '),
     })),
-    versions: [],
     events:
       dto.history?.map((h) => ({
         at: h.occurredAt,

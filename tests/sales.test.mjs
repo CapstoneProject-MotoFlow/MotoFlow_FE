@@ -201,7 +201,6 @@ test('a server draft reopens in the sales form with save, submit and delete', as
       assigneeName: null,
       netPaid: 0,
       credit: 0,
-      versions: [],
       events: [],
       lines: [
         {
@@ -280,7 +279,6 @@ test('Staff order and picking views omit financial data and manager actions', as
           lotHint: 'Lô hạn sớm nhất',
         },
       ],
-      versions: [],
       events: [],
     }
     const render = (Component, props) =>
@@ -347,7 +345,6 @@ test('sales order detail links to print the sales slip and payment receipts for 
       credit: 0,
       lines: [],
       payments,
-      versions: [],
       events: [],
     })
     const render = (Component, props) =>
@@ -496,7 +493,6 @@ test('a disabled credit button says why: walk-in, or a customer without credit e
       payableNow: 500000,
       lines: [],
       payments: [],
-      versions: [],
       events: [],
       ...overrides,
     })

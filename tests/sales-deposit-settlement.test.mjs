@@ -45,7 +45,6 @@ function order(overrides = {}) {
       canCancel: false,
     },
     lines: [],
-    versions: [],
     events: [],
     payments: [],
     ...overrides,
