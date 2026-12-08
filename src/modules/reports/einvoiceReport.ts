@@ -59,6 +59,15 @@ export function exportPathLabel(
   return noExportNeeded(row) ? 'Không cần xuất' : buyerTypeLabel(row.buyerType)
 }
 
+/** Ô "Trạng thái" của bảng: đã xuất, chưa xuất, hoặc không cần xuất (đơn 0 đ chưa xuất, nhãn trung tính). */
+export function einvoiceStatus(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'amount'>,
+): { label: string; tone: 'done' | 'todo' | 'none' } {
+  if (row.buyerType != null) return { label: 'Đã xuất', tone: 'done' }
+  if (noExportNeeded(row)) return { label: 'Không cần xuất', tone: 'none' }
+  return { label: 'Chưa xuất', tone: 'todo' }
+}
+
 /**
  * Dòng tổng cho bảng và file Excel. BE đếm đơn 0 đ chưa xuất vào notExported; tách chúng ra
  * thành "không cần xuất" để khớp nhãn từng dòng.
@@ -174,4 +183,106 @@ export function buildEInvoiceListRows(
 /** "HDDT_DanhSach_20261201_20261231.xlsx". */
 export function einvoiceListFileName(from: string, to: string) {
   return `HDDT_DanhSach_${from.replaceAll('-', '')}_${to.replaceAll('-', '')}.xlsx`
+}
+
+/** Ngày bắt đầu của đợt sau khi BE kẹp: from nhỏ hơn startDate thì dùng startDate. */
+export function batchFromDate(from: string, startDate?: string | null) {
+  return startDate && from < startDate ? startDate : from
+}
+
+/** Câu hỏi xác nhận trước khi gom các đơn đã tick vào một đợt khách lẻ. */
+export function batchConfirmMessage(storeName: string, count: number) {
+  return `Gom ${count} đơn đã chọn của cửa hàng ${storeName} vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì bỏ chọn và xuất HĐĐT có MST ở trang chi tiết đơn.`
+}
+
+/** Số đơn tối đa của một đợt (BE trả 400 nếu gửi quá). */
+export const MAX_BATCH_ORDERS = 1000
+
+/** Lý do một đơn không tick được để gom đợt khách lẻ (hiện ở ô tick), hoặc null khi tick được. */
+export function selectBlockReason(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'openCorrection' | 'amount'>,
+) {
+  if (row.buyerType != null) return 'Đơn đã xuất HĐĐT.'
+  if (row.openCorrection) return 'Đơn đang điều chỉnh, chưa gom được.'
+  if (row.amount <= 0) return 'Đơn không còn tiền hàng sau điều chỉnh.'
+  return null
+}
+
+/** Một đơn có được tick để gom vào đợt khách lẻ: chưa xuất, không đang điều chỉnh, còn tiền hàng. */
+export function canSelectForBatch(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'openCorrection' | 'amount'>,
+) {
+  return selectBlockReason(row) === null
+}
+
+/**
+ * Giữ lại các đơn đã tick vẫn còn trong danh sách và vẫn gom được (đổi bộ lọc hoặc đơn vừa xuất nơi khác thì bỏ chọn).
+ * Trả về Set mới, không sửa Set đầu vào.
+ */
+export function keepSelectable(
+  selected: ReadonlySet<number>,
+  rows: readonly Pick<
+    EInvoiceReportRow,
+    'orderId' | 'buyerType' | 'openCorrection' | 'amount'
+  >[],
+) {
+  const kept = new Set<number>()
+  for (const row of rows)
+    if (selected.has(row.orderId) && canSelectForBatch(row))
+      kept.add(row.orderId)
+  return kept
+}
+
+/**
+ * Lý do cả cột tick bị khóa, hoặc null khi tick được: chưa chọn cửa hàng (Owner xem toàn chuỗi), lỗi khoảng ngày.
+ */
+export function batchBlockReason(input: {
+  owner: boolean
+  storeId: number | null | undefined
+  rangeError: string
+}) {
+  if (!input.storeId)
+    return input.owner
+      ? 'Chọn một cửa hàng để xuất file khách lẻ.'
+      : 'Tài khoản chưa gắn cửa hàng.'
+  return input.rangeError || null
+}
+
+/**
+ * Lý do nút "Xuất file khách lẻ" bị khóa, hoặc null khi được bấm.
+ * Thứ tự: chưa chọn cửa hàng, lỗi khoảng ngày (batchBlockReason), chưa tick đơn nào.
+ */
+export function batchDisabledReason(input: {
+  owner: boolean
+  storeId: number | null | undefined
+  rangeError: string
+  selected: number
+}) {
+  const blocked = batchBlockReason(input)
+  if (blocked) return blocked
+  if (input.selected === 0) return 'Tick các đơn khách lẻ cần xuất.'
+  return null
+}
+
+/** MSG380 (không có đơn khách lẻ nào để gom) là thông báo trung tính, còn lại là lỗi. */
+export function batchErrorTone(code: string | null | undefined) {
+  return code === 'MSG380' ? ('info' as const) : ('error' as const)
+}
+
+/**
+ * Nút "Xuất lại đơn này" chỉ hiện cho đơn khách lẻ đã có điều chỉnh sau lần xuất, không còn yêu cầu đang mở,
+ * và còn tiền hàng (đơn không còn gì sau điều chỉnh thì BE trả MSG382).
+ */
+export function canReexportConsumer(
+  row: Pick<
+    EInvoiceReportRow,
+    'buyerType' | 'correctedAfterExport' | 'openCorrection' | 'amount'
+  >,
+) {
+  return (
+    row.buyerType === 'CONSUMER' &&
+    row.correctedAfterExport &&
+    !row.openCorrection &&
+    row.amount > 0
+  )
 }

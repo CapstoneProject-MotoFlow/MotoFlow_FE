@@ -27,11 +27,14 @@ import {
 } from './einvoiceApi'
 import {
   buildBuyerBody,
+  consumerMoveNotice,
   einvoiceOpenCorrectionReason,
   errorToShow,
   hasPrefilledBuyer,
   markTouched,
+  moveNoticeShown,
   normalizeTaxCode,
+  reasonFieldLabel,
   saveResultMessage,
   validateEInvoiceBuyer,
 } from './einvoiceBuyer'
@@ -175,6 +178,8 @@ function EInvoiceEditor({
   onDone: () => void
 }) {
   const exported = data.exportCount >= 1
+  // Đơn khách lẻ (đã nằm trong đợt) được chuyển sang HĐĐT có MST: popup có cảnh báo riêng.
+  const move = data.buyerType === 'CONSUMER'
   const [buyer, setBuyer] = useState({
     name: data.buyer.name ?? '',
     taxCode: data.buyer.taxCode ?? '',
@@ -257,7 +262,13 @@ function EInvoiceEditor({
     <FormDialog
       className="sales-einvoice-dialog"
       title={
-        (exported ? 'Sửa và xuất lại HĐĐT' : 'Xuất HĐĐT') + ' · ' + order.code
+        (move
+          ? 'Chuyển sang HĐĐT có MST'
+          : exported
+            ? 'Sửa và xuất lại HĐĐT'
+            : 'Xuất HĐĐT') +
+        ' · ' +
+        order.code
       }
       formId="einvoice-form"
       busy={busy}
@@ -302,6 +313,11 @@ function EInvoiceEditor({
               </button>
             )}
           </div>
+        )}
+        {moveNoticeShown(move, done) && (
+          <p className="sales-einvoice-move-notice" role="alert">
+            {consumerMoveNotice(data.batch)}
+          </p>
         )}
         {locked && (
           <p className="stock-notice" role="status">
@@ -391,7 +407,11 @@ function EInvoiceEditor({
         </fieldset>
 
         {exported && (
-          <Field label="Lý do sửa" wide error={shownError('reason')}>
+          <Field
+            label={reasonFieldLabel(move)}
+            wide
+            error={shownError('reason')}
+          >
             <textarea
               name="reason"
               maxLength={500}
@@ -410,7 +430,7 @@ function EInvoiceEditor({
             />
           </Field>
         )}
-        {exported && (
+        {exported && !move && (
           <p className="sales-einvoice-note">
             Nếu kế toán đã lập hóa đơn cho đơn này, báo kế toán lập hóa đơn điều
             chỉnh hoặc thay thế trên MISA.
