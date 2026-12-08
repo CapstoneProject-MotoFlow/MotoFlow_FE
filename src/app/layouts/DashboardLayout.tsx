@@ -17,7 +17,7 @@ import { useAuth } from '../../shared/hooks/useAuth'
 import { useNotificationPoller } from '../../modules/notifications/useNotificationPoller'
 import Brand from '../../shared/ui/Brand'
 import Icon from '../../shared/ui/Icon'
-import { roleNames } from '../../shared/utils/roles'
+import { roleNames, roleLabel } from '../../shared/utils/roles'
 
 /** Dưới 600px menu là ngăn kéo mở bằng ☰, không còn thanh icon cố định. */
 function usePhoneLayout(setDrawerOpen: (open: boolean) => void) {
@@ -213,7 +213,7 @@ export default function DashboardLayout() {
                 <span className="profile-avatar">{initials}</span>
                 <span className="profile-text">
                   <strong>{user.fullName || user.username}</strong>
-                  <small>{roleNames[role] || role}</small>
+                  <small>{roleLabel(role, user.central)}</small>
                 </span>
                 <svg
                   className="profile-caret"
@@ -235,7 +235,7 @@ export default function DashboardLayout() {
                   <div className="profile-menu-heading">
                     <strong>{user.fullName || user.username}</strong>
                     <small>
-                      {user.username} · {roleNames[role] || role}
+                      {user.username} · {roleLabel(role, user.central)}
                     </small>
                   </div>
                   <Link

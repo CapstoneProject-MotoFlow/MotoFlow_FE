@@ -12,6 +12,18 @@ export const roleNames: Record<string, string> = {
   STAFF: 'Nhân viên',
 }
 
+/** PM 06/12: Quản lý cửa hàng của cửa hàng có kho tổng hiển thị là "Quản lý kho" (Inventory Manager); vai trò trong hệ thống vẫn là BRANCH_MANAGER. */
+export const INVENTORY_MANAGER_LABEL = 'Quản lý kho'
+
+/** roleLabel: nhãn vai trò có tính cờ kho tổng của cửa hàng; không rõ cửa hàng thì dùng roleNames. */
+export function roleLabel(
+  role: string | null | undefined,
+  central?: boolean | null,
+) {
+  if (role === 'BRANCH_MANAGER' && central) return INVENTORY_MANAGER_LABEL
+  return roleNames[role ?? ''] || role || ''
+}
+
 /** canEditCatalog: Kiểm tra user là Owner hoặc BM được cấp CATALOG_EDIT trước khi hiện chức năng sửa danh mục. */
 export function canEditCatalog(user: AuthUser | null) {
   return (

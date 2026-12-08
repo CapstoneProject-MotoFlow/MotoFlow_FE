@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
 import type { AuthUser } from '../../../shared/types/auth'
-import { roleNames } from '../../../shared/utils/roles'
+import { roleLabel } from '../../../shared/utils/roles'
 import { managerPermissionLabel } from '../../owner/managerPermissions'
 import MySessionsPanel from '../components/MySessionsPanel'
 import '../profile.css'
@@ -76,9 +76,7 @@ export default function ProfilePage() {
             <div>
               <dt>Vai trò</dt>
               <dd>
-                {roleNames[profile.role || ''] ||
-                  profile.role ||
-                  'Chưa có thông tin'}
+                {roleLabel(profile.role, user?.central) || 'Chưa có thông tin'}
               </dd>
             </div>
             <div>
