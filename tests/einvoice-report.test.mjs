@@ -139,6 +139,8 @@ test('list rows have a title, header, one row per order and a total row', () => 
   const header = rows[4]
   assert.equal(header[0], 'Ngày hoàn tất')
   assert.equal(header[2], 'Cửa hàng')
+  assert.equal(header.includes('Hình thức xuất'), true)
+  assert.equal(header.includes('Đường'), false)
   assert.equal(rows.length, 5 + report.rows.length + 1)
   const first = rows[5]
   assert.equal(first[1], 'SO-12')

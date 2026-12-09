@@ -81,6 +81,7 @@
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .taxr-state {
   display: inline-block;
