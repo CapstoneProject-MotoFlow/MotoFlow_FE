@@ -1,6 +1,13 @@
 import { formatDateTime, formatMoney } from '../../../shared/utils/format'
+import { numberToVietnameseWords } from '../../../shared/utils/numberToVietnameseWords'
 import type { DocumentPrint } from '../types'
-import { amountAfterDeposit, settlementRows } from './printLayout'
+import {
+  RETAIL_SHOP_NAME,
+  amountAfterDeposit,
+  retailBranchLabel,
+  retailContactPhone,
+  settlementRows,
+} from './printLayout'
 
 type TotalRow = {
   label: string
@@ -12,16 +19,19 @@ type TotalRow = {
   strong?: boolean
 }
 
-/** Phiếu nhiệt 80 mm cho bán lẻ: chỉ tên cửa hàng, không logo, không QR. */
+/** Phiếu nhiệt 80 mm cho bán lẻ: tên cửa hàng, chi nhánh, SĐT liên hệ, bảng hàng và số tiền bằng chữ; không logo, không QR. */
 export default function PrintSheetSmall({ data }: { data: DocumentPrint }) {
   const totals = data.totals
+  const due = amountAfterDeposit(totals)
+  const branch = retailBranchLabel(data.store.name)
+  const contactPhone = retailContactPhone(data)
   const rows: TotalRow[] = [
     { label: 'Chiết khấu', value: totals?.discountAmount },
     { label: 'Tổng tiền', value: totals?.total, always: true },
     { label: 'Đã cọc', value: totals?.deposit },
     {
       label: 'Khách cần thanh toán',
-      value: amountAfterDeposit(totals),
+      value: due,
       always: true,
       strong: true,
     },
@@ -30,8 +40,10 @@ export default function PrintSheetSmall({ data }: { data: DocumentPrint }) {
   return (
     <article className="print-small" aria-label={'Bản in ' + data.number}>
       <p className="print-center">
-        <strong>{data.store.name}</strong>
+        <strong>{RETAIL_SHOP_NAME}</strong>
       </p>
+      {branch && <p className="print-center">{branch}</p>}
+      {contactPhone && <p className="print-center">MS.Nga: {contactPhone}</p>}
       <p className="print-center">{data.title ?? 'Phiếu bán hàng'}</p>
       <p className="print-center">{data.number}</p>
       <p className="print-center">{formatDateTime(data.documentDate)}</p>
@@ -64,6 +76,7 @@ export default function PrintSheetSmall({ data }: { data: DocumentPrint }) {
             <span>{formatMoney(row.value)}</span>
           </div>
         ))}
+      <p className="print-words">Bằng chữ: {numberToVietnameseWords(due)}</p>
       <div className="print-divider" />
       <p>Người in: {data.printedBy}</p>
       <p className="print-center">Cảm ơn quý khách!</p>

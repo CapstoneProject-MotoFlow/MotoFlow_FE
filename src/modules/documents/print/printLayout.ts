@@ -1,5 +1,27 @@
 import type { PrintLayout } from '../types'
 
+export const RETAIL_SHOP_NAME = 'Phụ Tùng Nga Minh'
+
+/**
+ * Tên chi nhánh hiển thị dưới tên cửa hàng trên phiếu nhiệt 80 mm:
+ * "Nga Minh Cầu Giấy" → "Chi nhánh Cầu Giấy"; giữ nguyên nếu đã có "Chi nhánh ..." hoặc là kho tổng/tên khác.
+ */
+export function retailBranchLabel(storeName: string | null | undefined): string {
+  const trimmed = (storeName ?? '').trim()
+  if (!trimmed) return ''
+  if (/^chi\s+nhánh\b/i.test(trimmed)) return trimmed
+  const match = /^(?:phụ\s+tùng\s+)?nga\s+minh\s+(.+)$/i.exec(trimmed)
+  return match ? `Chi nhánh ${match[1].trim()}` : trimmed
+}
+
+/** Số liên hệ in ở dòng MS.Nga trên phiếu 80 mm: ưu tiên ownerPhone (khi BE bổ sung), tạm dùng SĐT cửa hàng. */
+export function retailContactPhone(data: {
+  ownerPhone?: string | null
+  store: { ownerPhone?: string | null; phone?: string | null }
+}): string {
+  return (data.ownerPhone || data.store.ownerPhone || data.store.phone || '').trim()
+}
+
 export const printLayouts: Record<PrintLayout, string> = {
   SMALL: 'Phiếu nhỏ (80mm)',
   LARGE: 'Phiếu A5',

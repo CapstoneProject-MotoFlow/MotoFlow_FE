@@ -525,6 +525,9 @@
 .print-small .print-strong {
   font-weight: 700;
 }
+.print-small .print-words {
+  margin-top: 4px;
+}
 .print-row {
   display: flex;
   justify-content: space-between;

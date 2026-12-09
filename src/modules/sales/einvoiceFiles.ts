@@ -41,6 +41,12 @@ export function paymentMethodLabel(code: string | null | undefined) {
   return name ? code + ' (' + name + ')' : code
 }
 
+/** Tên tiếng Việt của hình thức thanh toán hiển thị trên giao diện (bỏ mã TM/CK/TM/CK). */
+export function paymentMethodText(code: string | null | undefined) {
+  if (!code) return ''
+  return paymentMethodNames[code] ?? code
+}
+
 /** Ngày từ chuỗi ISO LocalDateTime (giờ Việt Nam), giữ nguyên ngày; trả null nếu không đọc được. */
 function datePart(value: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '')

@@ -151,6 +151,37 @@
   color: #25344c;
   overflow-wrap: anywhere;
 }
+.profile-info-num {
+  font-variant-numeric: tabular-nums;
+}
+.profile-info-muted {
+  color: #475467;
+}
+.profile-status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.profile-status-badge--active {
+  background: #ecfdf3;
+  color: #067647;
+}
+.profile-status-badge--locked {
+  background: #fef3f2;
+  color: #b42318;
+}
+.profile-status-badge--warn {
+  background: #fff4e5;
+  color: #b54708;
+}
+@media (max-width: 640px) {
+  .profile-info-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
 .profile-info-list ul {
   margin: 0;
   padding-left: 18px;
