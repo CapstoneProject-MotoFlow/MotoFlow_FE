@@ -142,7 +142,7 @@ export function buildEInvoiceListRows(
     'Ngày hoàn tất',
     'Mã đơn',
     ...(showStore ? ['Cửa hàng'] : []),
-    'Đường',
+    'Hình thức xuất',
     'Người mua',
     'MST',
     'Lần xuất gần nhất',

@@ -10,6 +10,7 @@ import { isAxiosError } from 'axios'
 import axiosClient from '../../../shared/api/axiosClient'
 import ConfirmDialog from '../../../shared/ui/ConfirmDialog'
 import FieldError from '../../../shared/ui/FieldError'
+import MoneyInput from '../../../shared/ui/MoneyInput'
 import PageHeader from '../../../shared/ui/PageHeader'
 import { formatDateTime } from '../../../shared/utils/format'
 import {
@@ -379,13 +380,11 @@ export default function AdminTaxRulesPage() {
                         Ngưỡng miễn thuế (VND)
                         <span className="taxr-required">*</span>
                       </span>
-                      <input
-                        type="text"
-                        inputMode="numeric"
+                      <MoneyInput
                         value={draft.exemptLimit}
                         disabled={busy}
-                        onChange={(e) =>
-                          setField('exemptLimit', e.target.value)
+                        onValueChange={(digits) =>
+                          setField('exemptLimit', digits)
                         }
                       />
                       <FieldError message={shownErrors.exemptLimit} />
@@ -396,13 +395,11 @@ export default function AdminTaxRulesPage() {
                         Ngưỡng khai GTGT theo tháng (VND)
                         <span className="taxr-required">*</span>
                       </span>
-                      <input
-                        type="text"
-                        inputMode="numeric"
+                      <MoneyInput
                         value={draft.monthlyFilingLimit}
                         disabled={busy}
-                        onChange={(e) =>
-                          setField('monthlyFilingLimit', e.target.value)
+                        onValueChange={(digits) =>
+                          setField('monthlyFilingLimit', digits)
                         }
                       />
                       <FieldError message={shownErrors.monthlyFilingLimit} />
@@ -453,19 +450,13 @@ export default function AdminTaxRulesPage() {
                                     </span>
                                   ) : (
                                     <>
-                                      <input
-                                        type="text"
-                                        inputMode="numeric"
+                                      <MoneyInput
                                         className="taxr-band-input"
                                         aria-label={`Doanh thu đến bậc ${index + 1}`}
                                         value={band.upTo}
                                         disabled={busy}
-                                        onChange={(e) =>
-                                          setBandField(
-                                            index,
-                                            'upTo',
-                                            e.target.value,
-                                          )
+                                        onValueChange={(digits) =>
+                                          setBandField(index, 'upTo', digits)
                                         }
                                       />
                                       <FieldError message={bandError?.upTo} />
@@ -610,7 +601,9 @@ export default function AdminTaxRulesPage() {
                               </div>
                             )}
                           </td>
-                          <td>{item.note || '—'}</td>
+                          <td className="taxr-history-note">
+                            {item.note || '—'}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

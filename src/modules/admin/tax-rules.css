@@ -81,6 +81,7 @@
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .taxr-facts {
   display: grid;
@@ -273,6 +274,12 @@
 .taxr-history-bands {
   min-width: 240px;
   white-space: normal;
+  line-height: 1.45;
+}
+.taxr-history-note {
+  min-width: 100px;
+  white-space: normal;
+  overflow-wrap: anywhere;
   line-height: 1.45;
 }
 .taxr-history-footer {
