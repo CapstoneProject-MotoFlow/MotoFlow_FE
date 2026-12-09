@@ -76,7 +76,7 @@ export default function PrintSheetLarge({ data }: { data: DocumentPrint }) {
           </div>
         )}
         <div className="print-row print-strong">
-          <span>Còn phải trả</span>
+          <span>Khách phải trả</span>
           <span>{formatMoney(due)}</span>
         </div>
         {settlementRows(totals)

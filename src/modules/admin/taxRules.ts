@@ -129,6 +129,11 @@ export function formatRulePercent(rate: number | null | undefined): string {
   )
 }
 
+/** Thuế suất điền sẵn trong ô nhập dùng dấu phẩy thập phân như trang hiển thị ("1,2"; số nguyên giữ nguyên "15"). */
+function rateDraftText(rate: number): string {
+  return String(rate).replace('.', ',')
+}
+
 /**
  * Tạo nháp các bậc TNCN từ biểu API. Ô "Đến X" của bậc i là revenueAbove của bậc i + 1;
  * bậc cuối để rỗng ("Trở lên").
@@ -139,7 +144,7 @@ export function draftBandsFromApi(
   return bands.map((band, index) => ({
     upTo:
       index === bands.length - 1 ? '' : String(bands[index + 1].revenueAbove),
-    rate: String(band.rate),
+    rate: rateDraftText(band.rate),
   }))
 }
 
@@ -152,7 +157,7 @@ export function draftFromRuleSet(
     return {
       effectiveFrom: today,
       vatRate: '1',
-      pitPrepayRate: '0.5',
+      pitPrepayRate: '0,5',
       exemptLimit: '1000000000',
       monthlyFilingLimit: '50000000000',
       pitBands: [
@@ -168,8 +173,8 @@ export function draftFromRuleSet(
     : [{ upTo: '', rate: '15' }]
   return {
     effectiveFrom: today,
-    vatRate: String(current.vatRate),
-    pitPrepayRate: String(current.pitPrepayRate),
+    vatRate: rateDraftText(current.vatRate),
+    pitPrepayRate: rateDraftText(current.pitPrepayRate),
     exemptLimit: String(current.exemptLimit),
     monthlyFilingLimit: String(current.monthlyFilingLimit),
     pitBands: bands,

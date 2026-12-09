@@ -549,11 +549,19 @@ input::placeholder {
 .ui-confirm-dialog .ui-confirm-danger:hover {
   background: #c62018;
 }
-.ui-confirm-message {
+/* Rule hàng nút (.ui-confirm-dialog > div) cũng trúng khung nội dung: giữ khung là block để các đoạn xếp dọc. */
+.ui-confirm-dialog > .ui-confirm-message {
+  display: block;
   font-size: 14px;
   color: #52627b;
   line-height: 1.7;
   margin: 18px 0;
+}
+.ui-confirm-message > p {
+  margin: 0 0 10px;
+}
+.ui-confirm-message > :last-child {
+  margin-bottom: 0;
 }
 .category-confirm-content p {
   margin: 10px 0;

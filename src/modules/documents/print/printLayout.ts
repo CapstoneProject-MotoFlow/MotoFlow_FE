@@ -65,7 +65,7 @@ export function printParams(
 
 /**
  * Order amount the customer still owes at the till, after the deposit.
- * It stays the "Khách cần thanh toán" figure; the backend's amountDue is shown only by settlementRows.
+ * It stays the "Khách phải trả" figure; the backend's amountDue is shown only by settlementRows.
  */
 export function amountAfterDeposit(
   totals: { total: number | null; deposit: number | null } | null,
@@ -88,11 +88,11 @@ export function settlementRows(
   const credit = totals?.credit ?? 0
   const due = totals?.amountDue ?? 0
   return [
-    { label: 'Đã thanh toán', value: totals?.paid, show: paid > 0 },
+    { label: 'Khách đã trả', value: totals?.paid, show: paid > 0 },
     { label: 'Ghi nợ', value: totals?.credit, show: credit > 0 },
-    // amountDue đã trừ phần ghi nợ: chỉ in khi còn tiền phải thu, tránh "Ghi nợ 55.000 / Còn phải thu 0".
+    // amountDue đã trừ phần ghi nợ: chỉ in khi còn tiền phải thu, tránh "Ghi nợ 55.000 / Còn lại 0".
     {
-      label: 'Còn phải thu',
+      label: 'Còn lại',
       value: totals?.amountDue,
       show: (paid > 0 || credit > 0) && due > 0,
       strong: true,

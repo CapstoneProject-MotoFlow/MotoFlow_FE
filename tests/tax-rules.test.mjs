@@ -276,6 +276,34 @@ test('summarizePitBands and bandRangeLabel read API bands by lower bound', () =>
   assert.equal(bandRangeLabel(currentSet.pitBands, 5), '')
 })
 
+test('rates are prefilled with a decimal comma, and a comma draft validates to the API value', () => {
+  const withDecimal = {
+    ...currentSet,
+    vatRate: 1.2,
+    pitPrepayRate: 0.5,
+    pitBands: [
+      { revenueAbove: 1_000_000_000, rate: 15 },
+      { revenueAbove: 3_000_000_000, rate: 17.5 },
+    ],
+  }
+  const prefilled = draftFromRuleSet(withDecimal, TODAY)
+  assert.equal(prefilled.vatRate, '1,2')
+  assert.equal(prefilled.pitPrepayRate, '0,5')
+  assert.deepEqual(prefilled.pitBands, [
+    { upTo: '3000000000', rate: '15' },
+    { upTo: '', rate: '17,5' },
+  ])
+
+  const { errors, payload } = validateTaxRuleDraft(
+    { ...prefilled, vatRate: '1,2' },
+    TODAY,
+  )
+  assert.deepEqual(errors, { bandErrors: {} })
+  assert.equal(payload.vatRate, 1.2)
+  assert.equal(payload.pitBands[1].rate, 17.5)
+  assert.deepEqual(diffTaxRuleChanges(withDecimal, payload), [])
+})
+
 test('formats dates, money, percentages and required notices', () => {
   assert.equal(formatRuleDate('2026-12-09'), '09/12/2026')
   assert.equal(formatRuleMoney(1_000_000_000), '1.000.000.000 ₫')
