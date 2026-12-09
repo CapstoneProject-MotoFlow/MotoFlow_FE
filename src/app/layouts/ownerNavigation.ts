@@ -93,6 +93,11 @@ export const ownerNavigation: NavItem[] = [
   },
   { label: 'Lợi nhuận', href: '/reports/gross-margin', icon: 'coins' },
   {
+    label: 'Thuế ước tính',
+    href: '/reports/estimated-tax',
+    icon: 'percent',
+  },
+  {
     label: 'Xuất dữ liệu kế toán',
     href: '/reports/accounting-export',
     icon: 'download',

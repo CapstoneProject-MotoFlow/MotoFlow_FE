@@ -1,0 +1,335 @@
+/* Trang Owner "Thuế ước tính" (/reports/estimated-tax). Tiền tố etax- chỉ dùng cho màn này. */
+.etax-page {
+  gap: 18px;
+}
+.etax-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 16px 20px;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: #fff;
+}
+.etax-year-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+}
+.etax-year-control select {
+  min-width: 130px;
+  font-variant-numeric: tabular-nums;
+}
+.etax-as-of {
+  margin: 0;
+  color: #475467;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.etax-disclaimer {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #344054;
+  font-size: 14px;
+}
+.etax-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #fedf89;
+  border-radius: 10px;
+  background: #fffaeb;
+  color: #b54708;
+  font-size: 14px;
+  font-weight: 500;
+}
+.etax-warning svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.etax-info-empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #b2ddff;
+  border-radius: 14px;
+  background: #eff8ff;
+  color: #175cd3;
+  font-size: 15px;
+}
+.etax-info-empty p {
+  margin: 0;
+}
+.etax-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.etax-kpi {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: #fff;
+}
+.etax-kpi-label {
+  color: #475467;
+  font-size: 14px;
+  font-weight: 500;
+}
+.etax-kpi-value {
+  color: #101828;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.etax-kpi-sub {
+  margin: 0;
+  color: #475467;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.etax-panel {
+  min-width: 0;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.etax-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef1f5;
+}
+.etax-panel h2 {
+  margin: 0;
+  color: #101828;
+  font-size: 17px;
+  font-weight: 600;
+}
+.etax-panel-meta {
+  color: #475467;
+  font-size: 13px;
+}
+.etax-table {
+  font-variant-numeric: tabular-nums;
+}
+.etax-table :is(th, td):nth-child(n + 2) {
+  text-align: right;
+  white-space: nowrap;
+}
+.etax-quarter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #101828;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.etax-quarter-toggle:hover {
+  color: #465fff;
+}
+.etax-caret {
+  display: inline-block;
+  width: 14px;
+  color: #475467;
+  font-size: 12px;
+  text-align: center;
+}
+.etax-quarter-row.is-unstarted td {
+  color: #667085;
+  background: #f9fafb;
+}
+.etax-unstarted-tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f2f4f7;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 500;
+}
+.etax-store-row td {
+  background: #f8fafc;
+  color: #344054;
+  font-size: 13px;
+}
+.etax-store-row td:first-child {
+  padding-left: 40px;
+}
+.etax-table tfoot th,
+.etax-table tfoot td {
+  background: #f8fafc;
+  border-top: 1px solid #d0d5dd;
+  color: #101828;
+  font-weight: 600;
+}
+.etax-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+.etax-thresholds {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.etax-threshold-item {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eef1f5;
+}
+.etax-threshold-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.etax-threshold-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.etax-threshold-amount {
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.etax-threshold-kinds {
+  margin: 0;
+  color: #475467;
+  font-size: 13px;
+}
+.etax-threshold-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.etax-threshold-badge--crossed {
+  background: #fff4e5;
+  color: #b54708;
+}
+.etax-threshold-badge--pending {
+  background: #f2f4f7;
+  color: #344054;
+}
+.etax-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #eaecf0;
+  overflow: hidden;
+}
+.etax-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: #465fff;
+}
+.etax-progress-bar.is-crossed {
+  background: #dc6803;
+}
+.etax-rules-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+}
+.etax-rules-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+.etax-rules-facts div {
+  display: grid;
+  gap: 3px;
+}
+.etax-rules-facts dt {
+  color: #475467;
+  font-size: 13px;
+}
+.etax-rules-facts dd {
+  margin: 0;
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.etax-bands-title {
+  margin: 0 0 8px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+.etax-bands-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.etax-bands-table th {
+  padding: 9px 12px;
+  background: #f8fafc;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid #eaecf0;
+}
+.etax-bands-table td {
+  padding: 10px 12px;
+  color: #101828;
+  border-bottom: 1px solid #eef1f5;
+}
+.etax-bands-table :is(th, td):first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.etax-bands-table :is(th, td):last-child {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 1040px) {
+  .etax-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .etax-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .etax-kpis,
+  .etax-rules-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

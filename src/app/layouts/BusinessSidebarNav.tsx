@@ -46,6 +46,7 @@ const groups: { label: string; icon: IconName; labels: string[] }[] = [
       'Báo cáo bán hàng',
       'Báo cáo kho hàng',
       'Lợi nhuận',
+      'Thuế ước tính',
       'Xuất dữ liệu kế toán',
     ],
   },
