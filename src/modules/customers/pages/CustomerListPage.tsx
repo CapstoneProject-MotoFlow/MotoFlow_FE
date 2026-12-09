@@ -54,7 +54,7 @@ export default function CustomerListPage({
           params: {
             q,
             creditStatus: creditOnly ? 'ELIGIBLE' : undefined,
-            hasDebt: debt,
+            hasDebt: debt || undefined,
             page,
             size: 20,
           },

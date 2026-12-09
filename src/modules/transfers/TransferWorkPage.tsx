@@ -30,6 +30,7 @@ import ReceiptDocumentSummary from './ReceiptDocumentSummary'
 import ProductQuickView from '../catalog/components/ProductQuickView'
 import PassAllButton from '../receiving/PassAllButton'
 import InfoTip from '../../shared/ui/InfoTip'
+import FieldError from '../../shared/ui/FieldError'
 import { documentCode } from '../../shared/utils/documentCode'
 import { states, type Preparation, type Receipt, type Transfer } from './types'
 import './transfers.css'
@@ -451,6 +452,13 @@ function WorkEditor({
           (v.qty < l.plannedQty ? !!v.reason.trim() : !v.reason.trim()))
       )
     })
+  // IT-FE09-27: soạn ít hơn kế hoạch mà chưa có lý do thì báo ngay dưới ô, không chỉ khóa nút gửi.
+  const missingReason = (l: (typeof lines)[number]) =>
+    !!canRecord &&
+    mode === 'prepare' &&
+    'plannedQty' in l &&
+    values[l.productId].qty < l.plannedQty &&
+    !values[l.productId].reason.trim()
   async function save() {
     if (lock.current || !valid || !canRecord) return
     setSubmitAttempted(true)
@@ -861,9 +869,12 @@ function WorkEditor({
                             }
                           />
                         ) : (
+                          <>
                           <input
                             aria-label={'Lý do ' + l.sku}
                             maxLength={255}
+                            required={missingReason(l)}
+                            aria-invalid={missingReason(l)}
                             value={values[l.productId].reason}
                             disabled={
                               busy ||
@@ -889,6 +900,14 @@ function WorkEditor({
                               })
                             }
                           />
+                          <FieldError
+                            message={
+                              missingReason(l)
+                                ? 'Nhập lý do thiếu khi số đã soạn ít hơn kế hoạch.'
+                                : undefined
+                            }
+                          />
+                          </>
                         )}
                       </td>
                       {mode === 'receipt' && (
