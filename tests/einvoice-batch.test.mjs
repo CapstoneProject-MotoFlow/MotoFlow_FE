@@ -43,7 +43,6 @@ const line = (amount) => ({
 const order = (overrides) => ({
   completedAt: '2026-12-02T10:00:00',
   paymentMethod: 'TM',
-  vatRate: 8,
   lines: [line(300000)],
   total: 300000,
   buyerType: 'CONSUMER',
@@ -71,7 +70,6 @@ const batch = {
       orderId: 22,
       completedAt: '2026-12-03T09:00:00',
       paymentMethod: 'CK',
-      vatRate: null,
       lines: [line(100000)],
       total: 100000,
       buyerType: 'COMPANY',
@@ -228,11 +226,8 @@ test('HDDT sheet has the seller block once, one block per consumer order and no 
     .find((row) => row[0] === 'Cộng tiền hàng')
   assert.equal(secondTotal[6], 450000)
   assert.equal(
-    rows.some(
-      (row) =>
-        row[0] === 'Tỷ lệ % GTGT (tham khảo, không ghi lên hóa đơn bán hàng)',
-    ),
-    true,
+    rows.some((row) => String(row[0]).startsWith('Tỷ lệ % GTGT')),
+    false,
   )
 })
 

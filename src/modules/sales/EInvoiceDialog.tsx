@@ -472,10 +472,6 @@ function EInvoiceEditor({
             <span>Hình thức thanh toán</span>
             <strong>{paymentMethodText(data.paymentMethod)}</strong>
           </p>
-          <p>
-            <span>Tỷ lệ % GTGT</span>
-            <strong>{data.vatRate == null ? 'Chưa có' : data.vatRate + '%'}</strong>
-          </p>
         </div>
 
         {formError && <FieldError message={formError} />}
