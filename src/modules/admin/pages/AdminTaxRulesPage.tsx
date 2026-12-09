@@ -601,9 +601,7 @@ export default function AdminTaxRulesPage() {
                               </div>
                             )}
                           </td>
-                          <td className="taxr-history-note">
-                            {item.note || '—'}
-                          </td>
+                          <td>{item.note || '—'}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -276,12 +276,6 @@
   white-space: normal;
   line-height: 1.45;
 }
-.taxr-history-note {
-  min-width: 100px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
-}
 .taxr-history-footer {
   display: flex;
   justify-content: center;
