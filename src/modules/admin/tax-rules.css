@@ -1,0 +1,309 @@
+/* Trang Admin "Quy tắc thuế" (/tax-rules). Tiền tố taxr- chỉ dùng cho màn này. */
+.taxr-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 0 40px;
+  display: grid;
+  gap: 18px;
+  color: #101828;
+}
+.taxr-limitation {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #344054;
+  font-size: 14px;
+}
+.taxr-success {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #abefc6;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #067647;
+  font-size: 14px;
+  font-weight: 500;
+}
+.taxr-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #fecdca;
+  border-radius: 10px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 14px;
+}
+.taxr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 18px;
+}
+.taxr-panel {
+  min-width: 0;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.taxr-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef1f5;
+}
+.taxr-panel h2 {
+  margin: 0;
+  color: #101828;
+  font-size: 17px;
+  font-weight: 600;
+}
+.taxr-panel-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+}
+.taxr-scheduled-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #eff8ff;
+  color: #175cd3;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 0;
+}
+.taxr-facts div {
+  display: grid;
+  gap: 3px;
+}
+.taxr-facts dt {
+  color: #475467;
+  font-size: 13px;
+}
+.taxr-facts dd {
+  margin: 0;
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-meta {
+  margin: 0;
+  color: #475467;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-scheduled-box {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #b2ddff;
+  border-radius: 10px;
+  background: #f5faff;
+  color: #1d2939;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-scheduled-box p {
+  margin: 0;
+}
+.taxr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.taxr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-table th {
+  padding: 10px 12px;
+  background: #f8fafc;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid #eaecf0;
+  white-space: nowrap;
+}
+.taxr-table td {
+  padding: 10px 12px;
+  color: #101828;
+  border-bottom: 1px solid #eef1f5;
+  vertical-align: top;
+}
+.taxr-table :is(th, td):first-child,
+.taxr-band-table :is(th, td):first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.taxr-table .taxr-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.taxr-form {
+  display: grid;
+  gap: 16px;
+}
+.taxr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 16px;
+}
+.taxr-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #344054;
+  font-size: 14px;
+}
+.taxr-field--wide {
+  grid-column: 1 / -1;
+}
+.taxr-field > span {
+  font-weight: 500;
+}
+.taxr-required {
+  color: #d92d20;
+  margin-left: 2px;
+}
+.taxr-field input,
+.taxr-field textarea,
+.taxr-band-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #101828;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-field textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+.taxr-bands-section {
+  display: grid;
+  gap: 10px;
+}
+.taxr-bands-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.taxr-bands-head h3 {
+  margin: 0;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+.taxr-band-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.taxr-band-table th {
+  padding: 8px 10px;
+  background: #f8fafc;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid #eaecf0;
+}
+.taxr-band-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eef1f5;
+  vertical-align: top;
+}
+.taxr-band-last {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: #344054;
+  font-weight: 600;
+}
+.taxr-band-rate {
+  width: 120px;
+}
+.taxr-band-remove {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 7px;
+  background: #fff;
+  color: #b42318;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.taxr-band-remove:hover:not(:disabled) {
+  background: #fef3f2;
+  border-color: #fecdca;
+}
+.taxr-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.taxr-history-bands {
+  min-width: 240px;
+  white-space: normal;
+  line-height: 1.45;
+}
+.taxr-history-footer {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px;
+  border-top: 1px solid #eef1f5;
+}
+.taxr-confirm-list {
+  margin: 10px 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #1d2939;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.taxr-confirm-note {
+  margin: 10px 0 0;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (max-width: 1040px) {
+  .taxr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .taxr-form-grid,
+  .taxr-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

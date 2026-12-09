@@ -14,6 +14,7 @@ export default function AdminSidebarNav({ collapsed }: { collapsed: boolean }) {
     { label: 'Cửa hàng', href: '/stores' },
     { label: 'Tài khoản', href: '/accounts' },
     { label: 'Lịch sử phân quyền', href: '/permission-history' },
+    { label: 'Quy tắc thuế', href: '/tax-rules' },
   ]
   return (
     <nav

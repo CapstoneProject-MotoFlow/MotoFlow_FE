@@ -143,10 +143,6 @@ export function buildOrderEInvoiceRows(
     ['Số điện thoại người mua', consumer ? '' : text(data.buyer.phone)],
     ['Email nhận hóa đơn', consumer ? '' : text(data.buyer.email)],
     ['Hình thức thanh toán', paymentMethodLabel(data.paymentMethod)],
-    [
-      'Tỷ lệ % GTGT (tham khảo, không ghi lên hóa đơn bán hàng)',
-      data.vatRate ?? '',
-    ],
     [],
     ...lineTableRows(data.lines),
     [],
@@ -283,10 +279,6 @@ function batchInvoiceRows(batch: EInvoiceBatchData): unknown[][] {
     .map((order) => [
       ['Đơn SO-' + order.orderId + ' – ' + dmy(order.completedAt)],
       ['Hình thức thanh toán', paymentMethodLabel(order.paymentMethod)],
-      [
-        'Tỷ lệ % GTGT (tham khảo, không ghi lên hóa đơn bán hàng)',
-        order.vatRate ?? '',
-      ],
       ...lineTableRows(order.lines),
       ['Cộng tiền hàng', '', '', '', '', '', order.total],
       ['Số tiền viết bằng chữ', numberToVietnameseWords(order.total)],

@@ -42,8 +42,6 @@ export type EInvoiceData = {
   /** true: buyer là dữ liệu điền sẵn (hồ sơ khách/đơn), chưa lưu. */
   prefilled: boolean
   paymentMethod: 'TM' | 'CK' | 'TM/CK'
-  /** % GTGT, chỉ để tham khảo. */
-  vatRate: number | null
   lines: EInvoiceLine[]
   total: number
   exportCount: number
@@ -105,7 +103,6 @@ export type EInvoiceBatchOrder = {
   /** ISO LocalDateTime */
   completedAt: string
   paymentMethod: 'TM' | 'CK' | 'TM/CK'
-  vatRate: number | null
   lines: EInvoiceLine[]
   total: number
   /** COMPANY = đơn đã chuyển sang hóa đơn có MST, vẫn nằm trong đợt. */

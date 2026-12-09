@@ -49,7 +49,6 @@ const row = (overrides = {}) => ({
   exportCount: 0,
   batchId: null,
   amount: 1250000,
-  vatRate: 8,
   openCorrection: false,
   correctedAfterExport: false,
   ...overrides,
@@ -69,7 +68,6 @@ const report = {
       buyerName: null,
       buyerTaxCode: null,
       amount: 300000,
-      vatRate: null,
       openCorrection: true,
       batchId: null,
     }),
@@ -149,11 +147,12 @@ test('list rows have a title, header, one row per order and a total row', () => 
   assert.equal(typeof first[5], 'string')
   assert.equal(first[9], 1250000)
   assert.equal(typeof first[9], 'number')
-  assert.equal(first[10], 8)
+  assert.equal(header.includes('% GTGT'), false)
+  assert.equal(header[10], 'Cảnh báo')
   assert.equal(rows[6][3], 'Chưa xuất')
-  assert.equal(rows[6][11], 'Đang điều chỉnh')
+  assert.equal(rows[6][10], 'Đang điều chỉnh')
   assert.equal(rows[7][8], '#7')
-  assert.equal(rows[7][11], 'Điều chỉnh sau khi xuất')
+  assert.equal(rows[7][10], 'Điều chỉnh sau khi xuất')
   const total = rows[rows.length - 1]
   assert.equal(total[0], 'Tổng: 3 đơn · đã xuất 1 · chưa xuất 2')
   assert.equal(total[9], 1550000)

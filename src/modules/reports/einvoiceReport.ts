@@ -19,7 +19,6 @@ export type EInvoiceReportRow = {
   exportCount: number
   batchId: number | null
   amount: number
-  vatRate: number | null
   openCorrection: boolean
   correctedAfterExport: boolean
 }
@@ -133,7 +132,7 @@ function warningText(row: EInvoiceReportRow) {
 
 /**
  * Dòng cho file Excel "Xuất danh sách": tiêu đề, dòng tiêu đề cột, mỗi đơn một dòng, dòng tổng.
- * Cột Cửa hàng chỉ có khi showStore (xem toàn chuỗi). Tiền hàng và % GTGT là số, còn lại là chuỗi.
+ * Cột Cửa hàng chỉ có khi showStore (xem toàn chuỗi). Tiền hàng là số, còn lại là chuỗi.
  */
 export function buildEInvoiceListRows(
   report: EInvoiceReport,
@@ -150,7 +149,6 @@ export function buildEInvoiceListRows(
     'Số lần xuất',
     'Đợt',
     'Tiền hàng',
-    '% GTGT',
     'Cảnh báo',
   ]
   const body = report.rows.map((row) => [
@@ -164,7 +162,6 @@ export function buildEInvoiceListRows(
     row.exportCount,
     row.batchId == null ? '' : `#${row.batchId}`,
     row.amount,
-    row.vatRate ?? '',
     warningText(row),
   ])
   const total = [einvoiceTotalsText(report), ...Array(head.length - 1).fill('')]

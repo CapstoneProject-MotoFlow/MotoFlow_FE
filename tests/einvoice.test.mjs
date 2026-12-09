@@ -145,7 +145,6 @@ const company = {
   },
   prefilled: false,
   paymentMethod: 'TM/CK',
-  vatRate: 8,
   lines: [
     {
       no: 1,
@@ -209,6 +208,10 @@ test('export rows keep seller tax code and phone as text and total as a number',
   assert.equal(typeof words[1], 'string')
   assert.ok(words[1].length > 0)
   assert.deepEqual(rows.at(-2).slice(0, 2), ['Cộng tiền hàng', ''])
+  assert.equal(
+    rows.some((row) => String(row[0]).startsWith('Tỷ lệ % GTGT')),
+    false,
+  )
   assert.equal(
     rows.some(
       (row) => typeof row[0] === 'string' && row[0].startsWith('Xuất lại'),
