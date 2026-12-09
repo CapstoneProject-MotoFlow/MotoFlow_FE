@@ -5,7 +5,7 @@
  * khác hoặc tất cả thiết bị khác.
  */
 import axios from 'axios'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Session } from '../../../shared/types/session'
 import ConfirmDialog from '../../../shared/ui/ConfirmDialog'
 import SessionTable from '../../../shared/ui/SessionTable'
@@ -18,18 +18,29 @@ import {
 type Pending = { kind: 'one'; session: Session } | { kind: 'others' }
 
 /** MySessionsPanel: Thiết bị đang dùng không đăng xuất ở đây (dùng nút Đăng xuất ở menu tài khoản). */
-export default function MySessionsPanel() {
+export default function MySessionsPanel({
+  onSessionsLoaded,
+}: {
+  onSessionsLoaded?: (sessions: Session[]) => void
+}) {
   const [sessions, setSessions] = useState<Session[] | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [reload, setReload] = useState(0)
+  const loadedRef = useRef(onSessionsLoaded)
+  useEffect(() => {
+    loadedRef.current = onSessionsLoaded
+  }, [onSessionsLoaded])
 
   useEffect(() => {
     let active = true
     listMySessions()
       .then((found) => {
-        if (active) setSessions(found)
+        if (active) {
+          setSessions(found)
+          loadedRef.current?.(found)
+        }
       })
       .catch(() => {
         if (active)
