@@ -1,17 +1,39 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import axiosClient from '../../shared/api/axiosClient'
 import { inventoryError } from '../inventory/api'
-import { date, percentValid, stateNames, today, type Limit } from './model'
+import {
+  date,
+  percentValid,
+  rateInForce,
+  stateNames,
+  today,
+  type Limit,
+} from './model'
 export default function SalesLimitCard({
   title,
   type,
   limit,
   onSaved,
+  help,
+  inputLabel,
+  saveLabel,
+  showDefault = false,
+  note,
 }: {
   title: string
   type: string
   limit: Limit
   onSaved: () => void
+  /** Tooltip next to the title. */
+  help?: string
+  /** Label of the new-rate input. */
+  inputLabel?: string
+  /** Text of the save button. */
+  saveLabel?: string
+  /** Show BE's default rate while Owner has set none. */
+  showDefault?: boolean
+  /** Short explanation above the save button. */
+  note?: ReactNode
 }) {
   const [rate, setRate] = useState(''),
     [effective, setEffective] = useState(''),
@@ -20,28 +42,36 @@ export default function SalesLimitCard({
     [all, setAll] = useState(false),
     lock = useRef(false)
   const valid = percentValid(rate) && effective >= today(),
-    margin = type === 'MINIMUM_MARGIN'
+    margin = type === 'MINIMUM_MARGIN',
+    tip = help ?? (margin ? 'Lãi tối thiểu (%) so với giá vốn bình quân.' : ''),
+    rateLabel = inputLabel ?? (margin ? 'Lãi tối thiểu mới (%)' : 'Ngưỡng mới'),
+    saveText = saveLabel ?? (margin ? 'Lưu lãi tối thiểu' : 'Lưu ngưỡng'),
+    inForce = showDefault ? rateInForce(limit) : null
   return (
     <section className="pricing-card pricing-limit-card">
       <div className="pricing-heading">
         <h2>{title}</h2>
-        {margin && (
-          <span
-            className="pricing-help"
-            title="Lãi tối thiểu (%) so với giá vốn bình quân."
-            aria-label="Lãi tối thiểu (%) so với giá vốn bình quân."
-          >
+        {tip && (
+          <span className="pricing-help" title={tip} aria-label={tip}>
             ⓘ
           </span>
         )}
       </div>
       <div className="pricing-limit-body">
         <div className="pricing-current-limit">
-          <strong>{limit.current ? limit.current.rate + '%' : '—'}</strong>
+          <strong>
+            {inForce
+              ? inForce.rate + '%'
+              : limit.current
+                ? limit.current.rate + '%'
+                : '—'}
+          </strong>
           <span>
             {limit.current
               ? 'đang áp dụng từ ' + date(limit.current.effectiveFrom)
-              : 'Chưa thiết lập'}
+              : inForce
+                ? 'Mức mặc định của hệ thống (chưa thiết lập)'
+                : 'Chưa thiết lập'}
           </span>
           {limit.scheduled && (
             <span className="pricing-badge">
@@ -75,10 +105,10 @@ export default function SalesLimitCard({
         >
           <div className="pricing-limit-inputs">
             <label>
-              {margin ? 'Lãi tối thiểu mới (%)' : 'Ngưỡng mới'} <span>*</span>
+              {rateLabel} <span>*</span>
               <div className="pricing-percent-input">
                 <input
-                  aria-label={margin ? 'Lãi tối thiểu mới (%)' : 'Ngưỡng mới'}
+                  aria-label={rateLabel}
                   required
                   type="number"
                   min="0"
@@ -118,8 +148,9 @@ export default function SalesLimitCard({
                 đó.
               </p>
             )}
+          {note && <p className="pricing-recap">{note}</p>}
           <button className="pricing-primary" disabled={!valid || busy}>
-            {busy ? 'Đang lưu…' : margin ? 'Lưu lãi tối thiểu' : 'Lưu ngưỡng'}
+            {busy ? 'Đang lưu…' : saveText}
           </button>
         </form>
       </div>

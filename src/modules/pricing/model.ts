@@ -72,8 +72,26 @@ export type Limit = {
   current: RateVersion | null
   scheduled: RateVersion | null
   history: RateVersion[]
+  /** What BE uses while Owner has set none; null = no limit. */
+  defaultRate?: number | null
 }
-export type Limits = { discountThreshold: Limit; minimumMargin: Limit }
+export type Limits = {
+  discountThreshold: Limit
+  minimumMargin: Limit
+  /** HKD item 3: VAT on revenue, fixed on each order at completion. */
+  householdVatRate: Limit
+  /** HKD item 3: provisional PIT on revenue, used by the estimated tax report. */
+  pitPrepayRate: Limit
+}
+/** The rate BE applies now: the version in force, else its default (null = none). */
+export const rateInForce = (
+  limit: Limit,
+): { rate: number; isDefault: boolean } | null =>
+  limit.current
+    ? { rate: limit.current.rate, isDefault: false }
+    : limit.defaultRate == null
+      ? null
+      : { rate: limit.defaultRate, isDefault: true }
 export type Category = {
   vehicleType?: string
   id: number
