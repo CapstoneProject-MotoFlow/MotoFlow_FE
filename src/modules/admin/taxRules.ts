@@ -192,14 +192,19 @@ function cleanRateText(raw: string): string {
   return raw.trim().replace(',', '.')
 }
 
+function capitalize(text: string): string {
+  return text ? text.charAt(0).toLocaleUpperCase('vi-VN') + text.slice(1) : text
+}
+
 function parsePercent(
   raw: string,
   { allowZero, label }: { allowZero: boolean; label: string },
 ): { value?: number; error?: string } {
   const cleaned = cleanRateText(raw)
   if (!cleaned) return { error: `Vui lòng nhập ${label}.` }
+  const subject = capitalize(label)
   if (!DECIMAL_2.test(cleaned)) {
-    return { error: `${label} tối đa 2 chữ số thập phân, không âm.` }
+    return { error: `${subject} tối đa 2 chữ số thập phân, không âm.` }
   }
   const value = Number(cleaned)
   if (
@@ -209,8 +214,8 @@ function parsePercent(
   ) {
     return {
       error: allowZero
-        ? `${label} phải trong khoảng 0 đến 100%.`
-        : `${label} phải lớn hơn 0 và không quá 100%.`,
+        ? `${subject} phải trong khoảng 0 đến 100%.`
+        : `${subject} phải lớn hơn 0 và không quá 100%.`,
     }
   }
   return { value }
@@ -222,12 +227,13 @@ function parsePositiveInt(
 ): { value?: number; error?: string } {
   const cleaned = cleanIntegerText(raw)
   if (!cleaned) return { error: `Vui lòng nhập ${label}.` }
+  const subject = capitalize(label)
   if (!POSITIVE_INT.test(cleaned)) {
-    return { error: `${label} phải là số nguyên dương.` }
+    return { error: `${subject} phải là số nguyên dương.` }
   }
   const value = Number(cleaned)
   if (!Number.isSafeInteger(value) || value <= 0) {
-    return { error: `${label} phải lớn hơn 0.` }
+    return { error: `${subject} phải lớn hơn 0.` }
   }
   return { value }
 }

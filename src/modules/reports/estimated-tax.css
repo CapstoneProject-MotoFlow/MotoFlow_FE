@@ -25,6 +25,14 @@
   min-width: 130px;
   font-variant-numeric: tabular-nums;
 }
+.admin-dashboard.admin-dashboard
+  .dashboard-main
+  .etax-year-control
+  select:not([multiple]) {
+  height: var(--mf-control-h, 40px);
+  padding: 9px 32px 9px 12px;
+  line-height: 20px;
+}
 .etax-as-of {
   margin: 0;
   color: #475467;
