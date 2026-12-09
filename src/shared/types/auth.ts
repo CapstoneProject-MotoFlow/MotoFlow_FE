@@ -7,17 +7,11 @@ export type AuthUser = {
   id?: number
   username: string
   fullName?: string
-  phone?: string | null
-  email?: string | null
   role?: string
   storeId?: number | null
   storeName?: string | null
   central: boolean
   permissions?: string[]
-  status?: string | null
-  state?: string | null
-  lastLoginAt?: string | null
-  createdAt?: string | null
   mustChangePassword?: boolean
 }
 
