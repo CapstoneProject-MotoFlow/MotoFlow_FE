@@ -33,7 +33,7 @@ type StoreFormValues = {
   storeName: string
   address: string
   phone: string
-  taxCode: string
+  businessLocationCode: string
   central: boolean
   status: StoreStatus
 }
@@ -42,7 +42,7 @@ const emptyForm: StoreFormValues = {
   storeName: '',
   address: '',
   phone: '',
-  taxCode: '',
+  businessLocationCode: '',
   central: false,
   status: 'PLANNED',
 }
@@ -241,7 +241,7 @@ export default function StoresPage() {
       storeName: store.storeName,
       address: store.address,
       phone: store.phone || '',
-      taxCode: store.taxCode ?? '',
+      businessLocationCode: store.businessLocationCode ?? '',
       central: store.central,
       status: store.status,
     })
@@ -282,7 +282,8 @@ export default function StoresPage() {
       storeName: form.storeName.trim(),
       address: form.address.trim(),
       phone: form.phone.trim(),
-      taxCode: form.taxCode.trim() || null,
+      // Chuỗi rỗng xóa mã; BE bỏ qua null.
+      businessLocationCode: form.businessLocationCode.trim(),
       central: form.central,
       ...(editingStore ? { status: form.status } : {}),
     }
@@ -793,20 +794,23 @@ export default function StoresPage() {
                 />
               </label>
               <label>
-                Mã số thuế
+                Mã địa điểm kinh doanh
                 <input
-                  name="taxCode"
+                  name="businessLocationCode"
                   inputMode="numeric"
-                  pattern="[0-9]{10}([0-9]{3})?"
-                  maxLength={13}
-                  title="MST gồm 10 hoặc 13 chữ số."
-                  value={form.taxCode}
+                  pattern="[0-9]{5}|[0-9]{10}(-?[0-9]{3})?"
+                  maxLength={14}
+                  title="Mã địa điểm kinh doanh gồm 5, 10 hoặc 13 chữ số."
+                  value={form.businessLocationCode}
                   onChange={(event) =>
-                    setForm({ ...form, taxCode: event.target.value })
+                    setForm({
+                      ...form,
+                      businessLocationCode: event.target.value,
+                    })
                   }
                 />
                 <span className="store-field-hint">
-                  In trên phiếu bán hàng (bên bán).
+                  In dưới mã số thuế của hộ kinh doanh trên phiếu bán hàng.
                 </span>
               </label>
 

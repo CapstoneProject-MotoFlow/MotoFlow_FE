@@ -50,6 +50,7 @@ type Dispatch = {
   }[]
 }
 type Closing = {
+  status: string
   canClose: boolean
   blockedBy: string[]
   lines: {
@@ -1106,13 +1107,18 @@ export default function TransferDetailPage() {
                 <p>
                   {closing.data.canClose
                     ? 'Mọi số lượng đã có kết quả cuối. Xác nhận đóng phiếu?'
-                    : 'Chưa thể đóng: ' +
-                      closing.data.blockedBy
-                        .map((code) => closeBlockers[code] ?? code)
-                        .join('; ')}
+                    : closing.data.status === 'IN_TRANSIT'
+                      ? 'Chưa thể đóng: Hàng còn đang đi đường, kho nhận chưa nhận hàng.'
+                      : 'Chưa thể đóng: ' +
+                        closing.data.blockedBy
+                          .map((code) => closeBlockers[code] ?? code)
+                          .join('; ')}
                 </p>
               )}
-              {action === 'close' && closing.data && (
+              {/* IT-FE09-56: phiếu chưa nhận thì chưa có gì để tính, không hiện "Tính là mất". */}
+              {action === 'close' &&
+                closing.data &&
+                closing.data.status !== 'IN_TRANSIT' && (
                 <ul className="tf-close-summary">
                   <li>
                     Cộng lại kho gửi (không cần giao bù):{' '}
@@ -1130,7 +1136,9 @@ export default function TransferDetailPage() {
                   </li>
                 </ul>
               )}
-              {action === 'close' && closing.data && (
+              {action === 'close' &&
+                closing.data &&
+                closing.data.status !== 'IN_TRANSIT' && (
                 <div className="tf-table">
                   <table>
                     <thead>

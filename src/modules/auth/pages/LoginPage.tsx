@@ -26,6 +26,11 @@ export default function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // MSG08 thay cho thông báo "Please fill out this field" của trình duyệt (IT-FE01-03, IT-FE01-04).
+    if (!username.trim() || !password) {
+      setError('Vui lòng nhập tên đăng nhập và mật khẩu.')
+      return
+    }
     setError('')
     setSubmitting(true)
 
@@ -55,7 +60,11 @@ export default function LoginPage() {
 
   return (
     <div className="login-experience">
-      <form className="login-form login-card" onSubmit={handleSubmit}>
+      <form
+        className="login-form login-card"
+        noValidate
+        onSubmit={handleSubmit}
+      >
         <p className="login-system-name">MotoFlow</p>
         <h1>Chào mừng trở lại</h1>
         <label htmlFor="username">

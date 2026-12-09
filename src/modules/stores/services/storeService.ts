@@ -10,7 +10,7 @@ export type StorePayload = {
   storeName: string
   address: string
   phone: string
-  taxCode?: string | null
+  businessLocationCode?: string | null
   central: boolean
   status?: DashboardStore['status']
 }
