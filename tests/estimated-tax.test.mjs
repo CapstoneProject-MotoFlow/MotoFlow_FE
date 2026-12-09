@@ -31,9 +31,9 @@ const sampleReport = {
     exemptLimit: 1_000_000_000,
     monthlyFilingLimit: 50_000_000_000,
     pitBands: [
-      { upTo: 3_000_000_000, rate: 15 },
-      { upTo: 50_000_000_000, rate: 17 },
-      { upTo: null, rate: 20 },
+      { revenueAbove: 1_000_000_000, rate: 15 },
+      { revenueAbove: 3_000_000_000, rate: 17 },
+      { revenueAbove: 50_000_000_000, rate: 20 },
     ],
     vatRateNow: 1,
     pitPrepayRateNow: 0.5,
@@ -140,10 +140,7 @@ test('computes remaining amount and progress to revenue threshold', () => {
     helpers.remainingToThreshold(1_000_000_000, 250_000_000),
     750_000_000,
   )
-  assert.equal(
-    helpers.remainingToThreshold(1_000_000_000, 1_200_000_000),
-    0,
-  )
+  assert.equal(helpers.remainingToThreshold(1_000_000_000, 1_200_000_000), 0)
   assert.equal(
     helpers.remainingToThreshold(1_000_000_000, -50_000),
     1_000_000_000,
@@ -178,7 +175,7 @@ test('formats Vietnamese tax money, percentages, dates, thresholds and PIT bands
   )
   assert.equal(
     helpers.pitBandRangeLabel(sampleReport.rules.pitBands, 0),
-    'Đến 3.000.000.000 ₫',
+    'Trên 1.000.000.000 ₫ đến 3.000.000.000 ₫',
   )
   assert.equal(
     helpers.pitBandRangeLabel(sampleReport.rules.pitBands, 1),
@@ -188,6 +185,7 @@ test('formats Vietnamese tax money, percentages, dates, thresholds and PIT bands
     helpers.pitBandRangeLabel(sampleReport.rules.pitBands, 2),
     'Trên 50.000.000.000 ₫ (trở lên)',
   )
+  assert.equal(helpers.pitBandRangeLabel(sampleReport.rules.pitBands, 3), '')
 })
 
 test('EstimatedTaxView renders KPIs, expandable quarters, thresholds, rules, warning and NEVER renders toSettle', () => {

@@ -15,47 +15,54 @@ import { formatDateTime } from '../../../shared/utils/format'
 import {
   TAX_RULES_CONFIRM_NOTE,
   TAX_RULES_LIMITATION_NOTE,
+  bandRangeLabel,
   diffTaxRuleChanges,
   draftFromRuleSet,
   formatRuleDate,
   formatRuleMoney,
   formatRulePercent,
-  normalizeScheduled,
+  MAX_PIT_BANDS,
+  replacedSets,
   summarizePitBands,
   todayIso,
   validateTaxRuleDraft,
   type CreateTaxRuleRequest,
   type TaxRuleDraft,
   type TaxRuleErrors,
-  type TaxRuleSet,
   type TaxRulesResponse,
+  type TaxRuleState,
 } from '../taxRules'
 import '../admin.css'
 import '../tax-rules.css'
 
 const HISTORY_PREVIEW_COUNT = 3
 
+const RULE_STATE_LABELS: Record<TaxRuleState, string> = {
+  ACTIVE: 'Đang áp dụng',
+  SCHEDULED: 'Sắp áp dụng',
+  SUPERSEDED: 'Đã thay',
+}
+
+type TaxRulesApiError = {
+  code?: string
+  message?: string
+  fieldErrors?: Record<string, string>
+}
+
 function apiErrorMessage(error: unknown): string {
-  if (isAxiosError<{ message?: string }>(error)) {
+  if (isAxiosError<TaxRulesApiError>(error)) {
     if (error.response?.status === 404) {
       return 'Chức năng cấu hình quy tắc thuế chưa sẵn sàng trên máy chủ (API /api/v1/tax-rules chưa được bật).'
     }
-    if (error.response?.data?.message) return error.response.data.message
+    const body = error.response?.data
+    if (body?.message) {
+      const fieldMessages = body.fieldErrors
+        ? Object.values(body.fieldErrors).join(' ')
+        : ''
+      return fieldMessages ? `${body.message} ${fieldMessages}` : body.message
+    }
   }
   return 'Không thể kết nối máy chủ. Vui lòng thử lại.'
-}
-
-function bandRangeText(rule: TaxRuleSet, index: number): string {
-  const band = rule.pitBands[index]
-  const prev = index > 0 ? rule.pitBands[index - 1]?.upTo : null
-  if (band.upTo == null) {
-    return prev != null
-      ? `Trên ${formatRuleMoney(prev)} (trở lên)`
-      : 'Mọi mức doanh thu'
-  }
-  return prev != null
-    ? `Trên ${formatRuleMoney(prev)} đến ${formatRuleMoney(band.upTo)}`
-    : `Đến ${formatRuleMoney(band.upTo)}`
 }
 
 export default function AdminTaxRulesPage() {
@@ -100,8 +107,7 @@ export default function AdminTaxRulesPage() {
     setReloadTick((value) => value + 1)
   }, [])
 
-  const scheduledList = normalizeScheduled(data?.scheduled)
-  const nextScheduled = scheduledList[0] ?? null
+  const scheduled = data?.scheduled ?? null
   const history = data?.history ?? []
   const visibleHistory = showAllHistory
     ? history
@@ -176,7 +182,7 @@ export default function AdminTaxRulesPage() {
       setPending(null)
       setAttempted(false)
       setNotice(
-        `Đã lưu bộ quy tắc thuế áp dụng từ ${formatRuleDate(pending.effectiveFrom)}.`,
+        `Đã lưu bộ quy tắc thuế áp dụng từ ${formatRuleDate(pending.effectiveDate)}.`,
       )
       reload()
     } catch (error) {
@@ -188,9 +194,9 @@ export default function AdminTaxRulesPage() {
   }
 
   const changes = pending ? diffTaxRuleChanges(data?.current, pending) : []
-  const replacedScheduled = pending
-    ? scheduledList.filter((item) => item.effectiveFrom >= pending.effectiveFrom)
-    : []
+  const replaced = pending
+    ? replacedSets(data?.current, data?.scheduled, pending.effectiveDate, today)
+    : { scheduled: null, today: null }
 
   return (
     <main className="dashboard-content taxr-page">
@@ -223,9 +229,9 @@ export default function AdminTaxRulesPage() {
             <section className="taxr-panel" aria-label="Quy tắc đang áp dụng">
               <header>
                 <h2>Đang áp dụng</h2>
-                {nextScheduled && (
+                {scheduled && (
                   <span className="taxr-scheduled-badge">
-                    Sắp áp dụng từ {formatRuleDate(nextScheduled.effectiveFrom)}
+                    Sắp áp dụng từ {formatRuleDate(scheduled.effectiveFrom)}
                   </span>
                 )}
               </header>
@@ -279,7 +285,9 @@ export default function AdminTaxRulesPage() {
                           {data.current.pitBands.map((band, index) => (
                             <tr key={index}>
                               <td>Bậc {index + 1}</td>
-                              <td>{bandRangeText(data.current!, index)}</td>
+                              <td>
+                                {bandRangeLabel(data.current!.pitBands, index)}
+                              </td>
                               <td className="taxr-num">
                                 {formatRulePercent(band.rate)}
                               </td>
@@ -290,22 +298,22 @@ export default function AdminTaxRulesPage() {
                     </div>
                   </>
                 ) : (
-                  <p className="taxr-meta">Chưa có bộ quy tắc nào đang áp dụng.</p>
+                  <p className="taxr-meta">
+                    Chưa có bộ quy tắc nào đang áp dụng.
+                  </p>
                 )}
 
-                {scheduledList.length > 0 && (
+                {scheduled && (
                   <div className="taxr-scheduled-box">
                     <strong>Bộ quy tắc đã hẹn áp dụng</strong>
-                    {scheduledList.map((item) => (
-                      <p key={item.id}>
-                        Từ {formatRuleDate(item.effectiveFrom)}: VAT{' '}
-                        {formatRulePercent(item.vatRate)}, TNCN tạm nộp{' '}
-                        {formatRulePercent(item.pitPrepayRate)}, miễn thuế{' '}
-                        {formatRuleMoney(item.exemptLimit)}, khai tháng{' '}
-                        {formatRuleMoney(item.monthlyFilingLimit)} ·{' '}
-                        {summarizePitBands(item.pitBands)}
-                      </p>
-                    ))}
+                    <p>
+                      Từ {formatRuleDate(scheduled.effectiveFrom)}: VAT{' '}
+                      {formatRulePercent(scheduled.vatRate)}, TNCN tạm nộp{' '}
+                      {formatRulePercent(scheduled.pitPrepayRate)}, miễn thuế{' '}
+                      {formatRuleMoney(scheduled.exemptLimit)}, khai tháng{' '}
+                      {formatRuleMoney(scheduled.monthlyFilingLimit)} ·{' '}
+                      {summarizePitBands(scheduled.pitBands)}
+                    </p>
                   </div>
                 )}
               </div>
@@ -407,7 +415,14 @@ export default function AdminTaxRulesPage() {
                       <button
                         type="button"
                         className="mf-btn mf-btn--secondary mf-btn--sm"
-                        disabled={busy}
+                        disabled={
+                          busy || draft.pitBands.length >= MAX_PIT_BANDS
+                        }
+                        title={
+                          draft.pitBands.length >= MAX_PIT_BANDS
+                            ? `Tối đa ${MAX_PIT_BANDS} bậc thuế TNCN.`
+                            : undefined
+                        }
                         onClick={addBand}
                       >
                         + Thêm bậc
@@ -498,7 +513,7 @@ export default function AdminTaxRulesPage() {
                   <label className="taxr-field taxr-field--wide">
                     <span>Ghi chú / Căn cứ văn bản</span>
                     <textarea
-                      maxLength={500}
+                      maxLength={255}
                       value={draft.note}
                       disabled={busy}
                       placeholder="VD: Theo Nghị định / Luật TNCN mới..."
@@ -542,7 +557,9 @@ export default function AdminTaxRulesPage() {
             </header>
             {history.length === 0 ? (
               <div className="taxr-panel-body">
-                <p className="taxr-meta">Chưa có lịch sử cập nhật quy tắc thuế.</p>
+                <p className="taxr-meta">
+                  Chưa có lịch sử cập nhật quy tắc thuế.
+                </p>
               </div>
             ) : (
               <>
@@ -551,6 +568,7 @@ export default function AdminTaxRulesPage() {
                     <thead>
                       <tr>
                         <th>Ngày áp dụng</th>
+                        <th>Trạng thái</th>
                         <th className="taxr-num">VAT</th>
                         <th className="taxr-num">TNCN tạm nộp</th>
                         <th className="taxr-num">Miễn thuế</th>
@@ -564,6 +582,11 @@ export default function AdminTaxRulesPage() {
                       {visibleHistory.map((item) => (
                         <tr key={item.id}>
                           <td>{formatRuleDate(item.effectiveFrom)}</td>
+                          <td>
+                            <span className="taxr-scheduled-badge">
+                              {RULE_STATE_LABELS[item.state]}
+                            </span>
+                          </td>
                           <td className="taxr-num">
                             {formatRulePercent(item.vatRate)}
                           </td>
@@ -618,7 +641,7 @@ export default function AdminTaxRulesPage() {
           confirmLabel="Xác nhận lưu"
           message={
             <>
-              <p>Áp dụng từ ngày {formatRuleDate(pending.effectiveFrom)}.</p>
+              <p>Áp dụng từ ngày {formatRuleDate(pending.effectiveDate)}.</p>
               {changes.length > 0 ? (
                 <ul className="taxr-confirm-list">
                   {changes.map((change) => (
@@ -633,11 +656,16 @@ export default function AdminTaxRulesPage() {
                   Các tham số giữ nguyên so với bộ đang áp dụng.
                 </p>
               )}
-              {replacedScheduled.length > 0 && (
+              {replaced.scheduled && (
                 <p className="taxr-meta">
-                  Lưu ý: thao tác này sẽ thay thế {replacedScheduled.length} bộ
-                  quy tắc đang hẹn áp dụng từ ngày{' '}
-                  {formatRuleDate(pending.effectiveFrom)} trở đi.
+                  Lưu ý: bộ quy tắc đang hẹn áp dụng từ{' '}
+                  {formatRuleDate(replaced.scheduled.effectiveFrom)} sẽ bị thay
+                  bằng bộ này.
+                </p>
+              )}
+              {replaced.today && (
+                <p className="taxr-meta">
+                  Lưu ý: bộ quy tắc đã lưu cho hôm nay sẽ bị thay bằng bộ này.
                 </p>
               )}
               <p className="taxr-confirm-note">{TAX_RULES_CONFIRM_NOTE}</p>

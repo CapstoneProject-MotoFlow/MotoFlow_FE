@@ -61,9 +61,7 @@ export function EstimatedTaxView({
           <strong className="etax-kpi-value">
             {formatTaxMoney(total.revenue)}
           </strong>
-          <p className="etax-kpi-sub">
-            Tính đến {formatTaxDate(report.asOf)}
-          </p>
+          <p className="etax-kpi-sub">Tính đến {formatTaxDate(report.asOf)}</p>
         </article>
         <article className="etax-kpi">
           <span className="etax-kpi-label">Thuế GTGT (VAT) ước tính</span>
@@ -263,9 +261,7 @@ export function EstimatedTaxView({
           <header>
             <h2>Quy tắc đang dùng</h2>
             <span className="etax-panel-meta">
-              {rules.effectiveFrom
-                ? `Áp dụng từ ${formatTaxDate(rules.effectiveFrom)}`
-                : 'Chỉ xem · Quản trị viên cấu hình'}
+              {`Áp dụng từ ${formatTaxDate(rules.effectiveFrom)} · Chỉ xem`}
             </span>
           </header>
           <div className="etax-rules-body">
@@ -288,7 +284,9 @@ export function EstimatedTaxView({
               </div>
             </dl>
             <div>
-              <p className="etax-bands-title">Biểu bậc thuế suất TNCN theo doanh thu</p>
+              <p className="etax-bands-title">
+                Biểu bậc thuế suất TNCN theo doanh thu
+              </p>
               <table className="etax-bands-table">
                 <thead>
                   <tr>

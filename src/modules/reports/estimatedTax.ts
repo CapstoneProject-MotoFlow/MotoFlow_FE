@@ -6,18 +6,19 @@
  */
 
 export type PitBand = {
-  upTo: number | null
+  /** Doanh thu năm phải vượt mức này thì áp dụng bậc (bậc đầu = ngưỡng miễn thuế). */
+  revenueAbove: number
   rate: number
 }
 
 export type TaxRulesUsed = {
+  /** Ngày hiệu lực của bộ quy tắc đang dùng cho báo cáo (BE luôn trả về). */
+  effectiveFrom: string
   exemptLimit: number
   monthlyFilingLimit: number
   pitBands: PitBand[]
   vatRateNow: number
   pitPrepayRateNow: number
-  /** Ngày hiệu lực của bộ quy tắc đang áp dụng (BE bổ sung ở bước module tax). */
-  effectiveFrom?: string | null
 }
 
 export type QuarterStoreFigures = {
@@ -145,21 +146,20 @@ export function thresholdStatusText(
   }
 }
 
-/** Nhãn khoảng doanh thu của một bậc thuế TNCN (từ thấp đến cao, bậc cuối upTo = null). */
+/**
+ * Nhãn khoảng doanh thu của bậc thuế TNCN thứ index (từ thấp đến cao, theo biểu API):
+ * "Trên X đến Y" cho mọi bậc trừ bậc cuối, "Trên X (trở lên)" cho bậc cuối.
+ */
 export function pitBandRangeLabel(
   bands: readonly PitBand[],
   index: number,
 ): string {
   const band = bands[index]
   if (!band) return ''
-  const previous = index > 0 ? bands[index - 1]?.upTo : null
-  if (band.upTo == null) {
-    return previous != null
-      ? `Trên ${formatTaxMoney(previous)} (trở lên)`
-      : 'Mọi mức doanh thu'
-  }
-  if (previous == null) return `Đến ${formatTaxMoney(band.upTo)}`
-  return `Trên ${formatTaxMoney(previous)} đến ${formatTaxMoney(band.upTo)}`
+  const next = bands[index + 1]
+  return next
+    ? `Trên ${formatTaxMoney(band.revenueAbove)} đến ${formatTaxMoney(next.revenueAbove)}`
+    : `Trên ${formatTaxMoney(band.revenueAbove)} (trở lên)`
 }
 
 /** Danh sách năm trong bộ lọc (năm hiện tại lùi về 3 năm trước). */

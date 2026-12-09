@@ -3,35 +3,43 @@
  * Loại: XỬ LÝ HỖ TRỢ (hàm thuần, không phụ thuộc React/DOM) — không phải màn hình độc lập.
  * Công dụng: Kiểu dữ liệu, hàm kiểm tra, so sánh thay đổi và định dạng cho trang Admin "Quy tắc thuế"
  * (GET /api/v1/tax-rules, POST /api/v1/tax-rules theo kế hoạch Quy tắc thuế 09/12/2026).
+ * Hình dạng dữ liệu theo BE: mỗi bậc TNCN có revenueAbove (ngưỡng doanh thu năm bên dưới bậc đó);
+ * bậc đầu luôn bằng ngưỡng miễn thuế. Form trên trang vẫn nhập "Đến X" cho từng bậc và đổi qua lại ở ranh giới API.
  */
 
 export type TaxPitBand = {
-  upTo: number | null
+  /** Doanh thu năm phải vượt mức này thì áp dụng bậc (bậc đầu = ngưỡng miễn thuế). */
+  revenueAbove: number
   rate: number
 }
+
+export type TaxRuleState = 'ACTIVE' | 'SCHEDULED' | 'SUPERSEDED'
 
 export type TaxRuleSet = {
   id: number
   effectiveFrom: string
+  effectiveTo: string | null
+  state: TaxRuleState
   vatRate: number
   pitPrepayRate: number
   exemptLimit: number
   monthlyFilingLimit: number
   pitBands: TaxPitBand[]
   note: string | null
+  setById: number | null
   setByName: string | null
   setAt: string | null
 }
 
 export type TaxRulesResponse = {
   current: TaxRuleSet | null
-  /** BE có thể trả 1 bộ đang hẹn gần nhất hoặc danh sách các bộ đang hẹn. */
-  scheduled: TaxRuleSet | TaxRuleSet[] | null
+  /** BE chỉ giữ tối đa một bộ đang hẹn. */
+  scheduled: TaxRuleSet | null
   history: TaxRuleSet[]
 }
 
 export type CreateTaxRuleRequest = {
-  effectiveFrom: string
+  effectiveDate: string
   vatRate: number
   pitPrepayRate: number
   exemptLimit: number
@@ -81,6 +89,11 @@ export const TAX_RULES_LIMITATION_NOTE =
 export const TAX_RULES_CONFIRM_NOTE =
   'Đơn đã hoàn tất giữ VAT cũ; báo cáo thuế ước tính dùng bộ mới từ ngày áp dụng.'
 
+/** Số bậc TNCN tối đa (khớp BE). */
+export const MAX_PIT_BANDS = 10
+/** Độ dài tối đa ghi chú (khớp BE). */
+export const MAX_NOTE_LENGTH = 255
+
 const DECIMAL_2 = /^\d+(?:\.\d{1,2})?$/
 const POSITIVE_INT = /^\d+$/
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -116,15 +129,18 @@ export function formatRulePercent(rate: number | null | undefined): string {
   )
 }
 
-/** Chuẩn hóa trường scheduled từ API về danh sách tăng dần theo ngày áp dụng. */
-export function normalizeScheduled(
-  scheduled: TaxRuleSet | TaxRuleSet[] | null | undefined,
-): TaxRuleSet[] {
-  if (!scheduled) return []
-  const list = Array.isArray(scheduled) ? scheduled : [scheduled]
-  return [...list].sort((a, b) =>
-    a.effectiveFrom.localeCompare(b.effectiveFrom),
-  )
+/**
+ * Tạo nháp các bậc TNCN từ biểu API. Ô "Đến X" của bậc i là revenueAbove của bậc i + 1;
+ * bậc cuối để rỗng ("Trở lên").
+ */
+export function draftBandsFromApi(
+  bands: readonly TaxPitBand[],
+): TaxBandDraft[] {
+  return bands.map((band, index) => ({
+    upTo:
+      index === bands.length - 1 ? '' : String(bands[index + 1].revenueAbove),
+    rate: String(band.rate),
+  }))
 }
 
 /** Tạo nháp form điền sẵn từ bộ quy tắc đang áp dụng (hoặc giá trị mặc định năm 2026 khi chưa có). */
@@ -148,13 +164,7 @@ export function draftFromRuleSet(
     }
   }
   const bands = current.pitBands.length
-    ? current.pitBands.map((band, index, arr) => ({
-        upTo:
-          index === arr.length - 1 || band.upTo == null
-            ? ''
-            : String(band.upTo),
-        rate: String(band.rate),
-      }))
+    ? draftBandsFromApi(current.pitBands)
     : [{ upTo: '', rate: '15' }]
   return {
     effectiveFrom: today,
@@ -187,7 +197,11 @@ function parsePercent(
     return { error: `${label} tối đa 2 chữ số thập phân, không âm.` }
   }
   const value = Number(cleaned)
-  if (!Number.isFinite(value) || value > 100 || (allowZero ? value < 0 : value <= 0)) {
+  if (
+    !Number.isFinite(value) ||
+    value > 100 ||
+    (allowZero ? value < 0 : value <= 0)
+  ) {
     return {
       error: allowZero
         ? `${label} phải trong khoảng 0 đến 100%.`
@@ -214,12 +228,13 @@ function parsePositiveInt(
 }
 
 /**
- * Kiểm tra form quy tắc thuế giống quy tắc BE (TaxProperties.check + kế hoạch mục 3.2):
+ * Kiểm tra form quy tắc thuế theo quy tắc BE TaxRulesRequest và thông báo MSG385:
  * - Ngày áp dụng >= hôm nay.
  * - VAT và TNCN tạm nộp trong 0–100%, tối đa 2 chữ số thập phân.
  * - Ngưỡng miễn thuế và ngưỡng khai theo tháng > 0.
- * - Bậc TNCN: >= 1 bậc, thuế suất trong (0, 100] tối đa 2 chữ số thập phân, mức doanh thu tăng dần,
- *   chỉ bậc cuối không có giới hạn trên ("Trở lên").
+ * - Bậc TNCN: 1 đến 10 bậc, thuế suất trong (0, 100] tối đa 2 chữ số thập phân, mức "Đến" tăng dần,
+ *   bậc 1 phải lớn hơn ngưỡng miễn thuế, chỉ bậc cuối không có giới hạn trên ("Trở lên").
+ * Payload đổi sang dạng API: bậc 1 có revenueAbove = ngưỡng miễn thuế, bậc i có revenueAbove = "Đến" của bậc i - 1.
  */
 export function validateTaxRuleDraft(
   draft: TaxRuleDraft,
@@ -256,9 +271,12 @@ export function validateTaxRuleDraft(
   )
   if (monthly.error) errors.monthlyFilingLimit = monthly.error
 
-  const pitBands: TaxPitBand[] = []
+  // Mỗi bậc đã kiểm tra: "Đến" (null ở bậc cuối) và thuế suất.
+  const parsedBands: { upTo: number | null; rate: number }[] = []
   if (!draft.pitBands.length) {
     errors.pitBands = 'Cần có ít nhất 1 bậc thuế TNCN.'
+  } else if (draft.pitBands.length > MAX_PIT_BANDS) {
+    errors.pitBands = `Tối đa ${MAX_PIT_BANDS} bậc thuế TNCN.`
   } else {
     let previous = 0
     for (let i = 0; i < draft.pitBands.length; i++) {
@@ -285,6 +303,12 @@ export function validateTaxRuleDraft(
           bandError.upTo = parsedUpTo.error
         } else if (parsedUpTo.value! <= previous) {
           bandError.upTo = `Mức doanh thu bậc ${i + 1} phải lớn hơn bậc ${i} (${formatRuleMoney(previous)}).`
+        } else if (
+          i === 0 &&
+          exempt.value != null &&
+          parsedUpTo.value! <= exempt.value
+        ) {
+          bandError.upTo = `Mức doanh thu bậc 1 phải lớn hơn ngưỡng miễn thuế (${formatRuleMoney(exempt.value)}).`
         } else {
           upTo = parsedUpTo.value!
           previous = upTo
@@ -294,35 +318,40 @@ export function validateTaxRuleDraft(
       if (bandError.upTo || bandError.rate) {
         errors.bandErrors[i] = bandError
       } else if (parsedRate.value != null) {
-        pitBands.push({ upTo, rate: parsedRate.value })
+        parsedBands.push({ upTo, rate: parsedRate.value })
       }
     }
   }
 
   const note = draft.note.trim()
-  if (note.length > 500) {
-    errors.note = 'Ghi chú tối đa 500 ký tự.'
+  if (note.length > MAX_NOTE_LENGTH) {
+    errors.note = `Ghi chú tối đa ${MAX_NOTE_LENGTH} ký tự.`
   }
 
   const hasErrors =
     Boolean(
       errors.effectiveFrom ||
-        errors.vatRate ||
-        errors.pitPrepayRate ||
-        errors.exemptLimit ||
-        errors.monthlyFilingLimit ||
-        errors.pitBands ||
-        errors.note,
+      errors.vatRate ||
+      errors.pitPrepayRate ||
+      errors.exemptLimit ||
+      errors.monthlyFilingLimit ||
+      errors.pitBands ||
+      errors.note,
     ) || Object.keys(errors.bandErrors).length > 0
 
   if (hasErrors) {
     return { errors, payload: null }
   }
 
+  const pitBands: TaxPitBand[] = parsedBands.map((band, index) => ({
+    revenueAbove: index === 0 ? exempt.value! : parsedBands[index - 1].upTo!,
+    rate: band.rate,
+  }))
+
   return {
     errors,
     payload: {
-      effectiveFrom,
+      effectiveDate: effectiveFrom,
       vatRate: vat.value!,
       pitPrepayRate: prepay.value!,
       exemptLimit: exempt.value!,
@@ -333,19 +362,30 @@ export function validateTaxRuleDraft(
   }
 }
 
+/**
+ * Nhãn khoảng doanh thu của bậc thứ index (0-based) theo biểu API:
+ * "Trên X đến Y" cho mọi bậc trừ bậc cuối, "Trên X" cho bậc cuối (X = revenueAbove của bậc,
+ * Y = revenueAbove của bậc kế tiếp).
+ */
+export function bandRangeLabel(
+  bands: readonly TaxPitBand[],
+  index: number,
+): string {
+  const band = bands[index]
+  if (!band) return ''
+  const next = bands[index + 1]
+  return next
+    ? `Trên ${formatRuleMoney(band.revenueAbove)} đến ${formatRuleMoney(next.revenueAbove)}`
+    : `Trên ${formatRuleMoney(band.revenueAbove)}`
+}
+
 /** Tóm tắt một biểu bậc thuế TNCN trên một dòng (dùng cho bảng lịch sử và hộp xác nhận). */
 export function summarizePitBands(bands: readonly TaxPitBand[]): string {
   return bands
-    .map((band, index) => {
-      const rateText = formatRulePercent(band.rate)
-      if (band.upTo == null) {
-        const prev = index > 0 ? bands[index - 1]?.upTo : null
-        return prev != null
-          ? `Trên ${formatRuleMoney(prev)}: ${rateText}`
-          : `Trở lên: ${rateText}`
-      }
-      return `Đến ${formatRuleMoney(band.upTo)}: ${rateText}`
-    })
+    .map(
+      (band, index) =>
+        `${bandRangeLabel(bands, index)}: ${formatRulePercent(band.rate)}`,
+    )
     .join(' · ')
 }
 
@@ -416,7 +456,7 @@ export function diffTaxRuleChanges(
     current.pitBands.length !== next.pitBands.length ||
     current.pitBands.some(
       (band, index) =>
-        band.upTo !== next.pitBands[index]?.upTo ||
+        band.revenueAbove !== next.pitBands[index]?.revenueAbove ||
         band.rate !== next.pitBands[index]?.rate,
     )
   if (bandsChanged) {
@@ -427,4 +467,27 @@ export function diffTaxRuleChanges(
     })
   }
   return changes
+}
+
+/**
+ * Bộ quy tắc sẽ bị thay khi lưu bộ mới có ngày áp dụng effectiveDate (theo quy tắc BE):
+ * - Ngày sau hôm nay: bộ đang hẹn (nếu có) bị thay, không bộ nào khác.
+ * - Ngày là hôm nay: bộ đang hẹn không bị thay ở đây, nhưng bộ đã lưu cho hôm nay (current) bị thay.
+ */
+export function replacedSets(
+  current: TaxRuleSet | null | undefined,
+  scheduled: TaxRuleSet | null | undefined,
+  effectiveDate: string,
+  today: string,
+): { scheduled: TaxRuleSet | null; today: TaxRuleSet | null } {
+  if (effectiveDate > today) {
+    return { scheduled: scheduled ?? null, today: null }
+  }
+  if (effectiveDate === today) {
+    return {
+      scheduled: null,
+      today: current && current.effectiveFrom === today ? current : null,
+    }
+  }
+  return { scheduled: null, today: null }
 }
