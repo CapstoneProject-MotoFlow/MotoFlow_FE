@@ -280,6 +280,12 @@ const AccountingExportPage = lazy(() =>
     default: m.AccountingExportPage,
   })),
 )
+const EstimatedTaxPage = lazy(
+  () => import('../../modules/reports/EstimatedTaxPage'),
+)
+const AdminTaxRulesPage = lazy(
+  () => import('../../modules/admin/pages/AdminTaxRulesPage'),
+)
 
 function InventoryLegacyRedirect({
   movements = false,
@@ -416,6 +422,10 @@ export default function AppRoutes() {
               <Route
                 path="/reports/gross-margin"
                 element={<GrossMarginReportPage />}
+              />
+              <Route
+                path="/reports/estimated-tax"
+                element={<EstimatedTaxPage />}
               />
               <Route
                 path="/reports/accounting-export"
@@ -695,6 +705,7 @@ export default function AppRoutes() {
                 path="/permission-history"
                 element={<AdminPermissionHistoryPage />}
               />
+              <Route path="/tax-rules" element={<AdminTaxRulesPage />} />
             </Route>
           </Route>
         </Route>
