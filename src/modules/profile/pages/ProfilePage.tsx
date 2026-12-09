@@ -9,19 +9,22 @@ import { useAuth } from '../../../shared/hooks/useAuth'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
-import type { AuthUser } from '../../../shared/types/auth'
 import type { Session } from '../../../shared/types/session'
 import { formatDateTime } from '../../../shared/utils/format'
 import { roleLabel } from '../../../shared/utils/roles'
 import { managerPermissionLabel } from '../../owner/managerPermissions'
 import MySessionsPanel from '../components/MySessionsPanel'
-import { accountStatusInfo, latestSessionSignIn } from '../profileInfo'
+import {
+  accountStatusInfo,
+  latestSessionSignIn,
+  type AccountProfile,
+} from '../profileInfo'
 import '../profile.css'
 
 /** ProfilePage: Đọc thông tin tài khoản hiện tại, vai trò/quyền, tên cửa hàng; mở đổi mật khẩu. */
 export default function ProfilePage() {
   const { user } = useAuth()
-  const [profile, setProfile] = useState<AuthUser | null>(null)
+  const [profile, setProfile] = useState<AccountProfile | null>(null)
   const [sessionSignIn, setSessionSignIn] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -31,7 +34,7 @@ export default function ProfilePage() {
   useEffect(() => {
     let active = true
     axiosClient
-      .get<AuthUser>('/auth/me')
+      .get<AccountProfile>('/accounts/me')
       .then((response) => {
         if (active) setProfile(response.data)
       })
@@ -86,7 +89,11 @@ export default function ProfilePage() {
             </div>
             <div>
               <dt>Số điện thoại</dt>
-              <dd className={profile.phone ? 'profile-info-num' : 'profile-info-muted'}>
+              <dd
+                className={
+                  profile.phone ? 'profile-info-num' : 'profile-info-muted'
+                }
+              >
                 {profile.phone || 'Chưa cập nhật'}
               </dd>
             </div>
@@ -150,7 +157,11 @@ export default function ProfilePage() {
             </div>
             <div>
               <dt>Đăng nhập gần nhất</dt>
-              <dd className={lastLogin ? 'profile-info-num' : 'profile-info-muted'}>
+              <dd
+                className={
+                  lastLogin ? 'profile-info-num' : 'profile-info-muted'
+                }
+              >
                 {lastLogin ? formatDateTime(lastLogin) : 'Chưa có thông tin'}
               </dd>
             </div>

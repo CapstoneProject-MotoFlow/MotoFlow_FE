@@ -5,6 +5,24 @@
  */
 import type { Session } from '../../shared/types/session'
 
+export type AccountProfile = {
+  id: number
+  username: string
+  fullName: string
+  phone: string | null
+  email: string | null
+  role: string
+  storeId: number | null
+  storeName: string | null
+  central: boolean
+  status: string
+  state: string
+  permissions: string[]
+  mustChangePassword: boolean
+  lastLoginAt: string | null
+  createdAt: string
+}
+
 export type AccountStatusInfo = {
   label: string
   tone: 'active' | 'locked' | 'warn'
@@ -23,8 +41,10 @@ export function accountStatusInfo(
   return { label: 'Đang hoạt động', tone: 'active' }
 }
 
-/** Lấy thời điểm đăng nhập gần nhất từ danh sách phiên khi /auth/me chưa trả lastLoginAt. */
-export function latestSessionSignIn(sessions: readonly Session[]): string | null {
+/** Lấy thời điểm đăng nhập gần nhất từ danh sách phiên khi /accounts/me chưa có lastLoginAt. */
+export function latestSessionSignIn(
+  sessions: readonly Session[],
+): string | null {
   const current = sessions.find((session) => session.current)
   return current?.signedInAt ?? sessions[0]?.signedInAt ?? null
 }
