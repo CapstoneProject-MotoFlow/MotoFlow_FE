@@ -38,7 +38,7 @@ import {
   saveResultMessage,
   validateEInvoiceBuyer,
 } from './einvoiceBuyer'
-import { buildOrderEInvoiceFile, paymentMethodLabel } from './einvoiceFiles'
+import { buildOrderEInvoiceFile, paymentMethodText } from './einvoiceFiles'
 import type { SalesOrder } from './salesModel'
 
 type BuyerKey = EInvoiceField | 'reason'
@@ -470,14 +470,11 @@ function EInvoiceEditor({
           </p>
           <p>
             <span>Hình thức thanh toán</span>
-            <strong>{paymentMethodLabel(data.paymentMethod)}</strong>
+            <strong>{paymentMethodText(data.paymentMethod)}</strong>
           </p>
           <p>
-            <span>
-              Tỷ lệ % GTGT:{' '}
-              {data.vatRate == null ? 'chưa có' : data.vatRate + '%'} (tham
-              khảo, không ghi lên hóa đơn bán hàng)
-            </span>
+            <span>Tỷ lệ % GTGT</span>
+            <strong>{data.vatRate == null ? 'Chưa có' : data.vatRate + '%'}</strong>
           </p>
         </div>
 

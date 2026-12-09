@@ -31,6 +31,7 @@ const {
   orderEInvoiceFileName,
   buildOrderEInvoiceFile,
   paymentMethodLabel,
+  paymentMethodText,
 } = await server.ssrLoadModule('/src/modules/sales/einvoiceFiles.ts')
 const { SalesOrderDetailView } = await server.ssrLoadModule(
   '/src/modules/sales/SalesPages.tsx',
@@ -516,6 +517,14 @@ test('payment method codes keep the code and say what it means', () => {
   )
   assert.equal(paymentMethodLabel('XYZ'), 'XYZ')
   assert.equal(paymentMethodLabel(null), '')
+})
+
+test('payment method text for UI drops the TM/CK code and keeps the Vietnamese label', () => {
+  assert.equal(paymentMethodText('TM'), 'Tiền mặt')
+  assert.equal(paymentMethodText('CK'), 'Chuyển khoản')
+  assert.equal(paymentMethodText('TM/CK'), 'Tiền mặt hoặc chuyển khoản')
+  assert.equal(paymentMethodText('XYZ'), 'XYZ')
+  assert.equal(paymentMethodText(null), '')
 })
 
 test('move notice names the batch and its dates, and drops them without a batch', () => {
