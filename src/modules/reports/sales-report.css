@@ -539,20 +539,23 @@
   background: #fef3f2;
   color: #b42318;
 }
-/* Bảng HĐĐT: 11–12 cột nên ô hẹp lề hơn bảng báo cáo chung; ô số, mã, ngày không xuống dòng, tên người mua và
-   cửa hàng xuống dòng nhưng giữ độ rộng tối thiểu; không đủ chỗ (xem toàn chuỗi) thì cuộn ngang. */
+/* Bảng HĐĐT: 11 cột khi xem toàn chuỗi nên nén lề và độ rộng tối thiểu để vừa màn laptop/desktop mà không bị cắt
+   cột Cảnh báo; chỉ cuộn ngang trên màn hẹp. */
 .report-table-wrap.einv-table-wrap {
   overflow-x: auto;
 }
+.report-table-wrap .einv-table {
+  font-variant-numeric: tabular-nums;
+}
 .report-table-wrap .einv-table :is(th, td) {
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 .report-table-wrap .einv-table :is(th, td):first-child {
-  padding-left: 18px;
+  padding-left: 14px;
 }
 .report-table-wrap .einv-table :is(th, td):last-child {
-  padding-right: 18px;
+  padding-right: 14px;
 }
 .report-table-wrap .einv-table th {
   white-space: normal;
@@ -561,11 +564,11 @@
   white-space: nowrap;
 }
 .report-table-wrap .einv-table .einv-buyer {
-  min-width: 170px;
+  min-width: 120px;
   white-space: normal;
 }
 .report-table-wrap .einv-table .einv-store {
-  min-width: 120px;
+  min-width: 96px;
   white-space: normal;
 }
 /* Thông báo lỗi khoảng ngày thẳng hàng với các thẻ và bảng phía trên và dưới. */
@@ -617,7 +620,7 @@
   color: #98a2b3;
   cursor: default;
 }
-/* Cột Cảnh báo: các nhãn và nút xếp dọc, cột chỉ rộng bằng phần tử rộng nhất; ô trống không có chiều cao. */
+/* Cột Cảnh báo: các nhãn và nút xếp dọc, cho phép nhãn dài xuống dòng khi hẹp để tránh bị cắt mép phải. */
 .einv-warnings {
   display: flex;
   flex-direction: column;
@@ -626,11 +629,13 @@
 }
 .einv-warnings .einv-flag {
   margin: 0;
+  white-space: normal;
+  line-height: 1.3;
 }
 
 /* Cột tick chọn đơn gom đợt: hẹp, căn giữa theo chiều dọc. */
 .report-table-wrap .einv-table .einv-check {
-  width: 36px;
+  width: 28px;
   padding-right: 0;
   vertical-align: middle;
 }

@@ -90,7 +90,7 @@ function BatchButton({
       disabled={disabled}
       onClick={() => onDownload(batchId)}
     >
-      Đợt #{batchId}
+      {`Đợt #${batchId}`}
     </button>
   )
 }

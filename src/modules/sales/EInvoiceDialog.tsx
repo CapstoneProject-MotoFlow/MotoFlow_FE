@@ -438,30 +438,32 @@ function EInvoiceEditor({
         )}
 
         <div className="sales-einvoice-preview">
-          <table className="stock-table">
-            <thead>
-              <tr>
-                <th>STT</th>
-                <th>Tên</th>
-                <th>ĐVT</th>
-                <th>SL</th>
-                <th>Đơn giá</th>
-                <th>Thành tiền</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map((line) => (
-                <tr key={line.productId + '-' + line.no}>
-                  <td>{line.no}</td>
-                  <td>{line.partName}</td>
-                  <td>{line.unit}</td>
-                  <td>{line.quantity}</td>
-                  <td>{formatMoney(line.unitPrice)}</td>
-                  <td>{formatMoney(line.amount)}</td>
+          <div className="sales-einvoice-table-wrap">
+            <table className="stock-table">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Tên</th>
+                  <th>ĐVT</th>
+                  <th>SL</th>
+                  <th>Đơn giá</th>
+                  <th>Thành tiền</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {lines.map((line) => (
+                  <tr key={line.productId + '-' + line.no}>
+                    <td>{line.no}</td>
+                    <td>{line.partName}</td>
+                    <td>{line.unit}</td>
+                    <td>{line.quantity}</td>
+                    <td>{formatMoney(line.unitPrice)}</td>
+                    <td>{formatMoney(line.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p>
             <span>Cộng tiền hàng</span>
             <strong>{formatMoney(data.total)}</strong>

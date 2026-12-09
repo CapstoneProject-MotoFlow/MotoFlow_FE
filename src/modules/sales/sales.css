@@ -184,12 +184,40 @@
   max-width: 720px !important;
 }
 .sales-einvoice-preview {
+  min-width: 0;
+}
+.sales-einvoice-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
+}
+/* Bảng hàng trong popup (rộng tối đa 720px): bỏ min-width 85px và đệm 20px của .stock-table để vừa khung không tràn ngang. */
+.sales-einvoice-preview .stock-table :is(th, td) {
+  padding: 10px 8px;
+  min-width: 0;
+}
+.sales-einvoice-preview .stock-table :is(th, td):first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.sales-einvoice-preview .stock-table :is(th, td):nth-child(2) {
+  white-space: normal;
+}
+.sales-einvoice-preview .stock-table :is(th, td):nth-child(3) {
+  width: 1%;
+  white-space: nowrap;
+}
+.sales-einvoice-preview .stock-table :is(th, td):nth-child(n + 4) {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .sales-einvoice-preview p {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   margin: 6px 0 0;
+  font-variant-numeric: tabular-nums;
 }
 .sales-einvoice-move-notice {
   margin: 0;
