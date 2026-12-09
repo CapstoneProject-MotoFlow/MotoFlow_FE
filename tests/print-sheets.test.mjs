@@ -149,17 +149,36 @@ async function render(file, props) {
   return renderToStaticMarkup(createElement(Sheet, props))
 }
 
-test('retail slip shows only the store name, totals and no logo', async () => {
+test('retail slip shows shop header, branch, contact phone, amount in words and no logo', async () => {
   const html = await render(
     '/src/modules/documents/print/PrintSheetSmall.tsx',
     { data: retailSmall },
   )
+  assert.match(html, /Phụ Tùng Nga Minh/)
   assert.match(html, /Chi nhánh Quận 1/)
+  assert.match(html, /MS\.Nga: 0900000000/)
   assert.doesNotMatch(html, /<img/)
   assert.doesNotMatch(html, /MotoFlow/)
   assert.match(html, /Khách cần thanh toán/)
+  assert.match(html, /Bằng chữ: Một triệu tám trăm nghìn đồng chẵn/)
   assert.doesNotMatch(html, /Khách đưa/)
   assert.doesNotMatch(html, /Chiết khấu|Đã cọc/)
+})
+
+test('retail slip converts Nga Minh branch name and prefers owner phone when provided', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetSmall.tsx',
+    {
+      data: {
+        ...retailSmall,
+        ownerPhone: '0912000002',
+        store: { ...store, name: 'Nga Minh Cầu Giấy', phone: '0243 7934 112' },
+      },
+    },
+  )
+  assert.match(html, /Phụ Tùng Nga Minh/)
+  assert.match(html, /Chi nhánh Cầu Giấy/)
+  assert.match(html, /MS\.Nga: 0912000002/)
 })
 
 test('retail slip prints total minus deposit as the amount due when nothing is paid yet', async () => {
@@ -181,6 +200,7 @@ test('retail slip prints total minus deposit as the amount due when nothing is p
   assert.match(html, /Chiết khấu/)
   assert.match(html, /Đã cọc/)
   assert.match(html, /Khách cần thanh toán<\/span><span>650\.000(?!\d)/)
+  assert.match(html, /Bằng chữ: Sáu trăm năm mươi nghìn đồng chẵn/)
 })
 
 test('retail slip prints total minus deposit as the amount due when the backend sends amountDue 0', async () => {

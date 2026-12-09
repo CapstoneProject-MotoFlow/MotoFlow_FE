@@ -21,6 +21,8 @@ const {
   paymentTitle,
   printParams,
   amountAfterDeposit,
+  retailBranchLabel,
+  retailContactPhone,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -92,6 +94,36 @@ test('shows the order amount after the deposit, not the unpaid balance', () => {
   assert.equal(amountAfterDeposit({ total: null, deposit: 300000 }), 0)
   assert.equal(amountAfterDeposit({ total: 200000, deposit: 300000 }), 0)
   assert.equal(amountAfterDeposit(null), 0)
+})
+
+test('formats retail branch label and contact phone for 80 mm receipts', () => {
+  assert.equal(retailBranchLabel('Nga Minh Cầu Giấy'), 'Chi nhánh Cầu Giấy')
+  assert.equal(retailBranchLabel('Nga Minh Hà Đông'), 'Chi nhánh Hà Đông')
+  assert.equal(
+    retailBranchLabel('Phụ Tùng Nga Minh Cầu Giấy'),
+    'Chi nhánh Cầu Giấy',
+  )
+  assert.equal(retailBranchLabel('Chi nhánh Quận 1'), 'Chi nhánh Quận 1')
+  assert.equal(retailBranchLabel('Kho tổng Nga Minh'), 'Kho tổng Nga Minh')
+  assert.equal(retailBranchLabel('  '), '')
+  assert.equal(
+    retailContactPhone({
+      ownerPhone: '0912000002',
+      store: { phone: '0243 7934 112' },
+    }),
+    '0912000002',
+  )
+  assert.equal(
+    retailContactPhone({
+      store: { ownerPhone: '0912000002', phone: '0243 7934 112' },
+    }),
+    '0912000002',
+  )
+  assert.equal(
+    retailContactPhone({ store: { phone: '0243 7934 112' } }),
+    '0243 7934 112',
+  )
+  assert.equal(retailContactPhone({ store: { phone: null } }), '')
 })
 
 test('parses only known layouts', () => {

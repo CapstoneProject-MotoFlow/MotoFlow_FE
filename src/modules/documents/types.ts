@@ -114,6 +114,7 @@ export type PrintParty = {
   name: string
   address: string | null
   phone: string | null
+  ownerPhone?: string | null
   taxCode: string | null
 }
 
@@ -172,6 +173,7 @@ export type DocumentPrint = {
   documentDate: string
   printedAt: string
   printedBy: string
+  ownerPhone?: string | null
   store: PrintParty
   counterpart: PrintParty | null
   lines: PrintLine[]
