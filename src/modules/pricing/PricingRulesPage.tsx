@@ -28,7 +28,7 @@ export default function PricingRulesPage() {
       '/pricing/sales-limits',
       {},
       revision,
-      tab === 'limits' || tab === 'tax',
+      tab === 'limits',
     )
   const categories = useInventoryData<Category[]>(
     '/part-categories',
@@ -38,7 +38,7 @@ export default function PricingRulesPage() {
   )
   function saved() {
     setRevision((n) => n + 1)
-    setNotice(tab === 'tax' ? 'Đã lưu thuế suất.' : 'Đã lưu cấu hình giá.')
+    setNotice('Đã lưu cấu hình giá.')
   }
   return (
     <main className="dashboard-content pricing-page pricing-rules-page">
@@ -65,16 +65,6 @@ export default function PricingRulesPage() {
           }}
         >
           Giá bán lẻ gợi ý
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === 'tax'}
-          onClick={() => {
-            setTab('tax')
-            setNotice('')
-          }}
-        >
-          Thuế
         </button>
       </div>
       {notice && (
@@ -116,32 +106,6 @@ export default function PricingRulesPage() {
             type="MINIMUM_MARGIN"
             limit={limits.data.minimumMargin}
             onSaved={saved}
-          />
-        </div>
-      )}
-      {tab === 'tax' && limits.data && (
-        <div className="pricing-limit-grid">
-          <SalesLimitCard
-            title="Thuế GTGT (VAT) trên doanh thu"
-            type="HKD_VAT_RATE"
-            limit={limits.data.householdVatRate}
-            onSaved={saved}
-            showDefault
-            help="Tỷ lệ % thuế GTGT tính trên doanh thu của hộ kinh doanh, áp dụng chung cho mọi cửa hàng."
-            inputLabel="Thuế suất VAT mới (%)"
-            saveLabel="Lưu thuế suất VAT"
-            note="Mỗi đơn chốt VAT theo mức đang áp dụng vào lúc hoàn tất. Đơn đã hoàn tất giữ nguyên mức cũ."
-          />
-          <SalesLimitCard
-            title="Thuế TNCN tạm nộp trên doanh thu"
-            type="HKD_PIT_PREPAY_RATE"
-            limit={limits.data.pitPrepayRate}
-            onSaved={saved}
-            showDefault
-            help="Tỷ lệ % thuế TNCN tạm nộp tính trên phần doanh thu vượt ngưỡng miễn thuế."
-            inputLabel="Tỷ lệ TNCN tạm nộp mới (%)"
-            saveLabel="Lưu tỷ lệ TNCN"
-            note="Chỉ dùng để ước tính thuế trong báo cáo thuế, không làm thay đổi giá hay tổng tiền đơn."
           />
         </div>
       )}
