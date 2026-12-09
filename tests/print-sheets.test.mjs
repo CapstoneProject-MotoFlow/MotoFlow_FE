@@ -159,7 +159,7 @@ test('retail slip shows shop header, branch, contact phone, amount in words and 
   assert.match(html, /MS\.Nga: 0900000000/)
   assert.doesNotMatch(html, /<img/)
   assert.doesNotMatch(html, /MotoFlow/)
-  assert.match(html, /Khách cần thanh toán/)
+  assert.match(html, /Khách phải trả/)
   assert.match(html, /Bằng chữ: Một triệu tám trăm nghìn đồng chẵn/)
   assert.doesNotMatch(html, /Khách đưa/)
   assert.doesNotMatch(html, /Chiết khấu|Đã cọc/)
@@ -199,7 +199,7 @@ test('retail slip prints total minus deposit as the amount due when nothing is p
   )
   assert.match(html, /Chiết khấu/)
   assert.match(html, /Đã cọc/)
-  assert.match(html, /Khách cần thanh toán<\/span><span>650\.000(?!\d)/)
+  assert.match(html, /Khách phải trả<\/span><span>650\.000(?!\d)/)
   assert.match(html, /Bằng chữ: Sáu trăm năm mươi nghìn đồng chẵn/)
 })
 
@@ -221,7 +221,7 @@ test('retail slip prints total minus deposit as the amount due when the backend 
   )
   assert.match(html, /Chiết khấu/)
   assert.match(html, /Đã cọc/)
-  assert.match(html, /Khách cần thanh toán<\/span><span>650\.000(?!\d)/)
+  assert.match(html, /Khách phải trả<\/span><span>650\.000(?!\d)/)
 })
 
 test('wholesale A5 sheet shows both tax codes, amount in words and signatures', async () => {
@@ -264,8 +264,61 @@ test('wholesale A5 sheet shows total minus deposit even when amountDue is 0', as
     '/src/modules/documents/print/PrintSheetLarge.tsx',
     { data: paid },
   )
-  assert.match(html, /Còn phải trả<\/span><span>1\.800\.000(?!\d)/)
+  assert.match(html, /Khách phải trả<\/span><span>1\.800\.000(?!\d)/)
   assert.match(html, /Số tiền bằng chữ: Một triệu tám trăm nghìn đồng chẵn/)
+})
+
+test('fully paid slip shows "Khách phải trả" and "Khách đã trả" in both sizes, with no leftover labels', async () => {
+  const sizes = [
+    ['/src/modules/documents/print/PrintSheetSmall.tsx', retailSmall],
+    ['/src/modules/documents/print/PrintSheetLarge.tsx', wholesaleLarge],
+  ]
+  for (const [file, base] of sizes) {
+    const html = await render(file, {
+      data: {
+        ...base,
+        totals: {
+          ...base.totals,
+          total: 1800000,
+          deposit: null,
+          paid: 1800000,
+          credit: 0,
+          amountDue: 0,
+        },
+      },
+    })
+    assert.match(html, /Khách phải trả/)
+    assert.match(html, /Khách đã trả/)
+    assert.doesNotMatch(html, /Còn phải trả/)
+    assert.doesNotMatch(html, /Còn lại/)
+    assert.doesNotMatch(html, /Khách cần thanh toán/)
+  }
+})
+
+test('part-paid slip with no credit shows "Còn lại" for the rest in both sizes', async () => {
+  const sizes = [
+    ['/src/modules/documents/print/PrintSheetSmall.tsx', retailSmall],
+    ['/src/modules/documents/print/PrintSheetLarge.tsx', wholesaleLarge],
+  ]
+  for (const [file, base] of sizes) {
+    const html = await render(file, {
+      data: {
+        ...base,
+        totals: {
+          ...base.totals,
+          total: 1800000,
+          deposit: null,
+          paid: 500000,
+          credit: 0,
+          amountDue: 1300000,
+        },
+      },
+    })
+    assert.match(html, /Khách đã trả/)
+    assert.match(html, /Còn lại/)
+    assert.match(html, /1\.300\.000(?!\d)/)
+    assert.doesNotMatch(html, /Còn phải thu/)
+  }
 })
 
 test('deposit receipt renders its title, type and expiry date', async () => {

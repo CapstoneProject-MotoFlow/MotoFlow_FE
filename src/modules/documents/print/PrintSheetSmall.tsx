@@ -30,7 +30,7 @@ export default function PrintSheetSmall({ data }: { data: DocumentPrint }) {
     { label: 'Tổng tiền', value: totals?.total, always: true },
     { label: 'Đã cọc', value: totals?.deposit },
     {
-      label: 'Khách cần thanh toán',
+      label: 'Khách phải trả',
       value: due,
       always: true,
       strong: true,
