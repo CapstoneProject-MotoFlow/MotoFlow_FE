@@ -1,6 +1,6 @@
 /* Trang Admin "Quy tắc thuế" (/tax-rules). Tiền tố taxr- chỉ dùng cho màn này. */
 .taxr-page {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 20px 0 40px;
   display: grid;
@@ -81,6 +81,26 @@
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.taxr-state {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.taxr-state--active {
+  background: #ecfdf3;
+  color: #067647;
+}
+.taxr-state--scheduled {
+  background: #eff8ff;
+  color: #175cd3;
+}
+.taxr-state--superseded {
+  background: #f2f4f7;
+  color: #475467;
 }
 .taxr-facts {
   display: grid;
@@ -270,10 +290,48 @@
   justify-content: flex-end;
   gap: 10px;
 }
-.taxr-history-bands {
-  min-width: 240px;
+.taxr-history-table th,
+.taxr-history-table td {
+  padding: 10px 9px;
+}
+.admin-dashboard.admin-dashboard .dashboard-main .taxr-history-table td {
+  font-size: 13px;
+}
+.taxr-history-table th {
   white-space: normal;
-  line-height: 1.45;
+  line-height: 1.3;
+}
+.taxr-history-effective {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  white-space: nowrap;
+}
+.taxr-history-effective strong {
+  color: #101828;
+  font-weight: 600;
+}
+.taxr-history-bands {
+  min-width: 175px;
+  white-space: normal;
+}
+.taxr-history-bands-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.4;
+}
+.taxr-history-actor {
+  white-space: nowrap;
+}
+.taxr-history-note {
+  min-width: 90px;
+  max-width: 180px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 .taxr-history-footer {
   display: flex;

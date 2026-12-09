@@ -564,11 +564,10 @@ export default function AdminTaxRulesPage() {
             ) : (
               <>
                 <div className="taxr-table-wrap">
-                  <table className="taxr-table">
+                  <table className="taxr-table taxr-history-table">
                     <thead>
                       <tr>
                         <th>Ngày áp dụng</th>
-                        <th>Trạng thái</th>
                         <th className="taxr-num">VAT</th>
                         <th className="taxr-num">TNCN tạm nộp</th>
                         <th className="taxr-num">Miễn thuế</th>
@@ -581,11 +580,17 @@ export default function AdminTaxRulesPage() {
                     <tbody>
                       {visibleHistory.map((item) => (
                         <tr key={item.id}>
-                          <td>{formatRuleDate(item.effectiveFrom)}</td>
                           <td>
-                            <span className="taxr-scheduled-badge">
-                              {RULE_STATE_LABELS[item.state]}
-                            </span>
+                            <div className="taxr-history-effective">
+                              <strong>
+                                {formatRuleDate(item.effectiveFrom)}
+                              </strong>
+                              <span
+                                className={`taxr-state taxr-state--${item.state.toLowerCase()}`}
+                              >
+                                {RULE_STATE_LABELS[item.state]}
+                              </span>
+                            </div>
                           </td>
                           <td className="taxr-num">
                             {formatRulePercent(item.vatRate)}
@@ -600,17 +605,30 @@ export default function AdminTaxRulesPage() {
                             {formatRuleMoney(item.monthlyFilingLimit)}
                           </td>
                           <td className="taxr-history-bands">
-                            {summarizePitBands(item.pitBands)}
+                            <ul className="taxr-history-bands-list">
+                              {item.pitBands.map((band, index) => (
+                                <li key={index}>
+                                  <span>
+                                    {bandRangeLabel(item.pitBands, index)}:{' '}
+                                  </span>
+                                  <strong>
+                                    {formatRulePercent(band.rate)}
+                                  </strong>
+                                </li>
+                              ))}
+                            </ul>
                           </td>
-                          <td>
-                            {item.setByName || 'Dữ liệu khởi tạo'}
+                          <td className="taxr-history-actor">
+                            <div>{item.setByName || 'Dữ liệu khởi tạo'}</div>
                             {item.setAt && (
                               <div className="taxr-meta">
                                 {formatDateTime(item.setAt)}
                               </div>
                             )}
                           </td>
-                          <td>{item.note || '—'}</td>
+                          <td className="taxr-history-note">
+                            {item.note || '—'}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
