@@ -38,7 +38,7 @@ export default function PricingRulesPage() {
   )
   function saved() {
     setRevision((n) => n + 1)
-    setNotice(tab === 'tax' ? 'Đã lưu thuế suất.' : 'Đã lưu cấu hình giá.')
+    setNotice('Đã lưu cấu hình giá.')
   }
   return (
     <main className="dashboard-content pricing-page pricing-rules-page">
@@ -125,23 +125,17 @@ export default function PricingRulesPage() {
             title="Thuế GTGT (VAT) trên doanh thu"
             type="HKD_VAT_RATE"
             limit={limits.data.householdVatRate}
-            onSaved={saved}
             showDefault
             help="Tỷ lệ % thuế GTGT tính trên doanh thu của hộ kinh doanh, áp dụng chung cho mọi cửa hàng."
-            inputLabel="Thuế suất VAT mới (%)"
-            saveLabel="Lưu thuế suất VAT"
-            note="Mỗi đơn chốt VAT theo mức đang áp dụng vào lúc hoàn tất. Đơn đã hoàn tất giữ nguyên mức cũ."
+            note="Chỉ xem: thuế suất theo quy định thuế, không sửa trên MotoFlow. Mỗi đơn chốt VAT theo mức đang áp dụng vào lúc hoàn tất."
           />
           <SalesLimitCard
             title="Thuế TNCN tạm nộp trên doanh thu"
             type="HKD_PIT_PREPAY_RATE"
             limit={limits.data.pitPrepayRate}
-            onSaved={saved}
             showDefault
             help="Tỷ lệ % thuế TNCN tạm nộp tính trên phần doanh thu vượt ngưỡng miễn thuế."
-            inputLabel="Tỷ lệ TNCN tạm nộp mới (%)"
-            saveLabel="Lưu tỷ lệ TNCN"
-            note="Chỉ dùng để ước tính thuế trong báo cáo thuế, không làm thay đổi giá hay tổng tiền đơn."
+            note="Chỉ xem: tỷ lệ theo quy định thuế, không sửa trên MotoFlow. Chỉ dùng để ước tính thuế, không đổi giá hay tổng tiền đơn."
           />
         </div>
       )}
