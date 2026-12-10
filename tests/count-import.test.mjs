@@ -232,6 +232,36 @@ test('opening import rejects bad rows with their row number', () => {
   assert.throws(() => mapOpeningSheet([head]), /không có dòng dữ liệu/)
 })
 
+test('IT-FE06-49 opening import stops at the first unknown SKU row and includes its row number', () => {
+  const head = ['SKU', 'Hạn sử dụng', 'Số đếm', 'Số hỏng']
+  const known = new Set(['A', 'B'])
+  assert.throws(
+    () =>
+      mapOpeningSheet(
+        [
+          head,
+          ['UNKNOWN-1', '', 5, 0],
+          ['A', '', 'bad-qty', 0],
+        ],
+        known,
+      ),
+    /^Error: Dòng 2: Không tìm thấy phụ tùng đang kinh doanh có SKU UNKNOWN-1\.$/,
+  )
+  assert.throws(
+    () =>
+      mapOpeningSheet(
+        [
+          head,
+          ['a', '', 5, 0],
+          [null, null, null, null],
+          ['MISSING-2', '', 1, 0],
+        ],
+        known,
+      ),
+    /^Error: Dòng 4: Không tìm thấy phụ tùng đang kinh doanh có SKU MISSING-2\.$/,
+  )
+})
+
 test('opening template keeps the rows already typed', () => {
   assert.deepEqual(
     openingTemplateRows([
