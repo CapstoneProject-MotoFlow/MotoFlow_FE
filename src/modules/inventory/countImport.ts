@@ -157,7 +157,10 @@ const wholeNumber = (raw: unknown, allowBlank: boolean) => {
 }
 
 /** Đọc cả tệp trước khi đổi bảng; lỗi ở dòng nào thì báo dòng đó và không nhập gì. */
-export function mapOpeningSheet(rows: unknown[][]): OpeningImportRow[] {
+export function mapOpeningSheet(
+  rows: unknown[][],
+  knownSkus?: ReadonlySet<string>,
+): OpeningImportRow[] {
   const headers = (rows[0] ?? []).map(header)
   const sku = headers.findIndex((x) => ['sku', 'ma phu tung'].includes(x))
   const expiry = headers.findIndex((x) =>
@@ -180,6 +183,8 @@ export function mapOpeningSheet(rows: unknown[][]): OpeningImportRow[] {
     }
     const code = String(row[sku] ?? '').trim()
     if (!code) fail('Thiếu SKU.')
+    if (knownSkus && !knownSkus.has(code.toUpperCase()))
+      fail('Không tìm thấy phụ tùng đang kinh doanh có SKU ' + code + '.')
     const expiryDate = readExpiryCell(row[expiry])
     if (expiryDate === null)
       fail('Hạn sử dụng phải là ngày hợp lệ (dd/mm/yyyy) hoặc để trống.')

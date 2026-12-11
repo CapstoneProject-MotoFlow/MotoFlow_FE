@@ -250,12 +250,9 @@ function OpeningEditor({
           setError('')
           setNotice('')
           try {
-            const lines = mapOpeningSheet(await readCountFile(file))
+            const rawRows = await readCountFile(file)
             const parts = await activeParts()
-            const unknown = [...new Set(lines.map((line) => line.sku).filter((sku) => !parts.has(sku.toUpperCase())))]
-            if (unknown.length) {
-              throw new Error('Không tìm thấy phụ tùng đang kinh doanh có SKU: ' + unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? '…' : '') + '.')
-            }
+            const lines = mapOpeningSheet(rawRows, new Set(parts.keys()))
             setRows(lines.map((line) => ({
               key: 'import-' + ++nextRowKey.current,
               product: parts.get(line.sku.toUpperCase()) as ProductOption,
