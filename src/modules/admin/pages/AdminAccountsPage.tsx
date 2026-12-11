@@ -9,6 +9,7 @@
  * creates accounts, changes catalog permission, resets passwords and locks users.
  * Shared dashboard navigation and API client are imported rather than duplicated.
  */
+import SegmentTabs from '../../../shared/ui/SegmentTabs'
 import '../admin.css'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
@@ -425,34 +426,26 @@ export default function AccountsPage() {
             </button>
           </div>
           <div className="accounts-toolbar">
-            <div
+            <SegmentTabs<Tab>
               className="account-tabs"
-              role="tablist"
-              aria-label="Lọc theo trạng thái"
-            >
-              {(
+              label="Lọc theo trạng thái"
+              tabs={(
                 [
                   ['ALL', 'Tất cả'],
                   ['ACTIVE', 'Hoạt động'],
                   ['LOCKED', 'Đã khóa'],
                 ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === value}
-                  className={tab === value ? 'is-selected' : ''}
-                  onClick={() => {
-                    setTab(value)
-                    setPage(1)
-                  }}
-                >
-                  {label}
-                  <span>{counts[value]}</span>
-                </button>
-              ))}
-            </div>
+              ).map(([value, label]) => ({
+                value,
+                label,
+                count: counts[value],
+              }))}
+              value={tab}
+              onChange={(value) => {
+                setTab(value)
+                setPage(1)
+              }}
+            />
             <div className="accounts-filters">
               <label className="accounts-filter-search">
                 <DashboardIcon name="search" />

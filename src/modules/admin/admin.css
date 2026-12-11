@@ -68,45 +68,6 @@
   padding: 14px 20px 12px;
   border-bottom: 1px solid #e7ebf1;
 }
-.account-tabs {
-  display: flex;
-  width: max-content;
-  max-width: 100%;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 8px;
-  background: #f0f2f6;
-}
-.account-tabs button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 6px;
-  color: #516078;
-  background: transparent;
-  font: inherit;
-  font-size: 1rem;
-  cursor: pointer;
-  min-height: 44px;
-}
-.account-tabs button.is-selected {
-  color: #24334c;
-  background: #fff;
-  box-shadow: 0 1px 2px #1a2b461a;
-}
-.account-tabs button span {
-  display: inline-grid;
-  min-width: 19px;
-  height: 19px;
-  place-items: center;
-  padding: 0 4px;
-  border-radius: 11px;
-  color: #4056f8;
-  background: #edf1ff;
-  font-size: 0.875rem;
-}
 .accounts-filters {
   display: flex;
   flex-wrap: wrap;

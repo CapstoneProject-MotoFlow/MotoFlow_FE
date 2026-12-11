@@ -31,6 +31,7 @@ import {
   useLiveReloadPause,
   useQuietRefresh,
 } from '../../shared/live/useLiveReload'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './receiving.css'
 
 /** GET /purchase-orders/drafts (Mạnh, việc D1 17/11): nháp của chính người dùng, mới nhất trước. */
@@ -238,6 +239,21 @@ const views = [
   ['ALL', 'Tất cả'],
 ]
 const labels = receiptStatusLabels
+/** BE (màn 6.1.1): ngoài tab Đang mở/Sai lệch, để trống ngày = 30 ngày gần nhất tính tới "Đến ngày". */
+const DEFAULT_DAYS = 30
+
+function isoDate(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+}
+
+/** Khoảng ngày BE thật sự áp dụng khi ô ngày để trống, để ô ngày không hiện trống mà danh sách vẫn bị lọc. */
+function appliedCreatedRange(from: string, to: string, today = new Date()) {
+  const end = to || isoDate(today)
+  if (from) return { from, to: end }
+  const [y, m, d] = end.split('-').map(Number)
+  return { from: isoDate(new Date(y, m - 1, d - (DEFAULT_DAYS - 1))), to: end }
+}
 const money = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
   currency: 'VND',
@@ -346,6 +362,10 @@ export default function PurchaseOrdersPage() {
     !!createdFrom &&
     !!createdTo &&
     createdFrom > createdTo
+  // Ô ngày hiện đúng khoảng BE lọc (mặc định 30 ngày); tab Sai lệch lọc theo ngày giao, để trống là không lọc.
+  const shownRange = discrepancyView
+    ? { from: createdFrom, to: createdTo }
+    : appliedCreatedRange(createdFrom, createdTo)
   const [suppliers, setSuppliers] = useState<
     { id: number; supplierName: string }[]
   >([])
@@ -680,34 +700,23 @@ export default function PurchaseOrdersPage() {
         </header>
         {staff && (
           <div className="receiving-filters">
-            <div
+            <SegmentTabs
               className="receiving-views"
-              aria-label="Trạng thái việc kiểm nhận"
-            >
-              <button
-                type="button"
-                aria-pressed={!staffClosed}
-                onClick={() => {
-                  setView('OPEN')
-                  setPage(0)
-                }}
-              >
-                Việc của tôi
-                {!staffClosed && !loading && !error && (
-                  <span className="receiving-pill">{total}</span>
-                )}
-              </button>
-              <button
-                type="button"
-                aria-pressed={staffClosed}
-                onClick={() => {
-                  setView('CLOSED')
-                  setPage(0)
-                }}
-              >
-                Đã đóng
-              </button>
-            </div>
+              label="Trạng thái việc kiểm nhận"
+              tabs={[
+                {
+                  value: 'OPEN',
+                  label: 'Việc của tôi',
+                  count: !staffClosed && !loading && !error ? total : null,
+                },
+                { value: 'CLOSED', label: 'Đã đóng' },
+              ]}
+              value={staffClosed ? 'CLOSED' : 'OPEN'}
+              onChange={(value) => {
+                setView(value)
+                setPage(0)
+              }}
+            />
             {staffClosed && (
               // Review #73 (73-9): BE mặc định 30 ngày gần nhất; chọn ngày để xem đơn cũ hơn.
               <div className="receiving-filter-row">
@@ -715,7 +724,7 @@ export default function PurchaseOrdersPage() {
                   Từ ngày{' '}
                   <input
                     type="date"
-                    value={createdFrom}
+                    value={shownRange.from}
                     onChange={(event) => {
                       setCreatedFrom(event.target.value)
                       setPage(0)
@@ -726,7 +735,7 @@ export default function PurchaseOrdersPage() {
                   Đến ngày{' '}
                   <input
                     type="date"
-                    value={createdTo}
+                    value={shownRange.to}
                     onChange={(event) => {
                       setCreatedTo(event.target.value)
                       setPage(0)
@@ -739,26 +748,27 @@ export default function PurchaseOrdersPage() {
         )}
         {!staff && (
           <div className="receiving-filters">
-            <div className="receiving-views" aria-label="Trạng thái">
-              {tabs.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={view === value}
-                  onClick={() => {
-                    setView(value)
-                    setPage(0)
-                  }}
-                >
-                  {label}
-                  {manager &&
-                    value === 'OPEN' &&
-                    view === 'OPEN' &&
-                    !loading &&
-                    !error && <span className="receiving-pill">{total}</span>}
-                </button>
-              ))}
-            </div>
+            <SegmentTabs
+              className="receiving-views"
+              label="Trạng thái"
+              tabs={tabs.map(([value, label]) => ({
+                value,
+                label,
+                count:
+                  manager &&
+                  value === 'OPEN' &&
+                  view === 'OPEN' &&
+                  !loading &&
+                  !error
+                    ? total
+                    : null,
+              }))}
+              value={view}
+              onChange={(value) => {
+                setView(value)
+                setPage(0)
+              }}
+            />
             <div className="receiving-filter-row" hidden={drafts}>
               <div className="receiving-list-search">
                 <Icon name="search" />
@@ -812,7 +822,7 @@ export default function PurchaseOrdersPage() {
                     {discrepancyView ? 'Giao từ ngày' : 'Từ ngày'}{' '}
                     <input
                       type="date"
-                      value={createdFrom}
+                      value={shownRange.from}
                       onChange={(event) => {
                         setCreatedFrom(event.target.value)
                         setPage(0)
@@ -823,7 +833,7 @@ export default function PurchaseOrdersPage() {
                     Đến ngày{' '}
                     <input
                       type="date"
-                      value={createdTo}
+                      value={shownRange.to}
                       onChange={(event) => {
                         setCreatedTo(event.target.value)
                         setPage(0)

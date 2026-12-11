@@ -37,6 +37,24 @@ export type EInvoiceReport = {
   }
 }
 
+/**
+ * IT-FE11-29: lọc "Điều chỉnh sau khi xuất". BE chỉ lọc đã/chưa xuất, nên FE gọi exported=true rồi giữ
+ * các đơn có correctedAfterExport và tính lại dòng tổng cho đúng danh sách đang hiện.
+ */
+export function onlyCorrectedAfterExport(report: EInvoiceReport): EInvoiceReport {
+  const rows = report.rows.filter((row) => row.correctedAfterExport)
+  return {
+    ...report,
+    rows,
+    totals: {
+      orders: rows.length,
+      exported: rows.length,
+      notExported: 0,
+      amount: rows.reduce((sum, row) => sum + row.amount, 0),
+    },
+  }
+}
+
 /** Nhãn đường xuất: có MST, khách lẻ, hoặc chưa xuất (đơn chưa có loại người mua). */
 export function buyerTypeLabel(type: EInvoiceBuyerType | null | undefined) {
   if (type === 'COMPANY') return 'Có MST'

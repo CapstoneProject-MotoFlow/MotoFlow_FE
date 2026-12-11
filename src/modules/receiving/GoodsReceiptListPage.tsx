@@ -3,13 +3,15 @@
  * Loại: MÀN HÌNH — Danh sách phiếu nhập hàng NCC (UC-107, route /goods-receipt-notes).
  */
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
 import PageHeader from '../../shared/ui/PageHeader'
 import EmptyState from '../../shared/ui/EmptyState'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import { documentCode } from '../../shared/utils/documentCode'
 import { formatDateTime } from '../../shared/utils/format'
+import { purchaseOrderSearch } from './receivingPresentation'
 import './receiving.css'
 
 type ReceiptSummary = {
@@ -51,12 +53,12 @@ const statusTones: Record<string, string> = {
 }
 
 const TABS = [
-  ['', 'Tất cả'],
-  ['AWAITING_INSPECTION', 'Chờ kiểm nhận'],
-  ['AWAITING_CONFIRMATION', 'Chờ xác nhận'],
-  ['AWAITING_RECOUNT', 'Chờ kiểm lại'],
-  ['CONFIRMED', 'Đã xác nhận'],
-] as const
+  { value: '', label: 'Tất cả' },
+  { value: 'AWAITING_INSPECTION', label: 'Chờ kiểm nhận' },
+  { value: 'AWAITING_CONFIRMATION', label: 'Chờ xác nhận' },
+  { value: 'AWAITING_RECOUNT', label: 'Chờ kiểm lại' },
+  { value: 'CONFIRMED', label: 'Đã xác nhận' },
+]
 
 export default function GoodsReceiptListPage() {
   const scope = useInventoryScope()
@@ -66,12 +68,21 @@ export default function GoodsReceiptListPage() {
   const [excessOnly, setExcessOnly] = useState(false)
   const [unassignedOnly, setUnassignedOnly] = useState(false)
   const [page, setPage] = useState(0)
+  // IT-FE05-64: lọc theo đơn nhập hàng; nhận "DNH-12" hoặc "12", mở sẵn từ ?purchaseOrderId=.
+  const [params] = useSearchParams()
+  const [purchaseOrderQuery, setPurchaseOrderQuery] = useState(
+    () => params.get('purchaseOrderId') ?? '',
+  )
+  const purchaseOrderId = purchaseOrderSearch(purchaseOrderQuery)
+  const purchaseOrderInvalid = !!purchaseOrderId && !/^\d+$/.test(purchaseOrderId)
 
   const list = useInventoryData<PageResult>(
     '/goods-receipt-notes',
     {
       status: status || undefined,
       storeId: owner && storeId ? storeId : undefined,
+      purchaseOrderId:
+        purchaseOrderId && !purchaseOrderInvalid ? purchaseOrderId : undefined,
       excessAwaiting: excessOnly ? true : undefined,
       unassigned: unassignedOnly ? true : undefined,
       page,
@@ -100,24 +111,28 @@ export default function GoodsReceiptListPage() {
         }
       />
       <section className="receiving-panel">
-        <div className="receiving-views" role="tablist" aria-label="Trạng thái phiếu nhập">
-          {TABS.map(([value, label]) => (
-            <button
-              key={value || 'ALL'}
-              type="button"
-              role="tab"
-              aria-selected={status === value}
-              className={status === value ? 'is-active' : undefined}
-              onClick={() => {
-                setStatus(value)
-                setPage(0)
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentTabs
+          className="receiving-views"
+          label="Trạng thái phiếu nhập"
+          tabs={TABS}
+          value={status}
+          onChange={(value) => {
+            setStatus(value)
+            setPage(0)
+          }}
+        />
         <div className="receiving-filters" style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+          <input
+            type="search"
+            aria-label="Lọc theo đơn nhập hàng"
+            aria-invalid={purchaseOrderInvalid || undefined}
+            placeholder="Mã đơn nhập hàng, vd DNH-0011"
+            value={purchaseOrderQuery}
+            onChange={(event) => {
+              setPurchaseOrderQuery(event.target.value)
+              setPage(0)
+            }}
+          />
           {owner && (
             <select
               aria-label="Lọc theo kho"

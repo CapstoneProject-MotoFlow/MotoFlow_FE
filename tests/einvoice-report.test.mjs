@@ -32,6 +32,7 @@ const {
   canSelectForBatch,
   keepSelectable,
   MAX_BATCH_ORDERS,
+  onlyCorrectedAfterExport,
   selectBlockReason,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
@@ -398,4 +399,28 @@ test('re-export button only for consumer orders corrected after export and not u
     false,
   )
   assert.equal(canReexportConsumer({ ...base, openCorrection: true }), false)
+})
+
+test('IT-FE11-29: filter "Điều chỉnh sau khi xuất" keeps corrected orders and recomputes totals', () => {
+  const source = {
+    ...report,
+    rows: [
+      row({ orderId: 1, amount: 100000, correctedAfterExport: true }),
+      row({ orderId: 2, amount: 200000 }),
+      row({ orderId: 3, amount: 50000, correctedAfterExport: true }),
+    ],
+    totals: { orders: 3, exported: 3, notExported: 0, amount: 350000 },
+  }
+  const filtered = onlyCorrectedAfterExport(source)
+  assert.deepEqual(
+    filtered.rows.map((item) => item.orderId),
+    [1, 3],
+  )
+  assert.deepEqual(filtered.totals, {
+    orders: 2,
+    exported: 2,
+    notExported: 0,
+    amount: 150000,
+  })
+  assert.equal(filtered.from, source.from)
 })

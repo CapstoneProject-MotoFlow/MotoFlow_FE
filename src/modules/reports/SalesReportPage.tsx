@@ -17,6 +17,7 @@ import { createXlsx, downloadBlob } from '../../shared/utils/xlsx'
 import { useInventoryScope } from '../inventory/api'
 import { EInvoiceReportPanel } from './EInvoiceReportPanel'
 import { day, defaultTo, useLoad } from './reportData'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './reports.css'
 import './sales-report.css'
 
@@ -939,33 +940,23 @@ export function SalesReportPage() {
   const [params, setParams] = useSearchParams()
   const einvoice = params.get('tab') === 'einvoice'
   const tabs = (
-    <div
+    <SegmentTabs
       className="report-inventory-tabs sr-report-tabs"
-      role="tablist"
-      aria-label="Loại báo cáo"
-    >
-      {[
-        { key: 'sales', label: 'Bán hàng và thu tiền' },
-        { key: 'einvoice', label: 'HĐĐT theo ngày' },
-      ].map((tab) => (
-        <button
-          key={tab.key}
-          type="button"
-          role="tab"
-          aria-selected={einvoice === (tab.key === 'einvoice')}
-          onClick={() =>
-            setParams((previous) => {
-              const next = new URLSearchParams(previous)
-              if (tab.key === 'einvoice') next.set('tab', 'einvoice')
-              else next.delete('tab')
-              return next
-            })
-          }
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
+      label="Loại báo cáo"
+      tabs={[
+        { value: 'sales', label: 'Bán hàng và thu tiền' },
+        { value: 'einvoice', label: 'HĐĐT theo ngày' },
+      ]}
+      value={einvoice ? 'einvoice' : 'sales'}
+      onChange={(value) =>
+        setParams((previous) => {
+          const next = new URLSearchParams(previous)
+          if (value === 'einvoice') next.set('tab', 'einvoice')
+          else next.delete('tab')
+          return next
+        })
+      }
+    />
   )
   if (!einvoice) return <SalesCollectionReport tabs={tabs} />
   return (

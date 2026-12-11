@@ -23,39 +23,7 @@
   font-size: 14px;
 }
 .report-inventory-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: #f2f4f7;
-}
-.report-inventory-tabs button {
-  min-height: 38px;
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #475467;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.report-inventory-tabs button[aria-selected='true'] {
-  background: white;
-  color: #1d2939;
-  box-shadow: 0 1px 3px #1018281a;
-}
-.report-inventory-tabs {
   margin: 18px 24px 0;
-  overflow: auto;
-}
-.report-inventory-tabs button {
-  white-space: nowrap;
-}
-.report-inventory-tabs small {
-  margin-left: 6px;
-  color: #667085;
 }
 .reports-page .searchable-filter input[role='combobox'] {
   box-sizing: border-box;
@@ -99,28 +67,6 @@
   flex-wrap: wrap;
   gap: 10px;
   color: #475467;
-}
-.margin-period-tabs {
-  padding: 3px;
-  display: flex;
-  gap: 3px;
-  border-radius: 9px;
-  background: #f2f4f7;
-}
-.margin-period-tabs button {
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #475467;
-  font: inherit;
-  cursor: pointer;
-}
-.margin-period-tabs button.is-active {
-  background: #fff;
-  color: #172b4d;
-  box-shadow: 0 1px 3px #1018281a;
 }
 .margin-store-filter .searchable-filter,
 .margin-category-filter .searchable-filter {

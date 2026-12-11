@@ -101,10 +101,6 @@
 .inventory-screen .stock-heading h1 {
   font-size: 20px;
 }
-.inventory-screen .stock-tabs {
-  max-width: 100%;
-  overflow-x: auto;
-}
 .inventory-screen .stock-filter {
   min-width: 0;
 }
@@ -133,16 +129,10 @@
     flex: 1 1 100%;
     min-width: 0;
   }
-  .inventory-screen .stock-tabs {
-    display: flex;
-    flex-wrap: wrap;
-  }
 }
 
 .inventory-screen .stock-panel > .stock-tabs {
-  width: calc(100% - 40px);
   margin: 16px 20px;
-  min-width: 0;
 }
 
 .lot-detail-main .lot-movement-table {

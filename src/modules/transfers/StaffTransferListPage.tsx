@@ -7,6 +7,7 @@ import { states, type Transfer, type TransferRow } from './types'
 import { useReceivingTasks } from '../operations/useReceivingTasks'
 import { receivingCreatePath } from '../operations/receivingTaskModel'
 import { documentCode } from '../../shared/utils/documentCode'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './transfers.css'
 export default function StaffTransferListPage() {
   const scope = useInventoryScope(),
@@ -32,20 +33,16 @@ export default function StaffTransferListPage() {
       <section>
         <h2>Việc điều chuyển của tôi</h2>
         <div className="tf-list-controls">
-          <div className="tf-status-tabs">
-            <button
-              aria-pressed={!done}
-              onClick={() => scope.filter({ status: '' })}
-            >
-              Việc của tôi
-            </button>
-            <button
-              aria-pressed={done}
-              onClick={() => scope.filter({ status: 'CLOSED' })}
-            >
-              Đã đóng
-            </button>
-          </div>
+          <SegmentTabs
+            className="tf-status-tabs"
+            label="Trạng thái việc"
+            tabs={[
+              { value: '', label: 'Việc của tôi' },
+              { value: 'CLOSED', label: 'Đã đóng' },
+            ]}
+            value={done ? 'CLOSED' : ''}
+            onChange={(value) => scope.filter({ status: value })}
+          />
         </div>
         <InventoryNotice loading={r.loading} error={r.error} />
         <div className="tf-table">

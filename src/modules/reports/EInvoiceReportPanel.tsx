@@ -38,12 +38,13 @@ import {
   einvoiceStatus,
   einvoiceTotalsText,
   keepSelectable,
+  onlyCorrectedAfterExport,
   MAX_BATCH_ORDERS,
   selectBlockReason,
   type EInvoiceReport,
 } from './einvoiceReport'
 
-type ExportedFilter = '' | 'false' | 'true'
+type ExportedFilter = '' | 'false' | 'true' | 'corrected'
 
 /** Thông báo sau một thao tác: xanh (thành công), xanh nhạt/trung tính (info), đỏ (lỗi). */
 type Notice = { tone: 'success' | 'info' | 'error'; lines: string[] }
@@ -136,7 +137,9 @@ export function EInvoiceReportPanel() {
             to,
             storeId: scope.storeId || undefined,
             exported:
-              exportedFilter === '' ? undefined : exportedFilter === 'true',
+              exportedFilter === ''
+                ? undefined
+                : exportedFilter !== 'false',
           },
           signal,
         })
@@ -145,7 +148,9 @@ export function EInvoiceReportPanel() {
         startRef.current = report.startDate
         setStartDate(report.startDate)
       }
-      return report
+      return exportedFilter === 'corrected'
+        ? onlyCorrectedAfterExport(report)
+        : report
     },
     [from, to, exportedFilter, scope.storeId],
   )
@@ -284,6 +289,7 @@ export function EInvoiceReportPanel() {
             <option value="">Tất cả</option>
             <option value="false">Chưa xuất</option>
             <option value="true">Đã xuất</option>
+            <option value="corrected">Điều chỉnh sau khi xuất</option>
           </select>
         </label>
         <div className="sr-field sr-store-field">
@@ -366,7 +372,9 @@ export function EInvoiceReportPanel() {
           </header>
           {data.rows.length === 0 ? (
             <p className="report-state">
-              Không có đơn hoàn tất trong khoảng ngày này.
+              {exportedFilter === 'corrected'
+                ? 'Không có đơn điều chỉnh sau khi xuất trong khoảng ngày này.'
+                : 'Không có đơn hoàn tất trong khoảng ngày này.'}
             </p>
           ) : (
             <div className="report-table-wrap einv-table-wrap">

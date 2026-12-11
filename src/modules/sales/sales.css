@@ -2556,24 +2556,7 @@
 
 /* GVHD 24/11: màn Đơn chưa đáp ứng đủ theo 4 trạng thái đơn chờ; ngày dự kiến quá hạn tô đỏ. */
 .sales-unmet-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 4px 0 10px;
-}
-.sales-unmet-tabs button {
-  padding: 6px 14px;
-  border: 1px solid #d0d5dd;
-  border-radius: 999px;
-  background: #fff;
-  color: #344054;
-  font-weight: 600;
-  cursor: pointer;
-}
-.sales-unmet-tabs button.active {
-  border-color: #1570ef;
-  background: #eff8ff;
-  color: #175cd3;
 }
 .sales-unmet .sales-status {
   display: inline-block;

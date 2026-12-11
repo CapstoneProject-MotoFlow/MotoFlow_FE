@@ -214,23 +214,7 @@
   padding: 14px 20px;
 }
 .tf-status-tabs {
-  display: inline-flex;
-  padding: 3px;
-  background: #f2f4f7;
-  border-radius: 8px;
   margin-bottom: 12px;
-}
-.tf-page .tf-status-tabs button {
-  border: 0;
-  padding: 7px 11px;
-  background: transparent;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.tf-page .tf-status-tabs button[aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 3px #1018281a;
-  color: #3641f5;
 }
 .tf-list-search {
   display: flex;
@@ -292,10 +276,6 @@
   .tf-list-heading {
     align-items: start;
     flex-direction: column;
-  }
-  .tf-status-tabs {
-    max-width: 100%;
-    overflow: auto;
   }
   .tf-repl-list .tf-table table {
     min-width: 600px;
@@ -1044,15 +1024,6 @@ p.tf-validation-hint {
   margin: 0;
   border-top: 1px solid #f2f4f7;
 }
-.tf-tab-count {
-  display: inline-block;
-  margin-left: 5px;
-  padding: 1px 5px;
-  border-radius: 12px;
-  background: #ecf3ff;
-  color: #3641f5;
-  font-size: 11px;
-}
 .tf-branch-list .tf-table td {
   padding: 14px 16px;
 }
@@ -1201,9 +1172,6 @@ p.tf-validation-hint {
   .tf-work-table--receipt {
     padding: 0 12px;
   }
-}
-.tf-branch-list .tf-status-tabs button {
-  font-size: 13px;
 }
 .tf-branch-list .tf-list-search > input {
   width: 290px;

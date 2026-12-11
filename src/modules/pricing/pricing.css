@@ -325,25 +325,7 @@
   }
 }
 .pricing-tabs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  background: #f0f2f6;
-  border-radius: 7px;
   margin-bottom: 20px;
-}
-.pricing-tabs button {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  min-height: 32px;
-  padding: 7px 12px;
-  color: #52627a;
-}
-.pricing-tabs button[aria-selected='true'] {
-  background: #fff;
-  color: #102a43;
-  box-shadow: 0 1px 3px #10182814;
 }
 .pricing-limit-grid {
   display: grid;

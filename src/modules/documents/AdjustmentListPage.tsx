@@ -11,6 +11,7 @@ import {
   pageIndex,
 } from './model'
 import type { AdjustmentSummary } from './types'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 
 export default function AdjustmentListPage() {
   const {
@@ -74,18 +75,13 @@ export default function AdjustmentListPage() {
           </Link>
           , loại Điều chỉnh kiểm kê.
         </Hint>
-        <div className="docs-tabs" aria-label="Trạng thái yêu cầu">
-          {tabs.map(([value, label]) => (
-            <button
-              type="button"
-              key={value}
-              aria-pressed={current === value}
-              onClick={() => filter({ tab: value })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentTabs
+          className="docs-tabs"
+          label="Trạng thái yêu cầu"
+          tabs={tabs.map(([value, label]) => ({ value, label }))}
+          value={current}
+          onChange={(value) => filter({ tab: value })}
+        />
         <div className="docs-filters">
           <label>
             Loại

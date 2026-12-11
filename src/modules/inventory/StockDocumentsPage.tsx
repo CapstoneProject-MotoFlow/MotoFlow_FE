@@ -18,6 +18,7 @@ import {
 } from './components'
 import { dateTime, number } from './presentation'
 import type { Page } from './types'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './inventory-screens.css'
 
 type Direction = 'IN' | 'OUT'
@@ -177,23 +178,16 @@ export default function StockDocumentsPage() {
         }
       />
       <InventoryPanel title="Phiếu xuất nhập">
-        <div className="stock-tabs" role="tablist" aria-label="Chiều phiếu">
-          {(
-            [
-              ['IN', 'Phiếu nhập'],
-              ['OUT', 'Phiếu xuất'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={direction === key}
-              onClick={() => scope.filter({ direction: key, kind: '' })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentTabs
+          className="stock-tabs"
+          label="Chiều phiếu"
+          tabs={[
+            { value: 'IN', label: 'Phiếu nhập' },
+            { value: 'OUT', label: 'Phiếu xuất' },
+          ]}
+          value={direction}
+          onChange={(value) => scope.filter({ direction: value, kind: '' })}
+        />
         <div className="stock-filters">
           <WarehouseFilter
             owner={scope.owner}

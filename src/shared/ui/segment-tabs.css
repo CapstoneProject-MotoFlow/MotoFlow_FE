@@ -1,0 +1,73 @@
+/* Thanh tab lọc dùng chung (SegmentTabs.tsx). */
+.mf-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: max-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 8px;
+  background: #f1f3f6;
+}
+
+.mf-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/*
+ * Lớp lặp lại để thắng các rule chung "mọi nút trong trang" của module
+ * (vd .tf-page button:not(...):not(...):not(...) = 0,4,1). Không đặt min-height ở đây
+ * để rule chạm 44px trên điện thoại (ui.css) vẫn áp dụng.
+ */
+.mf-tabs .mf-tabs__tab.mf-tabs__tab.mf-tabs__tab.mf-tabs__tab {
+  margin: 0;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: #475467;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mf-tabs .mf-tabs__tab.mf-tabs__tab.mf-tabs__tab.mf-tabs__tab:hover {
+  color: #1d2939;
+}
+
+.mf-tabs .mf-tabs__tab.mf-tabs__tab.mf-tabs__tab.mf-tabs__tab[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 3px #1018281a;
+  color: #1d2939;
+}
+
+.mf-tabs__count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #e4e7ec;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mf-tabs__tab[aria-pressed='true'] .mf-tabs__count {
+  background: #eef2ff;
+  color: #3641f5;
+}
+
+@media (max-width: 600px) {
+  .mf-tabs {
+    width: auto;
+  }
+}
