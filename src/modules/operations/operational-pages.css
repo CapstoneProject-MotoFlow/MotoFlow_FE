@@ -60,11 +60,6 @@
 .sales-workspace .stock-tabs {
   margin-bottom: 0;
 }
-.sales-workspace .stock-tabs button[aria-pressed='true'] {
-  background: #fff;
-  color: #1d2939;
-  box-shadow: 0 1px 3px #1018281a;
-}
 .rv-page .rv-filters label:has(input[type='checkbox']),
 .tf-page .tf-filters label:has(input[type='checkbox']) {
   display: inline-flex;
@@ -282,14 +277,6 @@
 }
 .tf-page .tf-list-search > details summary {
   display: inline-flex;
-}
-.count-tab-number {
-  margin-left: 6px;
-  background: #eef4ff;
-  color: #465fff;
-  border-radius: 12px;
-  font-size: 11px;
-  padding: 1px 5px;
 }
 .count-extra-filters {
   font-size: 13px;

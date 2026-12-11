@@ -505,7 +505,6 @@
 .sales-report-page .sr-report-tabs {
   margin: 0;
   align-self: flex-start;
-  max-width: 100%;
 }
 .einv-note {
   margin: -8px 0 0;

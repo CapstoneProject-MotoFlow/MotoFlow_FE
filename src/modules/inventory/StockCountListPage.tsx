@@ -16,6 +16,7 @@ import {
 } from '../../shared/labels/status'
 import axiosClient from '../../shared/api/axiosClient'
 import { date, dateTime } from './presentation'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './stock-count.css'
 import { useCountList } from './useCountList'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
@@ -149,21 +150,17 @@ export default function StockCountListPage() {
           )
         }
       >
-        <div className="stock-tabs">
-          {countTabs.map(([value, label]) => (
-            <button
-              key={value}
-              aria-pressed={status === value}
-              className={status === value ? 'count-tab-active' : ''}
-              onClick={() => scope.filter({ status: value })}
-            >
-              {label}
-              <span className="count-tab-number">
-                {tabTotals[value] ?? '—'}
-              </span>
-            </button>
-          ))}
-        </div>
+        <SegmentTabs
+          className="stock-tabs"
+          label="Trạng thái kiểm kê"
+          tabs={countTabs.map(([value, label]) => ({
+            value,
+            label,
+            count: tabTotals[value] ?? '—',
+          }))}
+          value={status}
+          onChange={(value) => scope.filter({ status: value })}
+        />
         <div className="stock-filters">
           <WarehouseFilter
             owner={scope.owner}

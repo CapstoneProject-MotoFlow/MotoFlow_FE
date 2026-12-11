@@ -17,6 +17,12 @@ const groups: { label: string; icon: IconName; labels: string[] }[] = [
     labels: ['Đơn bán', 'Đơn chưa đáp ứng đủ', 'Khách hàng'],
   },
   {
+    // IT-FE05-64 (11/12): danh sách phiếu nhập NCC trước đây không có đường vào từ menu.
+    label: 'Nhập hàng',
+    icon: 'clipboard',
+    labels: ['Đơn nhập hàng', 'Phiếu nhập hàng'],
+  },
+  {
     label: 'Điều chuyển',
     icon: 'transfer',
     labels: ['Yêu cầu bổ sung', 'Lệnh điều chuyển'],
@@ -211,7 +217,7 @@ export default function BusinessSidebarNav({
       })}
       {group('Bán hàng')}
       {link(find('Công nợ'))}
-      {link(find('Đơn nhập hàng'))}
+      {group('Nhập hàng')}
       {group('Điều chuyển')}
       {group('Kho hàng')}
       {group('Chứng từ')}

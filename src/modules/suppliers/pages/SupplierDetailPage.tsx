@@ -11,6 +11,7 @@ import axiosClient from '../../../shared/api/axiosClient'
 import SupplierForm from '../components/SupplierForm'
 import type { Supplier } from '../types'
 import { apiMessage } from '../supplierService'
+import SegmentTabs from '../../../shared/ui/SegmentTabs'
 import '../suppliers.css'
 import '../supplier-redesign.css'
 import { formatDateTime } from '../../../shared/utils/format'
@@ -163,24 +164,21 @@ export default function SupplierDetailPage() {
           <section className="suppliers-panel supplier-transactions">
             <header>
               <h2>Giao dịch với nhà cung cấp</h2>
-              <div className="supplier-tabs">
-                {[
-                  ['orders', 'Đơn nhập hàng'],
-                  ['deliveries', 'Phiếu nhập'],
-                  [
-                    'discrepancies',
-                    `Hàng giao sai lệch (${data.openDiscrepancyCount})`,
-                  ],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    aria-pressed={tab === key}
-                    onClick={() => setTab(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <SegmentTabs
+                className="supplier-tabs"
+                label="Giao dịch với nhà cung cấp"
+                tabs={[
+                  { value: 'orders', label: 'Đơn nhập hàng' },
+                  { value: 'deliveries', label: 'Phiếu nhập' },
+                  {
+                    value: 'discrepancies',
+                    label: 'Hàng giao sai lệch',
+                    count: data.openDiscrepancyCount,
+                  },
+                ]}
+                value={tab}
+                onChange={setTab}
+              />
             </header>
             {tab === 'orders' && (
               <>

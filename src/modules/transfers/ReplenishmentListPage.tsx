@@ -11,6 +11,7 @@ import { documentCode as code } from '../../shared/utils/documentCode'
 import { formatDateTime } from '../../shared/utils/format'
 import ServerDraftList from '../../shared/ui/ServerDraftList'
 import { useSearchBox } from '../../shared/hooks/useSearchBox'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './transfers.css'
 
 /**
@@ -78,8 +79,10 @@ export default function ReplenishmentListPage() {
           </Link>
         </div>
         <div className="tf-list-controls">
-          <div className="tf-status-tabs">
-            {(branch
+          <SegmentTabs
+            className="tf-status-tabs"
+            label="Trạng thái yêu cầu"
+            tabs={(branch
               ? [
                   ['OPEN', 'Chưa đóng'],
                   ['CLOSED', 'Đã đóng'],
@@ -93,19 +96,17 @@ export default function ReplenishmentListPage() {
                   ['ALL', 'Tất cả'],
                   ['DRAFT', 'Nháp'],
                 ]
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                aria-pressed={activeStatus === value}
-                onClick={() => scope.filter({ status: value })}
-              >
-                {label}{' '}
-                {branch && !drafts && activeStatus === value && r.data && (
-                  <span className="tf-tab-count">{r.data.totalItems}</span>
-                )}
-              </button>
-            ))}
-          </div>
+            ).map(([value, label]) => ({
+              value,
+              label,
+              count:
+                branch && !drafts && activeStatus === value && r.data
+                  ? r.data.totalItems
+                  : null,
+            }))}
+            value={activeStatus}
+            onChange={(value) => scope.filter({ status: value })}
+          />
           <div className="tf-list-search" hidden={drafts}>
             <input
               aria-label="Tìm yêu cầu"

@@ -22,6 +22,7 @@ import {
   type Category,
 } from '../catalog/api/searchProducts'
 import { defaultTo, monthStart, useLoad } from './reportData'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './reports.css'
 
 const amount = (n: number | null | undefined) =>
@@ -872,25 +873,19 @@ export function GrossMarginReportPage() {
   return (
     <ReportFrame title="Lợi nhuận">
       <div className="margin-report-filters">
-        <div
+        <SegmentTabs
           className="margin-period-tabs"
-          role="group"
-          aria-label="Chọn kỳ báo cáo"
-        >
-          {[thisMonth, lastMonth].map((value) => (
-            <button
-              key={value}
-              className={month === value ? 'is-active' : ''}
-              type="button"
-              onClick={() => {
-                setMonth(value)
-                setExpanded(new Set())
-              }}
-            >
-              {monthName(value)}
-            </button>
-          ))}
-        </div>
+          label="Chọn kỳ báo cáo"
+          tabs={[thisMonth, lastMonth].map((value) => ({
+            value,
+            label: monthName(value),
+          }))}
+          value={month}
+          onChange={(value) => {
+            setMonth(value)
+            setExpanded(new Set())
+          }}
+        />
         {scope.owner ? (
           <label className="margin-store-filter">
             <SearchableFilter

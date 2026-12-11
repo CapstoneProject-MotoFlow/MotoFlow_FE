@@ -107,26 +107,6 @@
   font-size: 17px;
   margin: 0;
 }
-.supplier-tabs {
-  display: flex;
-  gap: 2px;
-  background: #f1f3f7;
-  border-radius: 7px;
-  padding: 3px;
-}
-.supplier-tabs button {
-  background: none;
-  border: 0;
-  border-radius: 5px;
-  padding: 8px;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  color: inherit;
-}
-.supplier-tabs button[aria-pressed='true'] {
-  background: white;
-}
 .supplier-filter {
   padding: 14px 20px;
 }
@@ -184,9 +164,6 @@
   .supplier-transactions > header {
     align-items: start;
     flex-direction: column;
-  }
-  .supplier-tabs {
-    flex-wrap: wrap;
   }
   .supplier-profile > header {
     flex-wrap: wrap;
@@ -384,10 +361,6 @@
 .supplier-detail-page .supplier-transactions h2 {
   font-size: 15px;
   font-weight: 600;
-}
-.supplier-detail-page .supplier-tabs button {
-  font-size: 11px;
-  padding: 7px 9px;
 }
 .supplier-detail-page .supplier-filter {
   padding: 10px 18px;

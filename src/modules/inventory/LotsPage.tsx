@@ -12,6 +12,7 @@ import { ExpiryWarningDialog } from './SettingsDialogs'
 import { date, lotLink, money, sourceNames } from './presentation'
 import type { LotDetail, LotList, Page } from './types'
 import { documentCode } from '../../shared/utils/documentCode'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './inventory-screens.css'
 const pageSize = 10
 
@@ -118,23 +119,18 @@ export default function LotsPage() {
           )
         }
       >
-        <div className="stock-tabs" role="tablist" aria-label="Trạng thái lô">
-          {Object.entries({
-            NEAR_EXPIRY: 'Sắp hết hạn',
-            EXPIRED: 'Đã hết hạn',
-            IN_STOCK: 'Còn hàng',
-            DEPLETED: 'Đã hết hàng',
-          }).map(([key, label]) => (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => scope.filter({ tab: key })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentTabs
+          className="stock-tabs"
+          label="Trạng thái lô"
+          tabs={[
+            { value: 'NEAR_EXPIRY', label: 'Sắp hết hạn' },
+            { value: 'EXPIRED', label: 'Đã hết hạn' },
+            { value: 'IN_STOCK', label: 'Còn hàng' },
+            { value: 'DEPLETED', label: 'Đã hết hàng' },
+          ]}
+          value={tab}
+          onChange={(value) => scope.filter({ tab: value })}
+        />
         <div className="stock-filters">
           <div className="stock-filter stock-search">
             <span>Tìm kiếm</span>

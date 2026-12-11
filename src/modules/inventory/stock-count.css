@@ -167,10 +167,6 @@
   line-height: 1.5;
   margin: 0 0 20px;
 }
-.count-tab-active {
-  background: #fff !important;
-  box-shadow: 0 1px 3px #1018281a;
-}
 .count-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -561,9 +557,6 @@
 .count-form fieldset {
   display: grid;
   gap: 18px;
-}
-.count-workspace .stock-tabs {
-  scrollbar-width: thin;
 }
 .count-workspace .stock-panel-heading {
   flex-wrap: wrap;

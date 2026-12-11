@@ -9,6 +9,7 @@ import { states, type TransferRow } from './types'
 import ReceivingAssignment from '../operations/ReceivingAssignment'
 import TransferWrongItemPendingSection from './TransferWrongItemPendingSection'
 import { documentCode as code } from '../../shared/utils/documentCode'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './transfers.css'
 import { matchesSearch } from '../../shared/utils/searchText'
 export default function ManagerTransferListPage() {
@@ -78,32 +79,28 @@ export default function ManagerTransferListPage() {
           )}
         </div>
         <div className="tf-list-controls">
-          <div className="tf-status-tabs">
-            {[
-              ['OPEN', 'Đang mở'],
-              ['CLOSED', 'Đã đóng'],
-              ['', 'Tất cả'],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                aria-pressed={status === value}
-                onClick={() => {
-                  setSearch('')
-                  scope.setParams((previous) => {
-                    const next = new URLSearchParams(previous)
-                    next.set('status', value)
-                    next.delete('page')
-                    return next
-                  })
-                }}
-              >
-                {label}
-                {status === value && r.data && (
-                  <span className="tf-tab-count">{r.data.totalItems}</span>
-                )}
-              </button>
-            ))}
-          </div>
+          <SegmentTabs
+            className="tf-status-tabs"
+            label="Trạng thái lệnh"
+            tabs={[
+              { value: 'OPEN', label: 'Đang mở' },
+              { value: 'CLOSED', label: 'Đã đóng' },
+              { value: '', label: 'Tất cả' },
+            ].map((tab) => ({
+              ...tab,
+              count: status === tab.value && r.data ? r.data.totalItems : null,
+            }))}
+            value={status}
+            onChange={(value) => {
+              setSearch('')
+              scope.setParams((previous) => {
+                const next = new URLSearchParams(previous)
+                next.set('status', value)
+                next.delete('page')
+                return next
+              })
+            }}
+          />
           <div className="tf-list-search">
             <input
               aria-label="Tìm trong trang"

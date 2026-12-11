@@ -63,6 +63,7 @@ import ProductQuickView from '../catalog/components/ProductQuickView'
 import { useSearchBox } from '../../shared/hooks/useSearchBox'
 import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 export { SalesOrderFormView }
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './sales.css'
 
 /**
@@ -183,8 +184,10 @@ export function SalesOrderListPage({
     </div>
   )
   const tabBar = (
-    <div className="stock-tabs">
-      {(staff
+    <SegmentTabs
+      className="stock-tabs"
+      label="Trạng thái đơn"
+      tabs={(staff
         ? [
             ['OPEN', 'Cần lấy'],
             ['PICKED', 'Đã gửi'],
@@ -196,18 +199,12 @@ export function SalesOrderListPage({
             ['CANCELLED', 'Đã hủy'],
             ['DRAFT', 'Nháp'],
           ]
-      ).map(([value, label]) => (
-        <button
-          key={value}
-          aria-pressed={tab === value}
-          onClick={() =>
-            scope.filter({ tab: value, status: '', depositStatus: '' })
-          }
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+      ).map(([value, label]) => ({ value, label }))}
+      value={tab}
+      onChange={(value) =>
+        scope.filter({ tab: value, status: '', depositStatus: '' })
+      }
+    />
   )
   if (drafts)
     return (
@@ -1902,20 +1899,13 @@ export function UnmetDemandPage() {
                 : undefined)
             }
           />
-          <div className="sales-unmet-tabs" role="tablist" aria-label="Trạng thái đơn chờ">
-            {waitingTabs.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                role="tab"
-                aria-selected={tab === item.value}
-                className={tab === item.value ? 'active' : undefined}
-                onClick={() => scope.filter({ state: item.value })}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <SegmentTabs
+            className="sales-unmet-tabs"
+            label="Trạng thái đơn chờ"
+            tabs={waitingTabs}
+            value={tab}
+            onChange={(value) => scope.filter({ state: value })}
+          />
           <p className="sales-unmet-description">
             Chỉ gồm đơn khách đồng ý chờ hàng. Hàng về được chia cho đơn chờ
             theo thứ tự tạo đơn, đơn cũ trước; đơn đủ hàng cho mọi dòng hiện

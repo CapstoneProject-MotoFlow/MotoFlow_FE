@@ -324,26 +324,6 @@
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.docs-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px;
-  background: #f2f4f7;
-  border-radius: 10px;
-  width: fit-content;
-}
-.docs-tabs button {
-  border: 0;
-  background: transparent;
-  color: #475467;
-  padding: 7px 12px;
-  border-radius: 7px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-}
-.docs-tabs button[aria-pressed='true'],
 .docs-actions button[aria-pressed='true'] {
   background: #eaf2ff;
   color: #175cd3;

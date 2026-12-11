@@ -10,6 +10,7 @@ import axiosClient from '../../../shared/api/axiosClient'
 import FormDialog from '../../../shared/ui/FormDialog'
 import Icon from '../../../shared/ui/Icon'
 import { apiMessage } from '../../suppliers/supplierService'
+import SegmentTabs from '../../../shared/ui/SegmentTabs'
 import './part-categories.css'
 import { matchesSearch } from '../../../shared/utils/searchText'
 type Category = {
@@ -148,25 +149,20 @@ export default function PartCategoriesPage() {
           </button>
         </header>
         <div className="category-tools">
-          <div
+          <SegmentTabs
             className="category-tabs"
-            role="group"
-            aria-label="Lọc theo loại xe"
-          >
-            {[['', 'Tất cả'], ...Object.entries(types)].map(([key, label]) => (
-              <button
-                key={key}
-                aria-pressed={tab === key}
-                className={tab === key ? 'selected' : ''}
-                onClick={() => setTab(key)}
-              >
-                {label}
-                <span>
-                  {all.filter((row) => !key || row.vehicleType === key).length}
-                </span>
-              </button>
-            ))}
-          </div>
+            label="Lọc theo loại xe"
+            tabs={[['', 'Tất cả'], ...Object.entries(types)].map(
+              ([key, label]) => ({
+                value: key,
+                label,
+                count: all.filter((row) => !key || row.vehicleType === key)
+                  .length,
+              }),
+            )}
+            value={tab}
+            onChange={setTab}
+          />
           <label className="category-search">
             <Icon name="search" />
             <input

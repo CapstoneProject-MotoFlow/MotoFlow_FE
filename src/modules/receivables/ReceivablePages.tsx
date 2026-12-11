@@ -25,6 +25,7 @@ import {
   creditStatusLabels,
   debtStatusLabels,
 } from '../../shared/labels/status'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './receivables.css'
 const credit = creditStatusLabels
 const day = (s: string | null) => (s ? s.split('-').reverse().join('/') : '—')
@@ -360,32 +361,25 @@ export function ReceivableDetailPage() {
           </section>
           <section className="stock-panel">
             <h2>Các khoản nợ</h2>
-            <div className="rv-tabs">
-              {[
+            <SegmentTabs
+              className="rv-tabs"
+              label="Lọc khoản nợ"
+              tabs={[
                 ['open', 'Còn nợ'],
                 ['overdue', 'Quá hạn'],
                 ['all', 'Tất cả'],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  aria-pressed={tab === key}
-                  onClick={() => setTab(key)}
-                >
-                  {label}{' '}
-                  <span>
-                    {
-                      d.debts.filter(
-                        (r) =>
-                          key === 'all' ||
-                          (key === 'overdue'
-                            ? r.overdue
-                            : r.remainingAmount > 0),
-                      ).length
-                    }
-                  </span>
-                </button>
-              ))}
-            </div>
+              ].map(([key, label]) => ({
+                value: key,
+                label,
+                count: d.debts.filter(
+                  (r) =>
+                    key === 'all' ||
+                    (key === 'overdue' ? r.overdue : r.remainingAmount > 0),
+                ).length,
+              }))}
+              value={tab}
+              onChange={setTab}
+            />
             <div className="rv-table rv-debt-list-table">
               <table>
                 <colgroup>

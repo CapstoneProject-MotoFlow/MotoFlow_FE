@@ -262,28 +262,7 @@
   color: #027a48;
 }
 .stock-tabs {
-  display: flex;
-  gap: 4px;
   margin: 16px 20px;
-  width: max-content;
-  max-width: calc(100% - 40px);
-  overflow-x: auto;
-  background: #f2f4f7;
-  border-radius: 6px;
-  padding: 3px;
-}
-.stock-tabs button {
-  border: 0;
-  background: none;
-  color: #475467;
-  white-space: nowrap;
-  padding: 8px 12px;
-  border-radius: 5px;
-}
-.stock-tabs button[aria-selected='true'] {
-  background: white;
-  color: #344054;
-  box-shadow: 0 1px 3px #1018281a;
 }
 .stock-detail-columns {
   display: grid;

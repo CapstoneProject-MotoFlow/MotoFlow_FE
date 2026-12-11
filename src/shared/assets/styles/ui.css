@@ -1134,12 +1134,7 @@ input[type='checkbox'] {
     :is(
       select:not([multiple]),
       input:not([type='checkbox'], [type='radio'], [type='file']),
-      .stock-tabs button,
-      .tf-tabs button,
-      .tf-status-tabs button,
-      .receiving-views button,
-      .receiving-tabs button,
-      .rv-tabs button,
+      .mf-tabs__tab,
       .stock-pagination button,
       .mf-pagination button,
       .tf-pagination button,

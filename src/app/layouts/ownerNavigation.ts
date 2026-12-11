@@ -34,6 +34,12 @@ export const ownerNavigation: NavItem[] = [
     group: 'NHẬP HÀNG',
   },
   {
+    label: 'Phiếu nhập hàng',
+    href: '/goods-receipt-notes',
+    icon: 'clipboard',
+    group: 'NHẬP HÀNG',
+  },
+  {
     label: 'Yêu cầu bổ sung',
     href: '/replenishment-requests',
     icon: 'transfer',

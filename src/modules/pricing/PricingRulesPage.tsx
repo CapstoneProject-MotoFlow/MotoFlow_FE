@@ -13,6 +13,7 @@ import {
 } from './model'
 import SalesLimitCard from './SalesLimitCard'
 import SuggestionRules from './SuggestionRules'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './pricing.css'
 export default function PricingRulesPage() {
   const [revision, setRevision] = useState(0),
@@ -45,28 +46,19 @@ export default function PricingRulesPage() {
       <header>
         <h1>Quy tắc giá</h1>
       </header>
-      <div className="pricing-tabs" role="tablist" aria-label="Quy tắc giá">
-        <button
-          role="tab"
-          aria-selected={tab === 'limits'}
-          onClick={() => {
-            setTab('limits')
-            setNotice('')
-          }}
-        >
-          Ngưỡng chiết khấu và lãi tối thiểu
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === 'suggestions'}
-          onClick={() => {
-            setTab('suggestions')
-            setNotice('')
-          }}
-        >
-          Giá bán lẻ gợi ý
-        </button>
-      </div>
+      <SegmentTabs
+        className="pricing-tabs"
+        label="Quy tắc giá"
+        tabs={[
+          { value: 'limits', label: 'Ngưỡng chiết khấu và lãi tối thiểu' },
+          { value: 'suggestions', label: 'Giá bán lẻ gợi ý' },
+        ]}
+        value={tab}
+        onChange={(value) => {
+          setTab(value)
+          setNotice('')
+        }}
+      />
       {notice && (
         <p role="status" className="pricing-notice">
           {notice}

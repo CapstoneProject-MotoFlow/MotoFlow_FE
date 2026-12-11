@@ -21,6 +21,11 @@ export const branchManagerNavigation: NavItem[] = [
     icon: 'clipboard',
   },
   {
+    label: 'Phiếu nhập hàng',
+    href: '/goods-receipt-notes',
+    icon: 'clipboard',
+  },
+  {
     label: 'Yêu cầu bổ sung',
     href: '/replenishment-requests',
     icon: 'transfer',

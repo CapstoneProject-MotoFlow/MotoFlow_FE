@@ -13,15 +13,13 @@
   overflow: hidden;
 }
 .rv-filters,
-.rv-actions,
-.rv-tabs {
+.rv-actions {
   display: flex;
   gap: 16px;
   align-items: center;
   flex-wrap: wrap;
 }
-.rv-filters,
-.rv-tabs {
+.rv-filters {
   padding: 20px;
 }
 .rv-filters label,
@@ -39,16 +37,14 @@
   border-radius: 8px;
   font: inherit;
 }
-.rv-actions button,
-.rv-tabs button {
+.rv-actions button {
   padding: 10px 16px;
   border: 1px solid #d5dce5;
   border-radius: 8px;
   background: white;
   cursor: pointer;
 }
-.rv-actions button:first-of-type,
-.rv-tabs button[aria-pressed='true'] {
+.rv-actions button:first-of-type {
   background: #17664a;
   color: white;
 }
@@ -209,8 +205,7 @@
   cursor: pointer;
   font-size: 16px;
 }
-.rv-actions button:first-of-type,
-.rv-tabs button[aria-pressed='true'] {
+.rv-actions button:first-of-type {
   background: #465fff;
   color: white;
 }
@@ -301,28 +296,6 @@
 .rv-debt-PARTIALLY_PAID {
   background: #fffaeb;
   color: #b54708;
-}
-.rv-tabs {
-  padding: 16px 24px;
-  border-top: 1px solid #f2f4f7;
-  gap: 4px;
-}
-.rv-tabs button {
-  background: #f2f4f7;
-  border: 0;
-  font-size: 14px;
-}
-.rv-tabs button[aria-pressed='true'] {
-  background: white;
-  color: #344054;
-  box-shadow: 0 1px 3px #10182822;
-}
-.rv-tabs button span {
-  margin-left: 8px;
-  background: #e4e7ec;
-  border-radius: 20px;
-  padding: 2px 7px;
-  color: #344054;
 }
 .rv-more {
   display: block;
@@ -714,22 +687,6 @@
   margin: 0;
   padding: 20px;
   border-bottom: 1px solid #f2f4f7;
-}
-.rv-detail .rv-tabs {
-  padding: 14px 20px;
-  gap: 0;
-  border: 0;
-}
-.rv-detail .rv-tabs button {
-  border-radius: 0;
-  padding: 8px 12px;
-  font-size: 14px;
-}
-.rv-detail .rv-tabs button:first-child {
-  border-radius: 8px 0 0 8px;
-}
-.rv-detail .rv-tabs button:last-child {
-  border-radius: 0 8px 8px 0;
 }
 .rv-detail .rv-table th {
   font-size: 13px;
@@ -1299,4 +1256,12 @@
 }
 .rv-evidence-view:hover {
   text-decoration: underline;
+}
+
+/* Thanh tab dùng chung (SegmentTabs): lề trong khung "Các khoản nợ". */
+.rv-tabs {
+  margin: 16px 24px;
+}
+.rv-detail .rv-tabs {
+  margin: 14px 20px;
 }
