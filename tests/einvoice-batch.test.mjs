@@ -334,3 +334,24 @@ test('a re-export whose file fails keeps the counted flag of the saved result', 
     result,
   )
 })
+
+test('an individual order kept in the batch file gets its own note and no consumer block', () => {
+  const [summary, invoice] = buildBatchEInvoiceSheets({
+    ...batch,
+    orders: [
+      order({
+        orderId: 31,
+        buyerType: 'INDIVIDUAL',
+        switchedToCompanyAt: '2026-12-06T09:00:00',
+      }),
+    ],
+  })
+  assert.equal(
+    summary.rows[7][5],
+    'Đã chuyển sang hóa đơn cá nhân ghi tên ngày 06/12/2026, không lập hóa đơn khách lẻ',
+  )
+  assert.equal(
+    invoice.rows.some((row) => String(row[0]).startsWith('Đơn SO-31')),
+    false,
+  )
+})

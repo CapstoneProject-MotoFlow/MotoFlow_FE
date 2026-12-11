@@ -69,6 +69,8 @@ function reasonText(data: EInvoiceData, info?: EInvoiceExportInfo) {
         'chuyển từ file khách lẻ' +
           (data.batch ? ' đợt #' + data.batch.id : ''),
       )
+    } else if (cause === 'TYPE_CHANGED') {
+      parts.push('đã đổi loại người mua')
     }
   }
   return parts.join('; ')
@@ -127,6 +129,8 @@ export function buildOrderEInvoiceRows(
   }
 
   const consumer = data.buyerType === 'CONSUMER'
+  // Cá nhân: tên nằm ở "Họ tên người mua hàng", ô "Tên đơn vị mua" để trống.
+  const individual = data.buyerType === 'INDIVIDUAL'
   const date = datePart(data.completedAt)
   rows.push(
     ['Trường', 'Giá trị'],
@@ -135,11 +139,25 @@ export function buildOrderEInvoiceRows(
     ...sellerRows(data.seller),
     [
       'Tên đơn vị mua',
-      consumer ? 'Người mua không cung cấp thông tin' : text(data.buyer.name),
+      consumer
+        ? 'Người mua không cung cấp thông tin'
+        : individual
+          ? ''
+          : text(data.buyer.name),
     ],
-    ['Mã số thuế người mua', consumer ? '' : text(data.buyer.taxCode)],
+    [
+      individual ? 'MST / Số định danh người mua' : 'Mã số thuế người mua',
+      consumer ? '' : text(data.buyer.taxCode),
+    ],
     ['Địa chỉ người mua', consumer ? '' : text(data.buyer.address)],
-    ['Họ tên người mua hàng', consumer ? '' : text(data.buyer.contact)],
+    [
+      'Họ tên người mua hàng',
+      consumer
+        ? ''
+        : individual
+          ? text(data.buyer.name)
+          : text(data.buyer.contact),
+    ],
     ['Số điện thoại người mua', consumer ? '' : text(data.buyer.phone)],
     ['Email nhận hóa đơn', consumer ? '' : text(data.buyer.email)],
     ['Hình thức thanh toán', paymentMethodLabel(data.paymentMethod)],
@@ -212,10 +230,15 @@ export function batchEInvoiceFileName(batch: EInvoiceBatchData) {
 
 /** Ghi chú của một đơn trong sheet TongHop; trống nếu không có gì cần lưu ý. */
 function batchOrderNote(order: EInvoiceBatchOrder) {
-  if (order.buyerType === 'COMPANY') {
+  if (order.buyerType === 'COMPANY' || order.buyerType === 'INDIVIDUAL') {
     const switched = dmy(order.switchedToCompanyAt)
+    const kind =
+      order.buyerType === 'INDIVIDUAL'
+        ? 'hóa đơn cá nhân ghi tên'
+        : 'hóa đơn có MST'
     return (
-      'Đã chuyển sang hóa đơn có MST' +
+      'Đã chuyển sang ' +
+      kind +
       (switched ? ' ngày ' + switched : '') +
       ', không lập hóa đơn khách lẻ'
     )

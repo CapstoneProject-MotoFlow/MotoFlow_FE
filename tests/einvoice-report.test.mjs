@@ -16,6 +16,7 @@ const { outputText } = ts.transpileModule(
 )
 const {
   buyerTypeLabel,
+  buyerTypeCell,
   noExportNeeded,
   exportPathLabel,
   einvoiceStatus,
@@ -244,7 +245,7 @@ test('batch from is clamped to the start date', () => {
 test('batch confirm message names the store and the number of ticked orders', () => {
   assert.equal(
     batchConfirmMessage('Cửa hàng Bình Tân', 3),
-    'Gom 3 đơn đã chọn của cửa hàng Cửa hàng Bình Tân vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì bỏ chọn và xuất HĐĐT có MST ở trang chi tiết đơn.',
+    'Gom 3 đơn đã chọn của cửa hàng Cửa hàng Bình Tân vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST hoặc hóa đơn cá nhân ghi tên thì bỏ chọn và xuất riêng ở trang chi tiết đơn.',
   )
 })
 
@@ -423,4 +424,28 @@ test('IT-FE11-29: filter "Điều chỉnh sau khi xuất" keeps corrected orders
     amount: 150000,
   })
   assert.equal(filtered.from, source.from)
+})
+
+test('individual buyer type reads Cá nhân in the path column and the list file', () => {
+  assert.equal(buyerTypeLabel('INDIVIDUAL'), 'Cá nhân')
+  assert.equal(exportPathLabel(row({ buyerType: 'INDIVIDUAL' })), 'Cá nhân')
+  assert.equal(
+    einvoiceStatus(row({ buyerType: 'INDIVIDUAL' })).label,
+    'Đã xuất',
+  )
+  const listed = buildEInvoiceListRows(
+    { ...report, rows: [row({ buyerType: 'INDIVIDUAL' })] },
+    false,
+  )
+  assert.equal(listed[5][2], 'Cá nhân')
+})
+
+test('the Loại column leaves unexported orders as a dash, the status column says Chưa xuất', () => {
+  assert.equal(buyerTypeCell(row({ buyerType: null, amount: 300000 })), '—')
+  assert.equal(
+    buyerTypeCell(row({ buyerType: null, amount: 0 })),
+    'Không cần xuất',
+  )
+  assert.equal(buyerTypeCell(row({ buyerType: 'INDIVIDUAL' })), 'Cá nhân')
+  assert.equal(buyerTypeCell(row({ buyerType: 'COMPANY' })), 'Có MST')
 })

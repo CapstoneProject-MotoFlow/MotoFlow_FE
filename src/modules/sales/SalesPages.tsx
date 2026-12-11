@@ -910,7 +910,7 @@ export function SalesOrderDetailView({
                               disabled={eBusy}
                               onClick={() => onEInvoice?.(order)}
                             >
-                              Chuyển sang HĐĐT có MST
+                              Xuất riêng đơn này
                             </button>
                           </>
                         )}
@@ -1252,7 +1252,10 @@ export function SalesOrderDetailView({
                   <li key={i}>
                     <span className="sales-history-dot">✓</span>
                     <div>
-                      {historyNames[event.text] ?? event.text}
+                      {event.text === 'EINVOICE_EXPORTED' &&
+                      event.buyerType === 'INDIVIDUAL'
+                        ? 'Xuất HĐĐT (cá nhân)'
+                        : (historyNames[event.text] ?? event.text)}
                       <small>
                         {dateTime(event.at)} · {event.by}
                       </small>

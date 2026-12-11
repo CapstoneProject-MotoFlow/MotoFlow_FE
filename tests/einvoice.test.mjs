@@ -22,6 +22,11 @@ const {
   reasonFieldLabel,
   markTouched,
   errorToShow,
+  validateIndividualBuyer,
+  buildIndividualBody,
+  defaultTab,
+  typeChangeNotice,
+  einvoiceTabLabels,
 } = await server.ssrLoadModule('/src/modules/sales/einvoiceBuyer.ts')
 const { orderFromDto } = await server.ssrLoadModule(
   '/src/modules/sales/salesApi.ts',
@@ -352,6 +357,45 @@ test('orderFromDto passes einvoice and canExportEInvoice through', () => {
   assert.equal(orderFromDto({ ...dto, einvoice: undefined }).einvoice, null)
 })
 
+test('orderFromDto keeps the buyer type of an e-invoice export in the history', () => {
+  const dto = {
+    id: 13,
+    version: 1,
+    status: 'COMPLETED',
+    storeId: 1,
+    storeName: 'Kho',
+    customerId: null,
+    customerName: null,
+    customerPhone: null,
+    priceType: 'RETAIL',
+    discountRate: 0,
+    createdAt: '2026-12-11',
+    picker: null,
+    total: 100000,
+    money: null,
+    actions: {},
+    einvoice: null,
+    history: [
+      {
+        action: 'COMPLETED',
+        actorName: 'Chủ',
+        occurredAt: '2026-12-11T09:00:00',
+      },
+      {
+        action: 'EINVOICE_EXPORTED',
+        actorName: 'Chủ',
+        occurredAt: '2026-12-11T10:00:00',
+        buyerType: 'INDIVIDUAL',
+      },
+    ],
+    lines: [],
+  }
+  const events = orderFromDto(dto).events
+  assert.equal(events[0].buyerType, null)
+  assert.equal(events[1].text, 'EINVOICE_EXPORTED')
+  assert.equal(events[1].buyerType, 'INDIVIDUAL')
+})
+
 test('prefilled note needs prefilled data and at least one buyer value', () => {
   const empty = {
     name: null,
@@ -566,7 +610,7 @@ test('consumer order shows batch download, re-export and move buttons for owner 
     for (const label of [
       'Tải lại file đợt',
       'Xuất lại đơn này',
-      'Chuyển sang HĐĐT có MST',
+      'Xuất riêng đơn này',
     ]) {
       const tag = buttonTag(html, label)
       assert.ok(tag, label + ' ' + role)
@@ -585,7 +629,7 @@ test('consumer order without export permission keeps only the batch download', (
     'OWNER',
   )
   assert.ok(buttonTag(html, 'Tải lại file đợt'))
-  assert.doesNotMatch(html, /Xuất lại đơn này|Chuyển sang HĐĐT có MST/)
+  assert.doesNotMatch(html, /Xuất lại đơn này|Xuất riêng đơn này/)
 })
 
 test('staff never sees consumer export buttons', () => {
@@ -598,7 +642,7 @@ test('staff never sees consumer export buttons', () => {
   )
   assert.doesNotMatch(
     html,
-    /Tải lại file đợt|Xuất lại đơn này|Chuyển sang HĐĐT có MST/,
+    /Tải lại file đợt|Xuất lại đơn này|Xuất riêng đơn này/,
   )
 })
 
@@ -613,7 +657,7 @@ test('company order keeps only the re-export-with-MST button', () => {
   assert.ok(buttonTag(html, 'Sửa và xuất lại'))
   assert.doesNotMatch(
     html,
-    /Tải lại file đợt|Xuất lại đơn này|Chuyển sang HĐĐT có MST/,
+    /Tải lại file đợt|Xuất lại đơn này|Xuất riêng đơn này/,
   )
 })
 
@@ -626,4 +670,181 @@ test('move notice is shown only before saving a consumer order', () => {
 test('reason field is labelled for a move and for a correction', () => {
   assert.equal(reasonFieldLabel(true), 'Lý do chuyển')
   assert.equal(reasonFieldLabel(false), 'Lý do sửa')
+})
+
+test('individual buyer needs only a name; tax code is optional and must be 10 or 12 digits', () => {
+  const individual = {
+    name: 'Nguyễn Văn A',
+    taxCode: '',
+    address: '',
+    phone: '',
+    email: '',
+    reason: '',
+  }
+  assert.deepEqual(validateIndividualBuyer(individual), {})
+  assert.equal(
+    validateIndividualBuyer({ ...individual, name: '  ' }).name,
+    'Vui lòng nhập họ tên người mua.',
+  )
+  assert.equal(
+    validateIndividualBuyer({ ...individual, name: 'a'.repeat(401) }).name,
+    'Họ tên người mua tối đa 400 ký tự.',
+  )
+  for (const taxCode of ['0101234567', '012345678901', ' 012345678901 '])
+    assert.deepEqual(validateIndividualBuyer({ ...individual, taxCode }), {})
+  for (const taxCode of [
+    '01012345678',
+    '0101234567001',
+    '0101234567-001',
+    'ABC1234567',
+  ])
+    assert.equal(
+      validateIndividualBuyer({ ...individual, taxCode }).taxCode,
+      'Số định danh cá nhân gồm 12 chữ số, hoặc mã số thuế cá nhân gồm 10 chữ số.',
+    )
+  assert.equal(
+    validateIndividualBuyer({ ...individual, address: 'x'.repeat(501) })
+      .address,
+    'Địa chỉ tối đa 500 ký tự.',
+  )
+  assert.equal(
+    validateIndividualBuyer({ ...individual, reason: 'x'.repeat(501) }).reason,
+    'Lý do tối đa 500 ký tự.',
+  )
+})
+
+test('buildIndividualBody sends no contact, drops blank fields and reason only after export', () => {
+  const buyer = {
+    name: '  Nguyễn Văn A ',
+    taxCode: ' 012345678901 ',
+    address: '  ',
+    phone: '',
+    email: ' a@b.vn ',
+    contact: 'bỏ qua',
+  }
+  const first = buildIndividualBody(buyer, ' sửa ', false)
+  assert.deepEqual(first, {
+    name: 'Nguyễn Văn A',
+    taxCode: '012345678901',
+    address: undefined,
+    phone: undefined,
+    email: 'a@b.vn',
+    reason: undefined,
+  })
+  assert.equal('contact' in first, false)
+  assert.equal(buildIndividualBody(buyer, ' đổi SĐT ', true).reason, 'đổi SĐT')
+  assert.equal(buildIndividualBody(buyer, '  ', true).reason, undefined)
+})
+
+test('defaultTab keeps the saved type and opens the company tab only for a 10-digit tax code', () => {
+  assert.equal(
+    defaultTab({ buyerType: 'INDIVIDUAL', buyer: { taxCode: '0101234567' } }),
+    'INDIVIDUAL',
+  )
+  assert.equal(
+    defaultTab({ buyerType: 'COMPANY', buyer: { taxCode: null } }),
+    'COMPANY',
+  )
+  assert.equal(
+    defaultTab({ buyerType: null, buyer: { taxCode: '0101234567' } }),
+    'COMPANY',
+  )
+  assert.equal(
+    defaultTab({ buyerType: null, buyer: { taxCode: '0101234567-001' } }),
+    'COMPANY',
+  )
+  assert.equal(
+    defaultTab({ buyerType: 'CONSUMER', buyer: { taxCode: '0123456789001' } }),
+    'COMPANY',
+  )
+  assert.equal(
+    defaultTab({ buyerType: null, buyer: { taxCode: '012345678901' } }),
+    'INDIVIDUAL',
+  )
+  assert.equal(
+    defaultTab({ buyerType: null, buyer: { taxCode: '' } }),
+    'INDIVIDUAL',
+  )
+})
+
+test('tab labels and the type-change notice cover both directions and stay empty for the same type', () => {
+  assert.deepEqual(einvoiceTabLabels, {
+    COMPANY: 'Khách có MST',
+    INDIVIDUAL: 'Cá nhân',
+  })
+  assert.equal(
+    typeChangeNotice('COMPANY', 'INDIVIDUAL'),
+    'Đơn sẽ đổi từ hóa đơn có MST sang hóa đơn cá nhân; báo kế toán nếu đã lập hóa đơn.',
+  )
+  assert.equal(
+    typeChangeNotice('INDIVIDUAL', 'COMPANY'),
+    'Đơn sẽ đổi từ hóa đơn cá nhân sang hóa đơn có MST; báo kế toán nếu đã lập hóa đơn.',
+  )
+  assert.equal(typeChangeNotice('COMPANY', 'COMPANY'), '')
+})
+
+test('saveResultMessage says the type changed only for a counted save with TYPE_CHANGED', () => {
+  assert.equal(
+    saveResultMessage({
+      counted: true,
+      warning: null,
+      causes: ['TYPE_CHANGED'],
+    }).message,
+    'Đã đổi loại người mua và tải file HĐĐT.',
+  )
+  assert.equal(
+    saveResultMessage({
+      counted: true,
+      warning: null,
+      causes: ['BUYER_CHANGED'],
+    }).message,
+    'Đã lưu và tải file HĐĐT.',
+  )
+  assert.equal(
+    saveResultMessage({
+      counted: false,
+      warning: null,
+      causes: ['TYPE_CHANGED'],
+    }).message,
+    'Không có thông tin nào thay đổi, chỉ tải lại file.',
+  )
+})
+
+test('move notice on the individual tab says the order becomes a named individual invoice', () => {
+  const text = consumerMoveNotice(null, 'INDIVIDUAL')
+  assert.equal(
+    text,
+    'Đơn này đã nằm trong file khách lẻ. Lưu thì đơn chuyển sang hóa đơn cá nhân ghi tên. Nếu kế toán đã lập hóa đơn khách lẻ cho đơn này, báo kế toán xử lý hóa đơn đó.',
+  )
+  assert.doesNotMatch(text, /có MST/)
+})
+
+test('individual export rows leave the company name empty and put the person name in the contact row', () => {
+  const rows = buildOrderEInvoiceRows({
+    ...company,
+    buyerType: 'INDIVIDUAL',
+    buyer: {
+      name: 'Nguyễn Văn A',
+      taxCode: '012345678901',
+      address: null,
+      contact: null,
+      phone: '0901234567',
+      email: null,
+    },
+  })
+  assert.equal(rowValue(rows, 'Tên đơn vị mua'), '')
+  assert.equal(
+    rows.some((row) => row[0] === 'Mã số thuế người mua'),
+    false,
+  )
+  assert.equal(rowValue(rows, 'MST / Số định danh người mua'), '012345678901')
+  assert.equal(rowValue(rows, 'Họ tên người mua hàng'), 'Nguyễn Văn A')
+})
+
+test('re-export header names a change of buyer type', () => {
+  const rows = buildOrderEInvoiceRows(
+    { ...company, exportCount: 2 },
+    { causes: ['TYPE_CHANGED'], changedFields: [] },
+  )
+  assert.equal(rows[0][0], 'Xuất lại lần 2: đã đổi loại người mua')
 })

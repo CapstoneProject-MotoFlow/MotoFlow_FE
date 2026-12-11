@@ -1,7 +1,8 @@
 /**
  * File: modules/sales/EInvoiceDialog.tsx
  * Loại: FORM / POPUP — mở từ chi tiết đơn bán (nút "Xuất HĐĐT" / "Sửa và xuất lại").
- * Công dụng: Nhập thông tin người mua có MST, xem lại hàng và tiền, rồi lưu và tải file Excel HDDT cho kế toán.
+ * Công dụng: Nhập thông tin người mua (tab "Khách có MST" hoặc "Cá nhân" ghi tên), xem lại hàng và tiền, rồi lưu và tải
+ * file Excel HDDT cho kế toán.
  * MotoFlow không phát hành hóa đơn; file này chỉ là dữ liệu để kế toán nhập sang MISA meInvoice.
  */
 import { isAxiosError } from 'axios'
@@ -14,12 +15,14 @@ import {
 } from 'react'
 import FormDialog from '../../shared/ui/FormDialog'
 import FieldError from '../../shared/ui/FieldError'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import { inventoryError } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
 import { formatMoney } from '../../shared/utils/format'
 import { downloadBlob } from '../../shared/utils/xlsx'
 import {
   exportEInvoice,
+  exportIndividualEInvoice,
   getEInvoice,
   type EInvoiceData,
   type EInvoiceExport,
@@ -27,8 +30,11 @@ import {
 } from './einvoiceApi'
 import {
   buildBuyerBody,
+  buildIndividualBody,
   consumerMoveNotice,
+  defaultTab,
   einvoiceOpenCorrectionReason,
+  einvoiceTabLabels,
   errorToShow,
   hasPrefilledBuyer,
   markTouched,
@@ -36,12 +42,17 @@ import {
   normalizeTaxCode,
   reasonFieldLabel,
   saveResultMessage,
+  typeChangeNotice,
   validateEInvoiceBuyer,
+  validateIndividualBuyer,
+  type EInvoiceTab,
 } from './einvoiceBuyer'
 import { buildOrderEInvoiceFile, paymentMethodText } from './einvoiceFiles'
 import type { SalesOrder } from './salesModel'
 
 type BuyerKey = EInvoiceField | 'reason'
+
+const tabKeys: EInvoiceTab[] = ['COMPANY', 'INDIVIDUAL']
 
 const buyerKeys: BuyerKey[] = [
   'name',
@@ -178,8 +189,11 @@ function EInvoiceEditor({
   onDone: () => void
 }) {
   const exported = data.exportCount >= 1
-  // Đơn khách lẻ (đã nằm trong đợt) được chuyển sang HĐĐT có MST: popup có cảnh báo riêng.
+  // Đơn khách lẻ (đã nằm trong đợt) được xuất riêng (có MST hoặc cá nhân): popup có cảnh báo riêng.
   const move = data.buyerType === 'CONSUMER'
+  // Tab loại người mua: "Khách có MST" hoặc "Cá nhân" (đơn đã xuất thì mở đúng loại đã lưu).
+  const [tab, setTab] = useState<EInvoiceTab>(() => defaultTab(data))
+  const individual = tab === 'INDIVIDUAL'
   const [buyer, setBuyer] = useState({
     name: data.buyer.name ?? '',
     taxCode: data.buyer.taxCode ?? '',
@@ -203,7 +217,9 @@ function EInvoiceEditor({
   const [fileFailed, setFileFailed] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
 
-  const clientErrors = validateEInvoiceBuyer({ ...buyer, reason })
+  const clientErrors = individual
+    ? validateIndividualBuyer({ ...buyer, reason })
+    : validateEInvoiceBuyer({ ...buyer, reason })
   const shownError = (key: BuyerKey) =>
     serverErrors[key] ??
     errorToShow(clientErrors[key], {
@@ -229,6 +245,14 @@ function EInvoiceEditor({
     setFormError('')
   }
 
+  // Đổi tab giữ nguyên dữ liệu đã gõ; lỗi trả về từ tab trước không kẹt lại ở tab mới.
+  const switchTab = (next: EInvoiceTab) => {
+    if (busy || done || next === tab) return
+    setTab(next)
+    setServerErrors({})
+    setFormError('')
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || locked || done) return
@@ -238,10 +262,15 @@ function EInvoiceEditor({
     setFormError('')
     let result: EInvoiceExport
     try {
-      result = await exportEInvoice(
-        order.id,
-        buildBuyerBody(buyer, reason, exported),
-      )
+      result = individual
+        ? await exportIndividualEInvoice(
+            order.id,
+            buildIndividualBody(buyer, reason, exported),
+          )
+        : await exportEInvoice(
+            order.id,
+            buildBuyerBody(buyer, reason, exported),
+          )
     } catch (error) {
       const fields = serverFieldErrors(error)
       if (Object.keys(fields).length) setServerErrors(fields)
@@ -263,7 +292,7 @@ function EInvoiceEditor({
       className="sales-einvoice-dialog"
       title={
         (move
-          ? 'Chuyển sang HĐĐT có MST'
+          ? 'Xuất riêng HĐĐT'
           : exported
             ? 'Sửa và xuất lại HĐĐT'
             : 'Xuất HĐĐT') +
@@ -316,9 +345,16 @@ function EInvoiceEditor({
         )}
         {moveNoticeShown(move, done) && (
           <p className="sales-einvoice-move-notice" role="alert">
-            {consumerMoveNotice(data.batch)}
+            {consumerMoveNotice(data.batch, tab)}
           </p>
         )}
+        {!done &&
+          (data.buyerType === 'COMPANY' || data.buyerType === 'INDIVIDUAL') &&
+          tab !== data.buyerType && (
+            <p className="sales-einvoice-move-notice" role="alert">
+              {typeChangeNotice(data.buyerType, tab)}
+            </p>
+          )}
         {locked && (
           <p className="stock-notice" role="status">
             {einvoiceOpenCorrectionReason}
@@ -329,10 +365,20 @@ function EInvoiceEditor({
             Thông tin điền sẵn từ hồ sơ khách hàng, kiểm tra lại trước khi lưu.
           </p>
         )}
+        <SegmentTabs
+          label="Loại người mua"
+          tabs={tabKeys.map((key) => ({
+            value: key,
+            label: einvoiceTabLabels[key],
+          }))}
+          value={tab}
+          onChange={switchTab}
+          disabled={busy || done}
+        />
         <fieldset className="sales-einvoice-buyer">
           <legend>Người mua</legend>
           <Field
-            label="Tên đơn vị mua"
+            label={individual ? 'Họ tên người mua' : 'Tên đơn vị mua'}
             required
             wide
             error={shownError('name')}
@@ -346,11 +392,19 @@ function EInvoiceEditor({
               onBlur={() => blur('name')}
             />
           </Field>
-          <Field label="Mã số thuế" required error={shownError('taxCode')}>
+          <Field
+            label={individual ? 'Số định danh / MST cá nhân' : 'Mã số thuế'}
+            required={!individual}
+            error={shownError('taxCode')}
+          >
             <input
               name="taxCode"
               inputMode="numeric"
-              placeholder="10 số hoặc 0123456789-001"
+              placeholder={
+                individual
+                  ? '12 số định danh hoặc 10 số MST cá nhân'
+                  : '10 số hoặc 0123456789-001'
+              }
               value={buyer.taxCode}
               disabled={busy || done}
               onChange={(e) => setField('taxCode', e.target.value)}
@@ -358,22 +412,31 @@ function EInvoiceEditor({
                 blur('taxCode')
                 setBuyer((current) => ({
                   ...current,
-                  taxCode: normalizeTaxCode(current.taxCode),
+                  taxCode: individual
+                    ? current.taxCode.trim()
+                    : normalizeTaxCode(current.taxCode),
                 }))
               }}
             />
           </Field>
-          <Field label="Họ tên người mua hàng" error={shownError('contact')}>
-            <input
-              name="contact"
-              maxLength={100}
-              value={buyer.contact}
-              disabled={busy || done}
-              onChange={(e) => setField('contact', e.target.value)}
-              onBlur={() => blur('contact')}
-            />
-          </Field>
-          <Field label="Địa chỉ" required wide error={shownError('address')}>
+          {!individual && (
+            <Field label="Họ tên người mua hàng" error={shownError('contact')}>
+              <input
+                name="contact"
+                maxLength={100}
+                value={buyer.contact}
+                disabled={busy || done}
+                onChange={(e) => setField('contact', e.target.value)}
+                onBlur={() => blur('contact')}
+              />
+            </Field>
+          )}
+          <Field
+            label="Địa chỉ"
+            required={!individual}
+            wide
+            error={shownError('address')}
+          >
             <input
               name="address"
               maxLength={500}

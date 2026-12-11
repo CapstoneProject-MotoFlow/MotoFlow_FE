@@ -42,7 +42,7 @@ export const historyLabels: Record<string, string> = {
   SALES_ORDER_CONFIRMED: 'Đã xác nhận đơn bán',
   SALES_ORDER_COMPLETED: 'Đã hoàn tất đơn bán',
   SALES_ORDER_CANCELLED: 'Đã hủy đơn bán',
-  SALES_ORDER_EINVOICE_EXPORTED: 'Đã xuất HĐĐT (có MST)',
+  SALES_ORDER_EINVOICE_EXPORTED: 'Đã xuất HĐĐT',
   SALES_ORDER_EINVOICE_BATCHED: 'Đã gom vào file HĐĐT khách lẻ',
   SALES_ORDER_EINVOICE_REEXPORTED: 'Đã xuất lại HĐĐT',
   GOODS_RECEIPT_CREATED: 'Đã tạo phiếu nhập',

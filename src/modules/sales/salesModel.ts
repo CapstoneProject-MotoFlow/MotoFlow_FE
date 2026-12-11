@@ -78,7 +78,8 @@ export type SalesOrder = {
   netPaid: number
   credit: number
   lines: SalesLine[]
-  events: { at: string; by: string; text: string }[]
+  /** buyerType: loại người mua của lần xuất HĐĐT riêng (COMPANY / INDIVIDUAL), chỉ có ở bước xuất HĐĐT. */
+  events: { at: string; by: string; text: string; buyerType?: string | null }[]
 }
 export function validQuantity(value: number) {
   return Number.isSafeInteger(value) && value >= 0 && value <= 100000

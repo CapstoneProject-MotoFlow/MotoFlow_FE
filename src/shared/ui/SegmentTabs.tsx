@@ -20,6 +20,7 @@ export default function SegmentTabs<T extends string>({
   onChange,
   label,
   className,
+  disabled,
 }: {
   tabs: readonly SegmentTab<T>[]
   value: T
@@ -28,6 +29,8 @@ export default function SegmentTabs<T extends string>({
   label: string
   /** Lớp bố cục (lề) của từng màn; không dùng để đổi giao diện tab. */
   className?: string
+  /** Khóa cả thanh tab, vd khi popup đang lưu. */
+  disabled?: boolean
 }) {
   return (
     <div
@@ -41,6 +44,7 @@ export default function SegmentTabs<T extends string>({
           type="button"
           className="mf-tabs__tab"
           aria-pressed={tab.value === value}
+          disabled={disabled}
           onClick={() => onChange(tab.value)}
         >
           {tab.label}

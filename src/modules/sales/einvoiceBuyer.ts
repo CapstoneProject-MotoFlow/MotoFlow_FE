@@ -5,9 +5,21 @@
  */
 import type {
   EInvoiceBuyerInput,
+  EInvoiceCause,
+  EInvoiceData,
   EInvoiceExport,
   EInvoiceField,
+  EInvoiceIndividualInput,
 } from './einvoiceApi'
+
+/** Tab loại người mua trong popup xuất HĐĐT: có MST (doanh nghiệp) hoặc cá nhân có tên. */
+export type EInvoiceTab = 'COMPANY' | 'INDIVIDUAL'
+
+/** Nhãn các tab; dùng chung cho popup và test. */
+export const einvoiceTabLabels: Record<EInvoiceTab, string> = {
+  COMPANY: 'Khách có MST',
+  INDIVIDUAL: 'Cá nhân',
+}
 
 export type EInvoiceBuyerErrors = Partial<
   Record<EInvoiceField | 'reason', string>
@@ -25,6 +37,10 @@ export const einvoiceFieldLabels: Record<EInvoiceField, string> = {
 
 const taxCodePattern = /^([0-9]{10}(-?[0-9]{3})?|[0-9]{12})$/
 const phonePattern = /^[0-9+ ]{8,20}$/
+// Người mua cá nhân: số định danh 12 số hoặc MST cá nhân 10 số (không có đuôi -001).
+const individualTaxCodePattern = /^([0-9]{10}|[0-9]{12})$/
+// MST doanh nghiệp: 10 số hoặc 10 số kèm -000 đến -999 (chỉ dùng để mở đúng tab).
+const companyTaxCodePattern = /^[0-9]{10}(-[0-9]{3})?$/
 // Giống BE (@Email của Hibernate): chấp nhận cả miền không có dấu chấm như ketoan@localhost.
 const emailPattern = /^[^\s@]+@[^\s@]+$/
 
@@ -89,6 +105,98 @@ export function validateEInvoiceBuyer(input: {
   return errors
 }
 
+/**
+ * validateIndividualBuyer: kiểm người mua cá nhân (PM 11/12). Chỉ bắt buộc họ tên; MST/số định danh chỉ kiểm khi có nhập
+ * và chỉ trim (không chèn "-"). Câu báo khớp với BE (EInvoiceIndividualRequest).
+ */
+export function validateIndividualBuyer(input: {
+  name?: string | null
+  taxCode?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  reason?: string | null
+}): EInvoiceBuyerErrors {
+  const errors: EInvoiceBuyerErrors = {}
+  const name = (input.name ?? '').trim()
+  const taxCode = (input.taxCode ?? '').trim()
+  const address = (input.address ?? '').trim()
+  const phone = (input.phone ?? '').trim()
+  const email = (input.email ?? '').trim()
+  const reason = (input.reason ?? '').trim()
+
+  if (!name) errors.name = 'Vui lòng nhập họ tên người mua.'
+  else if (name.length > 400) errors.name = 'Họ tên người mua tối đa 400 ký tự.'
+
+  if (taxCode && !individualTaxCodePattern.test(taxCode))
+    errors.taxCode =
+      'Số định danh cá nhân gồm 12 chữ số, hoặc mã số thuế cá nhân gồm 10 chữ số.'
+
+  if (address.length > 500) errors.address = 'Địa chỉ tối đa 500 ký tự.'
+
+  if (phone && !phonePattern.test(phone))
+    errors.phone = 'Số điện thoại gồm 8–20 chữ số.'
+
+  if (email) {
+    if (!emailPattern.test(email)) errors.email = 'Email không đúng định dạng.'
+    else if (email.length > 100) errors.email = 'Email tối đa 100 ký tự.'
+  }
+
+  if (reason.length > 500) errors.reason = 'Lý do tối đa 500 ký tự.'
+
+  return errors
+}
+
+/**
+ * buildIndividualBody: body PUT /einvoice/individual. Cắt khoảng trắng, ô trống bỏ (undefined); không gửi contact;
+ * reason chỉ gửi khi đơn đã xuất rồi và có nhập.
+ */
+export function buildIndividualBody(
+  buyer: {
+    name: string
+    taxCode: string
+    address: string
+    phone: string
+    email: string
+  },
+  reason: string,
+  exported: boolean,
+): EInvoiceIndividualInput {
+  return {
+    name: buyer.name.trim(),
+    taxCode: buyer.taxCode.trim() || undefined,
+    address: buyer.address.trim() || undefined,
+    phone: buyer.phone.trim() || undefined,
+    email: buyer.email.trim() || undefined,
+    reason: exported ? reason.trim() || undefined : undefined,
+  }
+}
+
+/**
+ * defaultTab: tab mở đầu. Đơn đã xuất giữ loại đã lưu; đơn khách lẻ hoặc chưa xuất: MST 10 số (hoặc 10-3) thì
+ * mở "Khách có MST", còn trống, 12 số hay lạ thì mở "Cá nhân".
+ */
+export function defaultTab(data: {
+  buyerType: EInvoiceData['buyerType']
+  buyer: { taxCode: string | null }
+}): EInvoiceTab {
+  if (data.buyerType === 'INDIVIDUAL') return 'INDIVIDUAL'
+  if (data.buyerType === 'COMPANY') return 'COMPANY'
+  return companyTaxCodePattern.test(normalizeTaxCode(data.buyer.taxCode))
+    ? 'COMPANY'
+    : 'INDIVIDUAL'
+}
+
+/**
+ * typeChangeNotice: nhắc khi đơn đã xuất đổi loại người mua (COMPANY <-> INDIVIDUAL). Cùng loại thì ''.
+ */
+export function typeChangeNotice(from: EInvoiceTab, to: EInvoiceTab) {
+  if (from === to) return ''
+  if (from === 'COMPANY')
+    return 'Đơn sẽ đổi từ hóa đơn có MST sang hóa đơn cá nhân; báo kế toán nếu đã lập hóa đơn.'
+  return 'Đơn sẽ đổi từ hóa đơn cá nhân sang hóa đơn có MST; báo kế toán nếu đã lập hóa đơn.'
+}
+
 /** Lý do khóa nút xuất HĐĐT khi đơn đang có yêu cầu điều chỉnh chưa áp dụng. */
 export const einvoiceOpenCorrectionReason =
   'Đơn đang có yêu cầu điều chỉnh chưa áp dụng. Xử lý xong yêu cầu đó rồi mới xuất HĐĐT.'
@@ -122,11 +230,16 @@ export function buildBuyerBody(
 
 /** saveResultMessage: câu thông báo sau khi lưu (counted=false: chỉ tải lại file) và câu cảnh báo (nếu có). */
 export function saveResultMessage(
-  saved: Pick<EInvoiceExport, 'counted' | 'warning'>,
+  saved: Pick<EInvoiceExport, 'counted' | 'warning'> & {
+    causes?: EInvoiceCause[]
+  },
 ) {
+  const typeChanged = !!saved.causes?.includes('TYPE_CHANGED')
   return {
     message: saved.counted
-      ? 'Đã lưu và tải file HĐĐT.'
+      ? typeChanged
+        ? 'Đã đổi loại người mua và tải file HĐĐT.'
+        : 'Đã lưu và tải file HĐĐT.'
       : 'Không có thông tin nào thay đổi, chỉ tải lại file.',
     warning: saved.warning,
   }
@@ -172,6 +285,7 @@ function dmyDate(value: string) {
  */
 export function consumerMoveNotice(
   batch: { id: number; dateFrom: string; dateTo: string } | null,
+  tab: EInvoiceTab = 'COMPANY',
 ) {
   const from = batch ? dmyDate(batch.dateFrom) : ''
   const to = batch ? dmyDate(batch.dateTo) : ''
@@ -181,7 +295,9 @@ export function consumerMoveNotice(
   return (
     'Đơn này đã nằm trong file khách lẻ' +
     where +
-    '. Lưu thì đơn chuyển sang hóa đơn có MST. Nếu kế toán đã lập hóa đơn khách lẻ cho đơn này, báo kế toán xử lý hóa đơn đó.'
+    '. Lưu thì đơn chuyển sang hóa đơn ' +
+    (tab === 'INDIVIDUAL' ? 'cá nhân ghi tên' : 'có MST') +
+    '. Nếu kế toán đã lập hóa đơn khách lẻ cho đơn này, báo kế toán xử lý hóa đơn đó.'
   )
 }
 

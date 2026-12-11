@@ -45,8 +45,8 @@ export type DepositExpiryChange = {
 /** Trạng thái xuất HĐĐT của đơn (chi tiết đơn); null với Staff và đơn chưa COMPLETED. */
 export type OrderEInvoice = {
   exported: boolean
-  /** COMPANY = có MST (đường A); CONSUMER = khách lẻ (đường B). */
-  buyerType: 'COMPANY' | 'CONSUMER' | null
+  /** COMPANY = có MST (đường A); INDIVIDUAL = cá nhân có tên, xuất riêng; CONSUMER = khách lẻ (đường B). */
+  buyerType: 'COMPANY' | 'CONSUMER' | 'INDIVIDUAL' | null
   exportCount: number
   /** ISO LocalDateTime */
   lastExportedAt: string | null
@@ -122,7 +122,13 @@ export type OrderDto = {
   deposit?: OrderDeposit | null
   /** null với Staff và đơn chưa COMPLETED. */
   einvoice?: OrderEInvoice | null
-  history: { action: string; actorName: string | null; occurredAt: string }[]
+  history: {
+    action: string
+    actorName: string | null
+    occurredAt: string
+    /** Loại người mua khi xuất HĐĐT riêng (EINVOICE_EXPORTED / EINVOICE_REEXPORTED); null ở bản ghi cũ. */
+    buyerType?: string | null
+  }[]
   /** BE #79: đơn này tách từ đơn nào ("Tách từ BH-xxx"). */
   splitFromOrderId?: number | null
   /** GVHD 24/11: đơn từng chờ hàng; ngày dự kiến có hàng (YYYY-MM-DD) nếu có. */
@@ -260,6 +266,7 @@ export function orderFromDto(dto: OrderDto): SalesOrder {
         at: h.occurredAt,
         by: h.actorName ?? '',
         text: h.action,
+        buyerType: h.buyerType ?? null,
       })) ?? [],
   }
 }
