@@ -16,9 +16,6 @@
   border-radius: 12px;
   background: #fff;
 }
-.owner-table-scroll {
-  overflow-x: auto;
-}
 .owner-panel table {
   width: 100%;
   border-collapse: collapse;

@@ -6,8 +6,16 @@ import { useSearchBox } from '../../shared/hooks/useSearchBox'
 import axiosClient from '../../shared/api/axiosClient'
 import FormDialog from '../../shared/ui/FormDialog'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
 import { inventoryError, useInventoryData } from '../inventory/api'
-import { InventoryNotice, Pagination } from '../inventory/components'
+import { InventoryNotice } from '../inventory/components'
 import type { Page } from '../inventory/types'
 import { LimitEditor } from './PricingRulesPage'
 import {
@@ -69,36 +77,41 @@ export default function PriceListPage() {
     )
   }
   return (
-    <main className="dashboard-content pricing-page">
+    <ListPage>
       {notice && (
         <p className="pricing-notice" role="status">
           {notice}
         </p>
       )}
-      <section className="pricing-card pricing-retail-list">
-        <div className="pricing-heading">
-          <h2>Giá bán lẻ toàn chuỗi</h2>
-          {owner && (
+      <ListCard
+        title="Giá bán lẻ toàn chuỗi"
+        className="pricing-retail-list"
+        actions={
+          owner ? (
             <div className="pricing-actions">
-              <button onClick={() => setLimit('DISCOUNT_THRESHOLD')}>
+              <button
+                type="button"
+                className="mf-btn mf-btn--secondary"
+                onClick={() => setLimit('DISCOUNT_THRESHOLD')}
+              >
                 Ngưỡng chiết khấu
               </button>
-              <button onClick={() => setLimit('MINIMUM_MARGIN')}>
+              <button
+                type="button"
+                className="mf-btn mf-btn--secondary"
+                onClick={() => setLimit('MINIMUM_MARGIN')}
+              >
                 Lãi (%)
               </button>
             </div>
-          )}
-        </div>
-        <div className="pricing-filters">
-          <label>
-            Tìm phụ tùng
-            <input
-              placeholder="Tên phụ tùng hoặc SKU"
-              {...search}
-            />
-          </label>
-          <div className="pricing-filter-choice">
-            <span>Nhóm hàng</span>
+          ) : undefined
+        }
+      >
+        <FilterBar>
+          <FilterField label="Tìm phụ tùng" grow>
+            <input placeholder="Tên phụ tùng hoặc SKU" {...search} />
+          </FilterField>
+          <FilterField as="div" label="Nhóm hàng">
             <SearchableFilter
               label="Nhóm hàng"
               value={params.get('categoryId') ?? ''}
@@ -111,9 +124,8 @@ export default function PriceListPage() {
               ]}
               onChange={(value) => filter('categoryId', value)}
             />
-          </div>
-          <div className="pricing-filter-choice">
-            <span>Trạng thái</span>
+          </FilterField>
+          <FilterField as="div" label="Trạng thái">
             <SearchableFilter
               label="Trạng thái"
               value={params.get('status') ?? 'ACTIVE'}
@@ -124,9 +136,9 @@ export default function PriceListPage() {
               ]}
               onChange={(value) => filter('status', value)}
             />
-          </div>
+          </FilterField>
           {edit && (
-            <label className="pricing-check">
+            <label className="mf-filter-check">
               <input
                 type="checkbox"
                 checked={diff}
@@ -135,7 +147,7 @@ export default function PriceListPage() {
               Chỉ mã có giá gợi ý khác giá hiện hành
             </label>
           )}
-        </div>
+        </FilterBar>
         <InventoryNotice
           loading={prices.loading}
           error={prices.error || cats.error}
@@ -143,21 +155,27 @@ export default function PriceListPage() {
         {diff && (
           <p className="pricing-note">
             Đang lọc phụ tùng có giá gợi ý khác giá hiện hành.{' '}
-            <button onClick={() => filter('diff', '0')}>Xem cả bảng giá</button>
+            <button
+              type="button"
+              className="mf-btn mf-btn--sm mf-btn--secondary"
+              onClick={() => filter('diff', '0')}
+            >
+              Xem cả bảng giá
+            </button>
           </p>
         )}
-        <div className="pricing-table">
-          <table>
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 <th>Phụ tùng</th>
                 <th>Nhóm</th>
-                <th>Giá bán lẻ</th>
-                {owner && <th>Giá nhập gần nhất</th>}
+                <th className="mf-num">Giá bán lẻ</th>
+                {owner && <th className="mf-num">Giá nhập gần nhất</th>}
                 {edit && (
                   <>
-                    <th>Giá gợi ý</th>
-                    <th>Chênh lệch</th>
+                    <th className="mf-num">Giá gợi ý</th>
+                    <th className="mf-num">Chênh lệch</th>
                   </>
                 )}
                 <th>Thao tác</th>
@@ -179,17 +197,19 @@ export default function PriceListPage() {
                       </small>
                     </td>
                     <td>{r.categoryName ?? '—'}</td>
-                    <td>
-                      <strong>{money(r.currentPrice)}</strong>
-                      {r.scheduledPrice != null && (
-                        <small className="pricing-badge">
-                          Sắp đổi {money(r.scheduledPrice)} từ{' '}
-                          {date(r.scheduledFrom)}
-                        </small>
-                      )}
+                    <td className="mf-num">
+                      <div className="mf-badges">
+                        <strong>{money(r.currentPrice)}</strong>
+                        {r.scheduledPrice != null && (
+                          <StatusBadge tone="info">
+                            Sắp đổi {money(r.scheduledPrice)} từ{' '}
+                            {date(r.scheduledFrom)}
+                          </StatusBadge>
+                        )}
+                      </div>
                     </td>
                     {owner && (
-                      <td>
+                      <td className="mf-num">
                         {money(r.purchaseBasis?.latestPurchasePrice)}
                         {r.purchaseBasis && (
                           <small>
@@ -201,14 +221,14 @@ export default function PriceListPage() {
                     )}
                     {edit && (
                       <>
-                        <td>
+                        <td className="mf-num">
                           {r.suggestedPrice == null
                             ? 'Chưa có gợi ý'
                             : suggested == null
                               ? 'Bằng giá hiện hành'
                               : money(suggested)}
                         </td>
-                        <td>
+                        <td className="mf-num">
                           {suggested != null && r.currentPrice ? (
                             <span
                               className={
@@ -260,21 +280,30 @@ export default function PriceListPage() {
                   </tr>
                 )
               })}
+              {prices.data && !prices.data.items.length && (
+                <tr>
+                  <td
+                    colSpan={4 + (owner ? 1 : 0) + (edit ? 2 : 0)}
+                    className="mf-table-empty"
+                  >
+                    {diff
+                      ? 'Không có phụ tùng có giá gợi ý khác giá hiện hành.'
+                      : 'Không có phụ tùng phù hợp.'}
+                    {diff && (
+                      <button
+                        type="button"
+                        className="mf-btn mf-btn--sm mf-btn--secondary"
+                        onClick={() => filter('diff', '0')}
+                      >
+                        Xem cả bảng giá
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-        {prices.data && !prices.data.items.length && (
-          <div className="pricing-empty">
-            {diff
-              ? 'Không có phụ tùng có giá gợi ý khác giá hiện hành.'
-              : 'Không có phụ tùng phù hợp.'}
-            {diff && (
-              <button onClick={() => filter('diff', '0')}>
-                Xem cả bảng giá
-              </button>
-            )}
-          </div>
-        )}
         <Pagination
           total={prices.data?.totalItems ?? 0}
           page={page}
@@ -287,7 +316,7 @@ export default function PriceListPage() {
             })
           }
         />
-      </section>
+      </ListCard>
       {selected?.mode === 'history' && (
         <PriceHistory
           row={selected.row}
@@ -316,7 +345,7 @@ export default function PriceListPage() {
           }}
         />
       )}
-    </main>
+    </ListPage>
   )
 }
 function PriceHistory({ row, onClose }: { row: Price; onClose: () => void }) {

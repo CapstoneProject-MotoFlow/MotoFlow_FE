@@ -45,63 +45,10 @@
   align-items: start;
   gap: 18px;
 }
-.taxr-panel {
-  min-width: 0;
-  border: 1px solid #e4e7ec;
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
-}
-.taxr-panel > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid #eef1f5;
-}
-.taxr-panel h2 {
-  margin: 0;
-  color: #101828;
-  font-size: 17px;
-  font-weight: 600;
-}
 .taxr-panel-body {
   display: grid;
   gap: 16px;
   padding: 18px 20px;
-}
-.taxr-scheduled-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
-  background: #eff8ff;
-  color: #175cd3;
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.taxr-state {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.taxr-state--active {
-  background: #ecfdf3;
-  color: #067647;
-}
-.taxr-state--scheduled {
-  background: #eff8ff;
-  color: #175cd3;
-}
-.taxr-state--superseded {
-  background: #f2f4f7;
-  color: #475467;
 }
 .taxr-facts {
   display: grid;
@@ -148,35 +95,12 @@
   width: 100%;
   overflow-x: auto;
 }
-.taxr-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.taxr-table th {
-  padding: 10px 12px;
-  background: #f8fafc;
-  color: #475467;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: left;
-  border-bottom: 1px solid #eaecf0;
-  white-space: nowrap;
-}
-.taxr-table td {
-  padding: 10px 12px;
-  color: #101828;
-  border-bottom: 1px solid #eef1f5;
-  vertical-align: top;
-}
-.taxr-table :is(th, td):first-child,
+.taxr-page .mf-table :is(th, td):first-child,
 .taxr-band-table :is(th, td):first-child {
   width: 1%;
   white-space: nowrap;
 }
-.taxr-table .taxr-num {
-  text-align: right;
+.taxr-page .mf-table .taxr-num {
   white-space: nowrap;
 }
 .taxr-form {

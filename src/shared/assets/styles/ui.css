@@ -357,45 +357,6 @@ input::placeholder {
 .admin-dashboard .change-badge {
   line-height: 1.5;
 }
-.admin-dashboard .pagination-controls button,
-.admin-dashboard .pagination-controls > span {
-  min-width: 44px;
-  min-height: 44px;
-}
-.pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.pagination-controls button {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 0;
-  border-radius: 7px;
-  color: #586780;
-  background: transparent;
-  font-size: 1.3125rem;
-  cursor: pointer;
-}
-.pagination-controls button:hover:not(:disabled) {
-  background: #f2f4f8;
-}
-.pagination-controls button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.pagination-controls > span {
-  display: grid;
-  width: 29px;
-  height: 29px;
-  place-items: center;
-  border-radius: 7px;
-  color: #fff;
-  background: #4b5eff;
-  font-weight: 600;
-}
 .dashboard-greeting {
   margin: 0 0 20px;
   color: #182740;
@@ -1139,9 +1100,6 @@ input[type='checkbox'] {
       .mf-pagination button,
       .tf-pagination button,
       .receiving-pagination button,
-      .accounts-pagination button,
-      .parts-pagination button,
-      .report-pagination button,
       .sd-pagination button,
       .mf-btn,
       .secondary-button,
@@ -1157,10 +1115,7 @@ input[type='checkbox'] {
       .stock-pagination button,
       .mf-pagination button,
       .tf-pagination button,
-      .receiving-pagination button,
-      .accounts-pagination button,
-      .parts-pagination button,
-      .report-pagination button
+      .receiving-pagination button
     ) {
     min-width: 44px;
   }

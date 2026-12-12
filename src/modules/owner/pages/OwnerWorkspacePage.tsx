@@ -14,6 +14,18 @@ import { searchProducts } from '../../catalog/api/searchProducts'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
+import {
+  ListPage,
+  ListCard,
+  FilterBar,
+  FilterField,
+  StatusBadge,
+  Pagination,
+} from '../../../shared/ui/list'
+import {
+  activeStatusTones,
+  statusTone,
+} from '../../../shared/labels/statusTones'
 
 import type { DashboardProduct } from '../../dashboard/types/dashboardTypes'
 import '../owner.css'
@@ -129,33 +141,36 @@ export default function OwnerWorkspacePage({
     setPage(0)
   }
   return (
-    <main className="dashboard-content owner-content parts-page">
-      <section className="owner-panel">
-        <header className="parts-panel-heading">
-          <h2>{inventory ? 'Tra cứu tồn kho' : 'Tìm phụ tùng'}</h2>
-          {!inventory && (
+    <ListPage>
+      <ListCard
+        title={inventory ? 'Tra cứu tồn kho' : 'Tìm phụ tùng'}
+        actions={
+          !inventory && (
             <button
-              className="ui-confirm-button"
+              className="mf-btn mf-btn--primary"
               onClick={() => {
                 navigate('/owner/products/new')
               }}
             >
               ＋ Thêm phụ tùng
             </button>
-          )}
-        </header>
-        <div className="parts-filters">
-          <input
-            aria-label="Tìm phụ tùng"
-            placeholder="Tìm theo tên, SKU hoặc mã OEM"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value)
-              setPage(0)
-            }}
-          />
-          <div className="parts-filter-row">
-            {inventory && (
+          )
+        }
+      >
+        <FilterBar>
+          <FilterField label="Tìm phụ tùng" grow>
+            <input
+              aria-label="Tìm phụ tùng"
+              placeholder="Tìm theo tên, SKU hoặc mã OEM"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value)
+                setPage(0)
+              }}
+            />
+          </FilterField>
+          {inventory && (
+            <FilterField label="Cửa hàng">
               <select
                 aria-label="Cửa hàng"
                 value={filters.storeId}
@@ -171,33 +186,37 @@ export default function OwnerWorkspacePage({
                   </option>
                 ))}
               </select>
-            )}
-            <ProductFacetFilters
-              categories={categories}
-              models={models}
-              vehicle={vehicleText}
-              category={categoryText}
-              model={modelText}
-              onVehicle={(value) => {
-                setVehicleText(value)
-                setCategoryText('')
-                setPage(0)
-              }}
-              onCategory={(value) => {
-                setCategoryText(value)
-                setPage(0)
-              }}
-              onModel={(value) => {
-                setModelText(value)
-                setPage(0)
-              }}
-            />
+            </FilterField>
+          )}
+          <ProductFacetFilters
+            categories={categories}
+            models={models}
+            vehicle={vehicleText}
+            category={categoryText}
+            model={modelText}
+            onVehicle={(value) => {
+              setVehicleText(value)
+              setCategoryText('')
+              setPage(0)
+            }}
+            onCategory={(value) => {
+              setCategoryText(value)
+              setPage(0)
+            }}
+            onModel={(value) => {
+              setModelText(value)
+              setPage(0)
+            }}
+          />
+          <FilterField label="Nhà sản xuất">
             <input
               aria-label="Nhà sản xuất"
               placeholder="Nhà sản xuất"
               value={filters.brand}
               onChange={(e) => filter('brand', e.target.value)}
             />
+          </FilterField>
+          <FilterField label="Trạng thái">
             <select
               aria-label="Trạng thái"
               value={filters.status}
@@ -207,26 +226,26 @@ export default function OwnerWorkspacePage({
               <option value="ACTIVE">Đang kinh doanh</option>
               <option value="DISCONTINUED">Ngừng kinh doanh</option>
             </select>
-            {inventory && (
-              <label>
-                <input
-                  type="checkbox"
-                  disabled={!filters.storeId}
-                  checked={filters.inStockOnly}
-                  onChange={(e) => filter('inStockOnly', e.target.checked)}
-                />{' '}
-                Chỉ hiện hàng còn bán được
-              </label>
-            )}
-          </div>
-          <p className="parts-count" aria-live="polite">
-            {loading
-              ? 'Đang tìm…'
-              : data.filterPending
-                ? 'Chọn một gợi ý trong danh sách để lọc'
-                : `Tìm thấy ${data.totalItems} phụ tùng`}
-          </p>
-        </div>
+          </FilterField>
+          {inventory && (
+            <label className="mf-filter-check">
+              <input
+                type="checkbox"
+                disabled={!filters.storeId}
+                checked={filters.inStockOnly}
+                onChange={(e) => filter('inStockOnly', e.target.checked)}
+              />{' '}
+              Chỉ hiện hàng còn bán được
+            </label>
+          )}
+        </FilterBar>
+        <p className="parts-count" aria-live="polite">
+          {loading
+            ? 'Đang tìm…'
+            : data.filterPending
+              ? 'Chọn một gợi ý trong danh sách để lọc'
+              : `Tìm thấy ${data.totalItems} phụ tùng`}
+        </p>
         {error ? (
           <div className="empty-state" role="alert">
             {error}{' '}
@@ -236,15 +255,15 @@ export default function OwnerWorkspacePage({
           <p className="empty-state">Đang tải phụ tùng…</p>
         ) : (
           <>
-            <div className="owner-table-scroll">
-              <table>
+            <div className="mf-table-scroll">
+              <table className="mf-table">
                 <thead>
                   <tr>
                     <th>Phụ tùng</th>
                     <th>Nhóm</th>
                     <th>Nhà sản xuất</th>
-                    <th>Giá lẻ chuẩn</th>
-                    {inventory && <th>Có thể bán</th>}
+                    <th className="mf-num">Giá lẻ chuẩn</th>
+                    {inventory && <th className="mf-num">Có thể bán</th>}
                     <th>Trạng thái</th>
                     {!inventory && <th>Thao tác</th>}
                   </tr>
@@ -260,29 +279,26 @@ export default function OwnerWorkspacePage({
                       </td>
                       <td>{item.categoryName}</td>
                       <td>{item.brand}</td>
-                      <td className="parts-number">
+                      <td className="mf-num">
                         {item.retailPrice == null
                           ? '—'
                           : item.retailPrice.toLocaleString('vi-VN') + ' ₫'}
                       </td>
                       {inventory && (
-                        <td className="parts-number">
+                        <td className="mf-num">
                           {item.availableQty == null
                             ? '—'
                             : `${item.availableQty.toLocaleString('vi-VN')} ${item.baseUnit}`}
                         </td>
                       )}
                       <td>
-                        <span
-                          className={
-                            'parts-status ' +
-                            (item.status === 'ACTIVE' ? '' : 'inactive')
-                          }
+                        <StatusBadge
+                          tone={statusTone(activeStatusTones, item.status)}
                         >
                           {item.status === 'ACTIVE'
                             ? 'Đang kinh doanh'
                             : 'Ngừng kinh doanh'}
-                        </span>
+                        </StatusBadge>
                       </td>
                       {!inventory && (
                         <td>
@@ -297,34 +313,28 @@ export default function OwnerWorkspacePage({
                       )}
                     </tr>
                   ))}
+                  {!data.items.length && (
+                    <tr>
+                      <td colSpan={6} className="mf-table-empty">
+                        {data.filterPending
+                          ? 'Chọn một gợi ý trong danh sách để lọc'
+                          : 'Không tìm thấy phụ tùng phù hợp.'}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
-            {!data.items.length && (
-              <p className="empty-state">
-                {data.filterPending
-                  ? 'Chọn một gợi ý trong danh sách để lọc'
-                  : 'Không tìm thấy phụ tùng phù hợp.'}
-              </p>
-            )}
-            <footer className="parts-pagination">
-              <button disabled={!page} onClick={() => setPage((x) => x - 1)}>
-                Trang trước
-              </button>
-              <span>
-                Trang {page + 1} /{' '}
-                {Math.max(1, Math.ceil(data.totalItems / 20))}
-              </span>
-              <button
-                disabled={(page + 1) * 20 >= data.totalItems}
-                onClick={() => setPage((x) => x + 1)}
-              >
-                Trang sau
-              </button>
-            </footer>
+            <Pagination
+              total={data.totalItems}
+              page={page}
+              size={20}
+              loading={loading}
+              onPage={setPage}
+            />
           </>
         )}
-      </section>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }

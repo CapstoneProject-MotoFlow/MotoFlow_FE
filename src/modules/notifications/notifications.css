@@ -26,46 +26,6 @@
   color: inherit;
   text-decoration: none;
 }
-.notifications-panel {
-  background: white;
-  border: 1px solid #dfe5ed;
-  border-radius: 13px;
-  overflow: hidden;
-  max-width: 850px;
-}
-.notifications-panel > header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
-  border-bottom: 1px solid #edf0f4;
-}
-.notifications-panel h2 {
-  font-size: 16px;
-  margin: 0;
-}
-.notifications-panel button {
-  font: inherit;
-  font-size: 12px;
-  border: 1px solid #d0d8e5;
-  border-radius: 5px;
-  padding: 8px 10px;
-  background: white;
-  color: inherit;
-}
-.notifications-panel button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.notifications-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 20px;
-  flex-wrap: wrap;
-}
 .notifications-tabs {
   display: flex;
   background: #f1f3f7;
@@ -82,13 +42,6 @@
 .notifications-tabs button[aria-pressed='true'] {
   background: white;
   color: #4b5eff;
-}
-.notifications-toolbar label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: #526681;
 }
 .notifications-list {
   list-style: none;
@@ -140,14 +93,6 @@
   background: #4b5eff;
   flex-shrink: 0;
   margin-top: 7px;
-}
-.notifications-panel > footer {
-  font-size: 11px;
-  color: #74849a;
-  line-height: 1.7;
-  text-align: center;
-  padding: 14px 20px;
-  border-top: 1px solid #edf0f4;
 }
 .notifications-empty {
   padding: 40px;
@@ -231,17 +176,11 @@
     align-items: start;
     flex-direction: column;
   }
-  .notifications-panel > header {
-    flex-wrap: wrap;
-  }
 }
 .notifications-page {
   width: min(100%, 1100px);
   margin: 0 auto;
   padding-top: 0;
-}
-.notifications-panel {
-  max-width: none;
 }
 .notifications-list li.is-read {
   background: white;
@@ -275,8 +214,11 @@
 .notifications-list .notification-item-controls > div {
   justify-content: flex-end;
 }
-.notification-item-controls button,
+/* Nút trong popup chuông giữ cỡ gọn; trên trang Thông báo các nút theo cỡ nút trong dòng của bộ dùng chung
+   (.mf-row-actions trong ui.css). Selector đủ mạnh để thắng rule đó. */
+.notification-popover-list .notification-item-controls .mf-btn.mf-btn,
 .notification-popover-list > p button {
+  min-height: 0;
   font: inherit;
   font-size: 11px;
   border: 1px solid #d0d5dd;
@@ -286,7 +228,7 @@
   color: #344054;
   cursor: pointer;
 }
-.notification-item-controls button:disabled {
+.notification-popover-list .notification-item-controls .mf-btn.mf-btn:disabled {
   opacity: 0.5;
   cursor: wait;
 }
@@ -298,30 +240,11 @@
 .notification-error {
   padding: 12px 20px;
 }
-.notifications-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.notifications-pagination > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.notifications-pagination button {
-  min-width: 32px;
-}
 .notification-popover-list > p button {
   margin-top: 8px;
 }
 .notification-popover-list .notification-item-controls {
   margin-top: 8px;
-}
-.notifications-toolbar > strong {
-  font-size: 13px;
-  color: #344054;
 }
 @media (max-width: 520px) {
   .notifications-empty {
@@ -333,10 +256,6 @@
   .notifications-row-content {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-  }
-  .notifications-panel > header,
-  .notifications-toolbar {
-    padding: 14px;
   }
   .notification-popover {
     position: fixed;

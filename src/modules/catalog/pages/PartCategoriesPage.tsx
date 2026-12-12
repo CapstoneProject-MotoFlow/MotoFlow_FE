@@ -8,11 +8,21 @@ import ConfirmDialog from '../../../shared/ui/ConfirmDialog'
 import { useEffect, useState, type FormEvent } from 'react'
 import axiosClient from '../../../shared/api/axiosClient'
 import FormDialog from '../../../shared/ui/FormDialog'
-import Icon from '../../../shared/ui/Icon'
 import { apiMessage } from '../../suppliers/supplierService'
-import SegmentTabs from '../../../shared/ui/SegmentTabs'
 import './part-categories.css'
 import { matchesSearch } from '../../../shared/utils/searchText'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  StatusBadge,
+} from '../../../shared/ui/list'
+import SegmentTabs from '../../../shared/ui/SegmentTabs'
+import {
+  activeStatusTones,
+  statusTone,
+} from '../../../shared/labels/statusTones'
 type Category = {
   id: number
   categoryName: string
@@ -140,39 +150,41 @@ export default function PartCategoriesPage() {
     ]
   }
   return (
-    <main className="dashboard-content category-page">
-      <section className="category-panel">
-        <header>
-          <h2>Nhóm phụ tùng theo loại xe</h2>
-          <button className="category-primary" onClick={() => launch(null)}>
+    <ListPage>
+      <ListCard
+        title="Nhóm phụ tùng theo loại xe"
+        actions={
+          <button
+            className="mf-btn mf-btn--primary"
+            onClick={() => launch(null)}
+          >
             ＋ Thêm nhóm phụ tùng
           </button>
-        </header>
-        <div className="category-tools">
-          <SegmentTabs
-            className="category-tabs"
-            label="Lọc theo loại xe"
-            tabs={[['', 'Tất cả'], ...Object.entries(types)].map(
-              ([key, label]) => ({
-                value: key,
-                label,
-                count: all.filter((row) => !key || row.vehicleType === key)
-                  .length,
-              }),
-            )}
-            value={tab}
-            onChange={setTab}
-          />
-          <label className="category-search">
-            <Icon name="search" />
+        }
+      >
+        <SegmentTabs
+          label="Lọc theo loại xe"
+          value={tab}
+          tabs={[['', 'Tất cả'], ...Object.entries(types)].map(
+            ([key, label]) => ({
+              value: key,
+              label,
+              count: all.filter((row) => !key || row.vehicleType === key)
+                .length,
+            }),
+          )}
+          onChange={setTab}
+        />
+        <FilterBar>
+          <FilterField label="Tìm nhóm phụ tùng" grow>
             <input
               placeholder="Tìm tên nhóm hoặc nhóm con"
               aria-label="Tìm nhóm phụ tùng"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-          </label>
-        </div>
+          </FilterField>
+        </FilterBar>
         {error && (
           <p className="category-message" role="alert">
             {error}
@@ -182,13 +194,13 @@ export default function PartCategoriesPage() {
         {loading ? (
           <p className="category-message">Đang tải nhóm phụ tùng…</p>
         ) : (
-          <div className="category-table">
-            <table>
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead>
                 <tr>
                   <th>Tên nhóm</th>
                   <th>Loại xe</th>
-                  <th className="category-count">Số phụ tùng</th>
+                  <th className="category-count mf-num">Số phụ tùng</th>
                   <th>Trạng thái</th>
                   <th className="category-actions">Thao tác</th>
                 </tr>
@@ -222,16 +234,20 @@ export default function PartCategoriesPage() {
                       />
                     )
                   })}
+                {!rows.filter(
+                  (row) => (!tab || row.vehicleType === tab) && matches(row),
+                ).length && (
+                  <tr>
+                    <td colSpan={5} className="mf-table-empty">
+                      Không tìm thấy nhóm phù hợp.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
-            {!rows.filter(
-              (row) => (!tab || row.vehicleType === tab) && matches(row),
-            ).length && (
-              <p className="category-message">Không tìm thấy nhóm phù hợp.</p>
-            )}
           </div>
         )}
-      </section>
+      </ListCard>
       {editing !== undefined && (
         <FormDialog
           busy={busy}
@@ -346,7 +362,7 @@ export default function PartCategoriesPage() {
           }
         />
       )}
-    </main>
+    </ListPage>
   )
 }
 /** CategoryRow: Hiển thị một dòng nhóm phụ tùng, nút mở nhóm con và các thao tác quản lý. */
@@ -406,15 +422,11 @@ function CategoryRow({
         </div>
       </td>
       <td>{types[row.vehicleType] || row.vehicleType}</td>
-      <td className="category-count">{count ?? '—'}</td>
+      <td className="category-count mf-num">{count ?? '—'}</td>
       <td>
-        <span
-          className={
-            'category-status ' + (row.status === 'ACTIVE' ? 'active' : '')
-          }
-        >
+        <StatusBadge tone={statusTone(activeStatusTones, row.status)}>
           {row.status === 'ACTIVE' ? 'Đang dùng' : 'Ngừng dùng'}
-        </span>
+        </StatusBadge>
       </td>
       <td className="category-actions">
         <div className="mf-row-actions">

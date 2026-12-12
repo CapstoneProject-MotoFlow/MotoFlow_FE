@@ -6,26 +6,6 @@
   width: 16px;
   height: 16px;
 }
-.sr-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 24px;
-  padding: 18px 20px;
-  border: 1px solid #e4e7ec;
-  border-radius: 14px;
-  background: #fff;
-}
-.sr-field {
-  display: grid;
-  gap: 8px;
-  color: #344054;
-  font-size: 14px;
-}
-.sr-field > span {
-  font-weight: 500;
-}
-.sr-field select,
 .sr-range input {
   box-sizing: border-box;
   height: 40px;
@@ -35,9 +15,6 @@
   background: #fff;
   color: #1d2939;
   font: inherit;
-}
-.sr-field select {
-  min-width: 150px;
 }
 .sr-range {
   display: flex;
@@ -58,29 +35,6 @@
   color: #1d2939;
   font-weight: 500;
 }
-.sr-toggle {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 9px;
-  background: #f2f4f7;
-}
-.sr-toggle button {
-  min-height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #475467;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.sr-toggle button[aria-pressed='true'] {
-  background: #fff;
-  color: #1d2939;
-  box-shadow: 0 1px 3px #1018281a;
-}
 .sr-summary {
   display: flex;
   flex-wrap: wrap;
@@ -97,14 +51,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-.sr-badge {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #fff4e5;
-  color: #b54708;
-  font-size: 12px;
-  font-weight: 600;
 }
 .sr-kpis {
   display: grid;
@@ -193,25 +139,6 @@
   grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
   align-items: start;
   gap: 20px;
-}
-.sr-panel {
-  min-width: 0;
-  border: 1px solid #e4e7ec;
-  border-radius: 14px;
-  background: #fff;
-}
-.sr-panel > header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 18px 20px;
-  border-bottom: 1px solid #eef1f5;
-}
-.sr-panel h2 {
-  margin: 0;
-  color: #101828;
-  font-size: 17px;
-  font-weight: 600;
 }
 .sr-panel-body {
   padding: 20px;
@@ -355,33 +282,12 @@
 .sr-link:hover {
   text-decoration: underline;
 }
-.sr-table-wrap {
-  overflow-x: auto;
-}
+/* Bảng báo cáo dùng .mf-table (ô, tiêu đề, căn phải bằng .mf-num); ở đây chỉ thêm số canh đều và không xuống dòng. */
 .sr-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.sr-table th {
-  padding: 12px 14px;
-  background: #f9fafb;
-  color: #475467;
-  font-size: 12.5px;
-  font-weight: 500;
-  text-align: right;
-  white-space: nowrap;
-}
 .sr-table td {
-  padding: 13px 14px;
-  border-top: 1px solid #eef1f5;
-  color: #1d2939;
-  text-align: right;
   white-space: nowrap;
-}
-.sr-table :is(th, td):first-child {
-  text-align: left;
 }
 .sr-table td small {
   margin-left: 2px;
@@ -475,9 +381,9 @@
       .admin-sidebar,
       .dashboard-header,
       .mf-page-header-side,
-      .sr-filters,
-      .sr-link,
-      .sr-report-tabs
+      .mf-filters,
+      .mf-tabs,
+      .sr-link
     ) {
     display: none !important;
   }
@@ -493,50 +399,19 @@
     width: auto;
     padding: 0;
   }
-  .sales-report-page :is(.sr-panel, .sr-kpis, tr) {
+  .sales-report-page :is(.mf-list-card, .sr-kpis, tr) {
     break-inside: avoid;
   }
-  .sr-table-wrap {
+  .sales-report-page .mf-table-scroll {
     overflow: visible;
   }
 }
 
 /* Tab HĐĐT theo ngày (dưới tiêu đề): tái dùng .report-inventory-tabs, bỏ lề để thẳng hàng với nội dung trang. */
-.sales-report-page .sr-report-tabs {
-  margin: 0;
-  align-self: flex-start;
-}
 .einv-note {
   margin: -8px 0 0;
   color: #667085;
   font-size: 13px;
-}
-.einv-toolbar {
-  justify-content: space-between;
-}
-.einv-toolbar h2 {
-  flex: 1;
-}
-.einv-toolbar .mf-btn svg {
-  width: 16px;
-  height: 16px;
-}
-.einv-flag {
-  display: inline-block;
-  margin: 2px 4px 2px 0;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.einv-flag--warn {
-  background: #fff4e5;
-  color: #b54708;
-}
-.einv-flag--alert {
-  background: #fef3f2;
-  color: #b42318;
 }
 /* Bảng HĐĐT: 11 cột khi xem toàn chuỗi nên nén lề và độ rộng tối thiểu để vừa màn laptop/desktop mà không bị cắt
    cột Cảnh báo; chỉ cuộn ngang trên màn hẹp. */
@@ -604,35 +479,11 @@
   background: #fef3f2;
   color: #b42318;
 }
-/* Nút dạng liên kết trong ô bảng (đợt, xuất lại đơn). */
-.report-table-wrap .einv-table .einv-link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #465fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
+/* Cột tick chọn đơn gom đợt: hẹp, căn giữa theo chiều dọc; không áp độ rộng tối thiểu 150px của cột đầu
+   trong bảng dùng chung (list.css). */
+.mf-list-card > .mf-table-scroll > .einv-table > tbody > tr > td.einv-check.einv-check {
+  min-width: 0;
 }
-.report-table-wrap .einv-table .einv-link-button:disabled {
-  color: #98a2b3;
-  cursor: default;
-}
-/* Cột Cảnh báo: các nhãn và nút xếp dọc, cho phép nhãn dài xuống dòng khi hẹp để tránh bị cắt mép phải. */
-.einv-warnings {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.einv-warnings .einv-flag {
-  margin: 0;
-  white-space: normal;
-  line-height: 1.3;
-}
-
-/* Cột tick chọn đơn gom đợt: hẹp, căn giữa theo chiều dọc. */
 .report-table-wrap .einv-table .einv-check {
   width: 28px;
   padding-right: 0;
@@ -641,33 +492,4 @@
 .report-table-wrap .einv-table .einv-check input {
   margin: 0;
   vertical-align: middle;
-}
-/* Cột Trạng thái: nhãn và số đợt xếp dọc, cột chỉ rộng bằng phần tử rộng nhất. */
-.einv-status-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.einv-status {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.einv-status--done {
-  background: #ecfdf3;
-  color: #067647;
-}
-.einv-status--todo {
-  background: #f2f4f7;
-  color: #475467;
-}
-/* Đơn 0 đ chưa xuất: không phải việc còn tồn, nên không có nền. */
-.einv-status--none {
-  padding-left: 0;
-  font-weight: 500;
-  color: #98a2b3;
 }

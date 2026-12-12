@@ -33,6 +33,8 @@ import {
   type TaxRulesResponse,
   type TaxRuleState,
 } from '../taxRules'
+import { ListCard, ListPage, StatusBadge } from '../../../shared/ui/list'
+import { ruleStateTones, statusTone } from '../../../shared/labels/statusTones'
 import '../admin.css'
 import '../tax-rules.css'
 
@@ -200,7 +202,7 @@ export default function AdminTaxRulesPage() {
     : { scheduled: null, today: null }
 
   return (
-    <main className="dashboard-content taxr-page">
+    <ListPage className="taxr-page">
       <PageHeader title="Quy tắc thuế" />
 
       <p className="taxr-limitation">{TAX_RULES_LIMITATION_NOTE}</p>
@@ -227,15 +229,16 @@ export default function AdminTaxRulesPage() {
       ) : (
         <>
           <div className="taxr-grid">
-            <section className="taxr-panel" aria-label="Quy tắc đang áp dụng">
-              <header>
-                <h2>Đang áp dụng</h2>
-                {scheduled && (
-                  <span className="taxr-scheduled-badge">
+            <ListCard
+              title="Đang áp dụng"
+              actions={
+                scheduled && (
+                  <StatusBadge tone={statusTone(ruleStateTones, 'SCHEDULED')}>
                     Sắp áp dụng từ {formatRuleDate(scheduled.effectiveFrom)}
-                  </span>
-                )}
-              </header>
+                  </StatusBadge>
+                )
+              }
+            >
               <div className="taxr-panel-body">
                 {data?.current ? (
                   <>
@@ -273,13 +276,13 @@ export default function AdminTaxRulesPage() {
                         {data.current.note ? ` · ${data.current.note}` : ''}
                       </p>
                     )}
-                    <div className="taxr-table-wrap">
-                      <table className="taxr-table">
+                    <div className="mf-table-scroll">
+                      <table className="mf-table">
                         <thead>
                           <tr>
                             <th>Bậc</th>
                             <th>Mức doanh thu năm</th>
-                            <th className="taxr-num">Thuế suất TNCN</th>
+                            <th className="taxr-num mf-num">Thuế suất TNCN</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -289,7 +292,7 @@ export default function AdminTaxRulesPage() {
                               <td>
                                 {bandRangeLabel(data.current!.pitBands, index)}
                               </td>
-                              <td className="taxr-num">
+                              <td className="taxr-num mf-num">
                                 {formatRulePercent(band.rate)}
                               </td>
                             </tr>
@@ -318,12 +321,9 @@ export default function AdminTaxRulesPage() {
                   </div>
                 )}
               </div>
-            </section>
+            </ListCard>
 
-            <section className="taxr-panel" aria-label="Cập nhật quy tắc mới">
-              <header>
-                <h2>Cập nhật quy tắc mới</h2>
-              </header>
+            <ListCard title="Cập nhật quy tắc mới">
               <div className="taxr-panel-body">
                 <form className="taxr-form" noValidate onSubmit={handleSubmit}>
                   <div className="taxr-form-grid">
@@ -538,14 +538,15 @@ export default function AdminTaxRulesPage() {
                   </div>
                 </form>
               </div>
-            </section>
+            </ListCard>
           </div>
 
-          <section className="taxr-panel" aria-label="Lịch sử quy tắc thuế">
-            <header>
-              <h2>Lịch sử quy tắc thuế</h2>
+          <ListCard
+            title="Lịch sử quy tắc thuế"
+            actions={
               <span className="taxr-meta">{history.length} bản ghi</span>
-            </header>
+            }
+          >
             {history.length === 0 ? (
               <div className="taxr-panel-body">
                 <p className="taxr-meta">
@@ -554,15 +555,15 @@ export default function AdminTaxRulesPage() {
               </div>
             ) : (
               <>
-                <div className="taxr-table-wrap">
-                  <table className="taxr-table taxr-history-table">
+                <div className="mf-table-scroll">
+                  <table className="mf-table taxr-history-table">
                     <thead>
                       <tr>
                         <th>Ngày áp dụng</th>
-                        <th className="taxr-num">VAT</th>
-                        <th className="taxr-num">TNCN tạm nộp</th>
-                        <th className="taxr-num">Miễn thuế</th>
-                        <th className="taxr-num">Khai tháng</th>
+                        <th className="taxr-num mf-num">VAT</th>
+                        <th className="taxr-num mf-num">TNCN tạm nộp</th>
+                        <th className="taxr-num mf-num">Miễn thuế</th>
+                        <th className="taxr-num mf-num">Khai tháng</th>
                         <th>Biểu bậc TNCN</th>
                         <th>Người đặt</th>
                         <th>Ghi chú</th>
@@ -576,23 +577,25 @@ export default function AdminTaxRulesPage() {
                               <strong>
                                 {formatRuleDate(item.effectiveFrom)}
                               </strong>
-                              <span
-                                className={`taxr-state taxr-state--${item.state.toLowerCase()}`}
-                              >
-                                {RULE_STATE_LABELS[item.state]}
-                              </span>
+                              <div className="mf-badges">
+                                <StatusBadge
+                                  tone={statusTone(ruleStateTones, item.state)}
+                                >
+                                  {RULE_STATE_LABELS[item.state]}
+                                </StatusBadge>
+                              </div>
                             </div>
                           </td>
-                          <td className="taxr-num">
+                          <td className="taxr-num mf-num">
                             {formatRulePercent(item.vatRate)}
                           </td>
-                          <td className="taxr-num">
+                          <td className="taxr-num mf-num">
                             {formatRulePercent(item.pitPrepayRate)}
                           </td>
-                          <td className="taxr-num">
+                          <td className="taxr-num mf-num">
                             {formatRuleMoney(item.exemptLimit)}
                           </td>
-                          <td className="taxr-num">
+                          <td className="taxr-num mf-num">
                             {formatRuleMoney(item.monthlyFilingLimit)}
                           </td>
                           <td className="taxr-history-bands">
@@ -640,7 +643,7 @@ export default function AdminTaxRulesPage() {
                 )}
               </>
             )}
-          </section>
+          </ListCard>
         </>
       )}
 
@@ -684,6 +687,6 @@ export default function AdminTaxRulesPage() {
           onConfirm={confirmSave}
         />
       )}
-    </main>
+    </ListPage>
   )
 }

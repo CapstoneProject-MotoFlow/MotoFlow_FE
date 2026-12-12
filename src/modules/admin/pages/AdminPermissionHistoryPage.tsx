@@ -25,6 +25,18 @@ import { formatDate } from '../../../shared/utils/format'
 import { roleNames } from '../../../shared/utils/roles'
 import { managerPermissionLabel } from '../../owner/managerPermissions'
 import { matchesSearch } from '../../../shared/utils/searchText'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../../shared/ui/list'
+import {
+  permissionChangeTones,
+  statusTone,
+} from '../../../shared/labels/statusTones'
 
 type ChangeFilter =
   | ''
@@ -131,10 +143,7 @@ export default function AdminPermissionHistoryPage() {
   }, [history, accountById, query, changeFilter, fromDate, toDate])
 
   const pageSize = 8
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize)
-  const start = filtered.length ? (page - 1) * pageSize + 1 : 0
-  const end = Math.min(page * pageSize, filtered.length)
 
   function exportExcel() {
     const rows = [
@@ -186,38 +195,29 @@ export default function AdminPermissionHistoryPage() {
           },
         }))}
       />
-      <main className="dashboard-content history-content">
+      <ListPage>
         <PageBackLink to="/accounts" />
-        <div className="history-page-heading">
-          <h1>Lịch sử phân quyền</h1>
-        </div>
         {error && (
           <div className="dashboard-banner error-banner" role="alert">
             {error}
           </div>
         )}
-        <section className="accounts-panel history-page-panel">
-          <div className="accounts-panel-heading">
-            <h2>Lịch sử cấp, đổi và thu hồi quyền</h2>
+        <ListCard
+          title="Lịch sử phân quyền"
+          actions={
             <button
-              className="secondary-button history-export"
+              className="mf-btn mf-btn--secondary history-export"
               type="button"
               disabled={loading || filtered.length === 0}
               onClick={exportExcel}
             >
               <span aria-hidden="true">⇧</span> Xuất Excel
             </button>
-          </div>
-          <div className="history-filters">
-            <label className="accounts-filter-search">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M10.8 18a7.2 7.2 0 110-14.4 7.2 7.2 0 010 14.4zm5.2-1l4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </svg>
+          }
+        >
+          <p className="mf-list-note">Lịch sử cấp, đổi và thu hồi quyền</p>
+          <FilterBar>
+            <FilterField label="Tìm kiếm" grow>
               <input
                 value={query}
                 onChange={(event) => {
@@ -227,23 +227,25 @@ export default function AdminPermissionHistoryPage() {
                 placeholder="Tìm theo tên hoặc tên đăng nhập"
                 aria-label="Tìm theo tên tài khoản"
               />
-            </label>
-            <select
-              aria-label="Lọc loại thay đổi"
-              value={changeFilter}
-              onChange={(event) => {
-                setChangeFilter(event.target.value as ChangeFilter)
-                setPage(1)
-              }}
-            >
-              <option value="">Tất cả loại thay đổi</option>
-              {Object.entries(changeNames).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <label className="history-date-field">
+            </FilterField>
+            <FilterField label="Loại thay đổi">
+              <select
+                aria-label="Lọc loại thay đổi"
+                value={changeFilter}
+                onChange={(event) => {
+                  setChangeFilter(event.target.value as ChangeFilter)
+                  setPage(1)
+                }}
+              >
+                <option value="">Tất cả loại thay đổi</option>
+                {Object.entries(changeNames).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField label="Từ ngày">
               <input
                 type="date"
                 aria-label="Từ ngày"
@@ -253,9 +255,8 @@ export default function AdminPermissionHistoryPage() {
                   setPage(1)
                 }}
               />
-            </label>
-            <span className="history-date-to">đến</span>
-            <label className="history-date-field">
+            </FilterField>
+            <FilterField label="Đến ngày">
               <input
                 type="date"
                 aria-label="Đến ngày"
@@ -265,10 +266,10 @@ export default function AdminPermissionHistoryPage() {
                   setPage(1)
                 }}
               />
-            </label>
-          </div>
-          <div className="table-scroll history-table-wrap">
-            <table className="accounts-table history-table">
+            </FilterField>
+          </FilterBar>
+          <div className="mf-table-scroll">
+            <table className="mf-table history-table">
               <thead>
                 <tr>
                   <th>Thời điểm</th>
@@ -282,7 +283,7 @@ export default function AdminPermissionHistoryPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="accounts-empty">
+                    <td colSpan={6} className="mf-table-empty">
                       Đang tải lịch sử phân quyền…
                     </td>
                   </tr>
@@ -308,11 +309,11 @@ export default function AdminPermissionHistoryPage() {
                           </small>
                         </td>
                         <td>
-                          <span
-                            className={`change-badge tone-${changeTone(item.changeType)}`}
+                          <StatusBadge
+                            tone={statusTone(permissionChangeTones, item.changeType)}
                           >
                             {changeNames[item.changeType] || item.changeType}
-                          </span>
+                          </StatusBadge>
                           {detail.permission && (
                             <small>{detail.permission}</small>
                           )}
@@ -332,7 +333,7 @@ export default function AdminPermissionHistoryPage() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={6} className="accounts-empty">
+                    <td colSpan={6} className="mf-table-empty">
                       Không có thay đổi phân quyền phù hợp.
                     </td>
                   </tr>
@@ -340,32 +341,15 @@ export default function AdminPermissionHistoryPage() {
               </tbody>
             </table>
           </div>
-          <div className="accounts-pagination">
-            <span>
-              Hiển thị {start}–{end} trên {filtered.length} thay đổi
-            </span>
-            <div>
-              <button
-                type="button"
-                aria-label="Trang trước"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => current - 1)}
-              >
-                ‹
-              </button>
-              <strong>{page}</strong>
-              <button
-                type="button"
-                aria-label="Trang sau"
-                disabled={page >= pageCount}
-                onClick={() => setPage((current) => current + 1)}
-              >
-                ›
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
+          <Pagination
+            total={filtered.length}
+            page={page - 1}
+            size={pageSize}
+            loading={false}
+            onPage={(next) => setPage(next + 1)}
+          />
+        </ListCard>
+      </ListPage>
     </>
   )
 }
@@ -404,18 +388,4 @@ function changeDetail(
     after: format(item.newValue),
     permission: managerPermissionLabel(item.permissionCode),
   }
-}
-
-function changeTone(type: string) {
-  return (
-    (
-      {
-        ACCOUNT_CREATED: 'blue',
-        ROLE_CHANGED: 'cyan',
-        STORE_CHANGED: 'cyan',
-        PERMISSION_GRANTED: 'green',
-        PERMISSION_REVOKED: 'red',
-      } as Record<string, string>
-    )[type] || 'blue'
-  )
 }

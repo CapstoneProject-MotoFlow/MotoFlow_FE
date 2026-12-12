@@ -13,6 +13,17 @@ import SearchableFilter from '../../../shared/ui/SearchableFilter'
 import { vehicleTypes as types } from '../api/searchProducts'
 import { apiMessage } from '../../suppliers/supplierService'
 import './vehicle-models.css'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  StatusBadge,
+} from '../../../shared/ui/list'
+import {
+  activeStatusTones,
+  statusTone,
+} from '../../../shared/labels/statusTones'
 type Model = {
   id: number
   manufacturer: string
@@ -126,17 +137,20 @@ export default function VehicleModelsPage() {
           ? `Đến ${row.yearTo}`
           : '—'
   return (
-    <main className="dashboard-content vehicle-page">
-      <section className="vehicle-panel">
-        <header>
-          <h2>Dòng xe</h2>
-          <button className="vehicle-primary" onClick={() => launch(null)}>
+    <ListPage>
+      <ListCard
+        title="Dòng xe"
+        actions={
+          <button
+            className="mf-btn mf-btn--primary"
+            onClick={() => launch(null)}
+          >
             ＋ Thêm dòng xe
           </button>
-        </header>
-        <div className="vehicle-toolbar">
-          <label className="vehicle-search">
-            <Icon name="search" />
+        }
+      >
+        <FilterBar>
+          <FilterField label="Tìm dòng xe" grow>
             <input
               type="search"
               aria-label="Tìm dòng xe"
@@ -144,30 +158,34 @@ export default function VehicleModelsPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-          </label>
-          <SearchableFilter
-            label="Loại xe"
-            value={type}
-            options={[
-              { value: '', label: 'Mọi loại xe' },
-              ...Object.entries(types).map(([value, label]) => ({
-                value,
-                label,
-              })),
-            ]}
-            onChange={setType}
-          />
-          <SearchableFilter
-            label="Trạng thái"
-            value={status}
-            options={[
-              { value: '', label: 'Tất cả trạng thái' },
-              { value: 'ACTIVE', label: 'Đang dùng' },
-              { value: 'INACTIVE', label: 'Ngừng dùng' },
-            ]}
-            onChange={setStatus}
-          />
-        </div>
+          </FilterField>
+          <FilterField as="div" label="Loại xe">
+            <SearchableFilter
+              label="Loại xe"
+              value={type}
+              options={[
+                { value: '', label: 'Mọi loại xe' },
+                ...Object.entries(types).map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+              ]}
+              onChange={setType}
+            />
+          </FilterField>
+          <FilterField as="div" label="Trạng thái">
+            <SearchableFilter
+              label="Trạng thái"
+              value={status}
+              options={[
+                { value: '', label: 'Tất cả trạng thái' },
+                { value: 'ACTIVE', label: 'Đang dùng' },
+                { value: 'INACTIVE', label: 'Ngừng dùng' },
+              ]}
+              onChange={setStatus}
+            />
+          </FilterField>
+        </FilterBar>
         {error && (
           <p className="vehicle-message" role="alert">
             {error}{' '}
@@ -179,8 +197,8 @@ export default function VehicleModelsPage() {
             Đang tải dòng xe…
           </p>
         ) : (
-          <div className="vehicle-table">
-            <table>
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead>
                 <tr>
                   <th>Dòng xe</th>
@@ -207,14 +225,11 @@ export default function VehicleModelsPage() {
                     <td>{types[row.vehicleType] || row.vehicleType}</td>
                     <td>{years(row)}</td>
                     <td>
-                      <span
-                        className={
-                          'vehicle-status ' +
-                          (row.status === 'ACTIVE' ? 'active' : '')
-                        }
+                      <StatusBadge
+                        tone={statusTone(activeStatusTones, row.status)}
                       >
                         {row.status === 'ACTIVE' ? 'Đang dùng' : 'Ngừng dùng'}
-                      </span>
+                      </StatusBadge>
                     </td>
                     <td className="vehicle-actions">
                       <div className="mf-row-actions">
@@ -246,14 +261,18 @@ export default function VehicleModelsPage() {
                     </td>
                   </tr>
                 ))}
+                {!rows.length && !error && (
+                  <tr>
+                    <td colSpan={5} className="mf-table-empty">
+                      Không tìm thấy dòng xe phù hợp.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
-            {!rows.length && !error && (
-              <p className="vehicle-message">Không tìm thấy dòng xe phù hợp.</p>
-            )}
           </div>
         )}
-      </section>
+      </ListCard>
       {editing !== undefined && (
         <FormDialog
           busy={busy}
@@ -379,6 +398,6 @@ export default function VehicleModelsPage() {
           }
         />
       )}
-    </main>
+    </ListPage>
   )
 }

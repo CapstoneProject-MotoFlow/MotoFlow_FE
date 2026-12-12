@@ -75,14 +75,24 @@ export default function NotificationActions({
   }
   return (
     <div className="notification-item-controls">
-      <div>
+      <div className="mf-row-actions">
         {target && (
-          <button type="button" disabled={busy} onClick={() => void act(true)}>
+          <button
+            type="button"
+            className="mf-btn mf-btn--sm mf-btn--secondary"
+            disabled={busy}
+            onClick={() => void act(true)}
+          >
             Mở
           </button>
         )}
         {!notice.read && (
-          <button type="button" disabled={busy} onClick={() => void act(false)}>
+          <button
+            type="button"
+            className="mf-btn mf-btn--sm mf-btn--secondary"
+            disabled={busy}
+            onClick={() => void act(false)}
+          >
             Đánh dấu đã đọc
           </button>
         )}
