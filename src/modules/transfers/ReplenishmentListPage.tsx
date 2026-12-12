@@ -3,15 +3,27 @@ import { Link } from 'react-router-dom'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { canCoordinateTransfers } from '../../shared/utils/roles'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
-import { InventoryNotice, Pagination } from '../inventory/components'
+import { InventoryNotice } from '../inventory/components'
 import { date } from '../inventory/presentation'
 import type { Page } from '../inventory/types'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  statusTone,
+  transferStatusTones,
+} from '../../shared/labels/statusTones'
 import { states, type Replenishment, type ReplenishmentRow } from './types'
 import { documentCode as code } from '../../shared/utils/documentCode'
 import { formatDateTime } from '../../shared/utils/format'
 import ServerDraftList from '../../shared/ui/ServerDraftList'
 import { useSearchBox } from '../../shared/hooks/useSearchBox'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './transfers.css'
 
 /**
@@ -61,59 +73,58 @@ export default function ReplenishmentListPage() {
   )
   const r = activeStatus === 'OPEN' ? open : base
   return (
-    <main
-      className={
-        'dashboard-content tf-page tf-repl-list' +
-        (branch ? ' tf-branch-list' : '')
-      }
+    <ListPage
+      className={'tf-repl-list' + (branch ? ' tf-branch-list' : '')}
     >
-      <section>
-        <div className="tf-list-heading">
-          <h2>
-            {coordinator
-              ? 'Yêu cầu bổ sung của các cửa hàng'
-              : 'Yêu cầu bổ sung của ' + (scope.user?.storeName ?? 'cửa hàng')}
-          </h2>
-          <Link className="tf-primary" to="/replenishment-requests/new">
+      <ListCard
+        title={
+          coordinator
+            ? 'Yêu cầu bổ sung của các cửa hàng'
+            : 'Yêu cầu bổ sung của ' + (scope.user?.storeName ?? 'cửa hàng')
+        }
+        actions={
+          <Link className="mf-btn mf-btn--primary" to="/replenishment-requests/new">
             ＋ Tạo yêu cầu bổ sung
           </Link>
-        </div>
-        <div className="tf-list-controls">
-          <SegmentTabs
-            className="tf-status-tabs"
-            label="Trạng thái yêu cầu"
-            tabs={(branch
-              ? [
-                  ['OPEN', 'Chưa đóng'],
-                  ['CLOSED', 'Đã đóng'],
-                  ['ALL', 'Tất cả'],
-                  ['DRAFT', 'Nháp'],
-                ]
-              : [
-                  ['AWAITING_COORDINATION', 'Chờ điều phối'],
-                  ['IN_PROGRESS', 'Đang thực hiện'],
-                  ['CLOSED', 'Đã đóng'],
-                  ['ALL', 'Tất cả'],
-                  ['DRAFT', 'Nháp'],
-                ]
-            ).map(([value, label]) => ({
-              value,
-              label,
-              count:
-                branch && !drafts && activeStatus === value && r.data
-                  ? r.data.totalItems
-                  : null,
-            }))}
-            value={activeStatus}
-            onChange={(value) => scope.filter({ status: value })}
-          />
-          <div className="tf-list-search" hidden={drafts}>
+        }
+      >
+        <SegmentTabs
+          label="Trạng thái yêu cầu"
+          value={activeStatus}
+          tabs={(branch
+            ? [
+                ['OPEN', 'Chưa đóng'],
+                ['CLOSED', 'Đã đóng'],
+                ['ALL', 'Tất cả'],
+                ['DRAFT', 'Nháp'],
+              ]
+            : [
+                ['AWAITING_COORDINATION', 'Chờ điều phối'],
+                ['IN_PROGRESS', 'Đang thực hiện'],
+                ['CLOSED', 'Đã đóng'],
+                ['ALL', 'Tất cả'],
+                ['DRAFT', 'Nháp'],
+              ]
+          ).map(([value, label]) => ({
+            value,
+            label,
+            count:
+              branch && !drafts && activeStatus === value && r.data
+                ? r.data.totalItems
+                : undefined,
+          }))}
+          onChange={(value) => scope.filter({ status: value })}
+        />
+        <FilterBar hidden={drafts}>
+          <FilterField label="Tìm yêu cầu" grow>
             <input
               aria-label="Tìm yêu cầu"
               placeholder="Tìm mã yêu cầu hoặc cửa hàng"
               {...searchBox}
             />
-            {scope.owner && (
+          </FilterField>
+          {scope.owner && (
+            <FilterField as="div" label="Cửa hàng">
               <SearchableFilter
                 label="Cửa hàng"
                 value={scope.storeId}
@@ -126,9 +137,9 @@ export default function ReplenishmentListPage() {
                 ]}
                 onChange={(storeId) => scope.filter({ storeId })}
               />
-            )}
-          </div>
-        </div>
+            </FilterField>
+          )}
+        </FilterBar>
         {drafts && (
           <ServerDraftList<ReplenishmentDraftRow>
             path="/replenishment-requests/drafts"
@@ -156,8 +167,8 @@ export default function ReplenishmentListPage() {
             loading={!drafts && r.loading}
             error={drafts ? undefined : r.error || scope.storesError}
           />
-          <div className="tf-table">
-            <table>
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead>
                 <tr>
                   <th>Yêu cầu</th>
@@ -194,8 +205,8 @@ export default function ReplenishmentListPage() {
             }}
           />
         </div>
-      </section>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }
 function ReplenishmentRow({
@@ -223,9 +234,9 @@ function ReplenishmentRow({
         </small>
       </td>
       <td>
-        <span className={'tf-badge tf-status-' + row.status}>
+        <StatusBadge tone={statusTone(transferStatusTones, row.status)}>
           {states[row.status] ?? row.status}
-        </span>
+        </StatusBadge>
       </td>
       <td>
         <div className="mf-row-actions">

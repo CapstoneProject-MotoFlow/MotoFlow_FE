@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import PageBackLink from '../../../shared/ui/PageBackLink'
+import { ListPage } from '../../../shared/ui/list'
 import CaseListView from '../discrepancy/CaseListView'
 import ReceiptHandlingView from '../discrepancy/ReceiptHandlingView'
 import '../supplier-discrepancy.css'
@@ -12,8 +13,8 @@ export default function ResolveSupplierDiscrepancyPage() {
   const [params] = useSearchParams()
   const receiptId = params.get('receipt') ?? ''
   const valid = /^[1-9]\d*$/.test(receiptId)
-  return (
-    <main className="dashboard-content supplier-discrepancy-page">
+  const content = (
+    <>
       <PageBackLink to={receiptId ? '/supplier-discrepancies' : '/purchase-orders'} />
       {receiptId && !valid && (
         <p className="sd-alert" role="alert">
@@ -25,6 +26,10 @@ export default function ResolveSupplierDiscrepancyPage() {
       ) : (
         <CaseListView initialPurchaseOrder={params.get('purchaseOrder') ?? ''} />
       )}
-    </main>
+    </>
   )
+  // Một phiếu nhập (?receipt) giữ khung cũ; danh sách hồ sơ dùng khung trang danh sách.
+  if (valid)
+    return <main className="dashboard-content supplier-discrepancy-page">{content}</main>
+  return <ListPage className="supplier-discrepancy-page">{content}</ListPage>
 }

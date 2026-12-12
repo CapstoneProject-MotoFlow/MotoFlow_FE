@@ -48,8 +48,7 @@
   padding: 18px 20px;
 }
 .sales-workspace .stock-panel-heading h2,
-.count-workspace .stock-panel-heading h2,
-.tf-list-heading h2 {
+.count-workspace .stock-panel-heading h2 {
   font-size: 16px;
   line-height: 24px;
 }
@@ -104,43 +103,6 @@
 .rv-page .rv-table th,
 .rv-page .rv-table small {
   font-size: 12px;
-}
-.tf-page .tf-list-search {
-  align-items: center;
-  gap: 10px;
-}
-.tf-list-search > details {
-  flex-basis: 100%;
-  margin-top: 2px;
-}
-.tf-list-search > details[open] {
-  display: block;
-}
-.tf-list-search > details > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  list-style: none;
-  padding: 6px 0;
-}
-.tf-list-search > details > summary::before {
-  content: '▸';
-  font-size: 11px;
-}
-.tf-list-search > details[open] > summary::before {
-  content: '▾';
-}
-.tf-list-search > details > summary::-webkit-details-marker {
-  display: none;
-}
-.tf-list-search > details > label {
-  display: inline-grid;
-  vertical-align: top;
-  margin: 8px 12px 0 0;
-  gap: 6px;
-}
-.tf-list-search > details > label input {
-  width: 160px;
 }
 .count-workspace .stock-empty {
   padding: 42px 20px;
@@ -252,20 +214,6 @@
 .past-stock-page .tf-filters label {
   font-size: 13px;
 }
-.tf-page .tf-list-search > details[open] {
-  display: block;
-}
-.tf-page .tf-list-search > details {
-  flex-basis: 100%;
-}
-.tf-page .tf-list-search > details label {
-  display: inline-grid;
-  margin-top: 8px;
-  vertical-align: top;
-}
-.tf-page .tf-list-search > details summary {
-  display: inline-flex;
-}
 .count-extra-filters {
   font-size: 13px;
   color: #475467;
@@ -375,9 +323,6 @@
   .owner-monitoring table {
     min-width: 760px;
   }
-}
-.tf-page.tf-branch-list .tf-list-search > details {
-  display: none;
 }
 .dashboard-content.rv-page.rv-list-page > header.stock-heading h1 {
   font-size: 20px;

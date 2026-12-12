@@ -51,10 +51,13 @@ export function ListCard({
 export function FilterBar({
   className,
   label,
+  hidden,
   children,
 }: {
   className?: string
   label?: string
+  /** Ẩn hàng lọc nhưng giữ trạng thái các ô (như thuộc tính hidden của HTML). */
+  hidden?: boolean
   children: ReactNode
 }) {
   return (
@@ -62,6 +65,7 @@ export function FilterBar({
       className={'mf-filters' + (className ? ' ' + className : '')}
       role={label ? 'group' : undefined}
       aria-label={label}
+      hidden={hidden}
     >
       {children}
     </div>

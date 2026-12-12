@@ -56,6 +56,15 @@
   gap: 8px;
 }
 
+/* Dòng mô tả ngắn ngay dưới đầu khung (trước tab hoặc hàng lọc). */
+.mf-list-note {
+  margin: 0;
+  padding: 16px 20px 0;
+  color: var(--mf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* ---------- Thanh tab ---------- */
 /* Giao diện tab do SegmentTabs (shared/ui/segment-tabs.css) lo; ở đây chỉ đặt lề trong khung danh sách. */
 .mf-list-card > .mf-tabs {
@@ -63,6 +72,9 @@
 }
 
 /* ---------- Hàng lọc ---------- */
+.mf-filters[hidden] {
+  display: none;
+}
 .mf-filters {
   display: flex;
   flex-wrap: wrap;

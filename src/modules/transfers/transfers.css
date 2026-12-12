@@ -193,46 +193,6 @@
   font-size: 13px;
   color: #475467;
 }
-.tf-list-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #e4e7ec;
-  padding: 16px 20px;
-  gap: 12px;
-}
-.tf-list-heading h2 {
-  border: 0;
-  padding: 0;
-  font-size: 17px;
-}
-.tf-list-heading .tf-primary {
-  font-size: 14px;
-  padding: 10px 14px;
-}
-.tf-list-controls {
-  padding: 14px 20px;
-}
-.tf-status-tabs {
-  margin-bottom: 12px;
-}
-.tf-list-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.tf-list-search input,
-.tf-list-search select {
-  height: 38px;
-  font-size: 13px;
-}
-.tf-list-search > input {
-  width: 300px;
-}
-.tf-list-search > select {
-  min-width: 170px;
-}
 .tf-repl-list .tf-table th {
   font-size: 12px;
   padding: 12px 16px;
@@ -257,14 +217,6 @@
   white-space: nowrap;
   padding: 3px 8px;
 }
-.tf-status-AWAITING_COORDINATION {
-  background: #fffaeb;
-  color: #b54708;
-}
-.tf-status-CLOSED {
-  background: #f2f4f7;
-  color: #344054;
-}
 .tf-transfer-ref {
   display: block;
   margin: 3px 0;
@@ -272,10 +224,6 @@
 @media (max-width: 800px) {
   .tf-repl-list > header nav {
     display: none;
-  }
-  .tf-list-heading {
-    align-items: start;
-    flex-direction: column;
   }
   .tf-repl-list .tf-table table {
     min-width: 600px;
@@ -725,18 +673,6 @@ p.tf-validation-hint {
   font-size: 11px;
   white-space: nowrap;
 }
-.tf-status-AWAITING_DISPATCH {
-  background: #fffaeb;
-  color: #b54708;
-}
-.tf-status-IN_TRANSIT {
-  background: #f0f9ff;
-  color: #026aa2;
-}
-.tf-status-RECONCILING {
-  background: #fef3f2;
-  color: #b42318;
-}
 @media (max-width: 800px) {
   .tf-manager-list > header nav {
     display: none;
@@ -1007,10 +943,6 @@ p.tf-validation-hint {
     width: 56px;
   }
 }
-.tf-replenishment-detail .tf-list-heading h2 {
-  padding: 0;
-  border: 0;
-}
 .tf-replenishment-detail .tf-table td {
   white-space: normal;
 }
@@ -1173,9 +1105,6 @@ p.tf-validation-hint {
     padding: 0 12px;
   }
 }
-.tf-branch-list .tf-list-search > input {
-  width: 290px;
-}
 .tf-requested-parts > small {
   display: block;
 }
@@ -1254,10 +1183,6 @@ p.tf-validation-hint {
 .tf-table tfoot td {
   border-top: 2px solid #eaecf0;
   font-weight: 600;
-}
-/* PM 17/11: tab "Nháp" dùng ô tìm riêng, ẩn ô tìm của danh sách. */
-.tf-list-search[hidden] {
-  display: none;
 }
 .tf-excess-section {
   margin-top: 20px;

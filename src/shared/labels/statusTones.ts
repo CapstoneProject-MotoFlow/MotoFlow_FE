@@ -34,6 +34,61 @@ export const customerCreditTones: Record<string, StatusTone> = {
   REVOKED: 'danger',
 }
 
+/**
+ * Đơn nhập hàng và việc kiểm nhận trên màn Đơn nhập hàng (Status trong PurchaseOrdersPage), cùng màu
+ * .receiving-status--* cũ: chờ giao/được giao cam, đang nhận/đã gửi kết quả xanh, đã nhận đủ/đã xác nhận xanh lá.
+ */
+export const receivingStatusTones: Record<string, StatusTone> = {
+  AWAITING_DELIVERY: 'warning',
+  ASSIGNED: 'warning',
+  RECEIVING: 'info',
+  RESULT_SUBMITTED: 'info',
+  FULLY_RECEIVED: 'success',
+  CONFIRMED: 'success',
+  DISCREPANCY_OPEN: 'danger',
+  CANCELLED: 'muted',
+}
+
+/** Phiếu nhập (goodsReceiptStatusLabels), cùng màu bảng cũ của màn Phiếu nhập. */
+export const goodsReceiptStatusTones: Record<string, StatusTone> = {
+  ASSIGNED: 'warning',
+  AWAITING_INSPECTION: 'warning',
+  RESULT_SUBMITTED: 'info',
+  AWAITING_CONFIRMATION: 'info',
+  AWAITING_RECOUNT: 'danger',
+  CONFIRMED: 'success',
+  DONE: 'success',
+  CANCELLED: 'muted',
+}
+
+/**
+ * Yêu cầu bổ sung và lệnh điều chuyển (transferStatusLabels), cùng màu .tf-status-* cũ: chờ điều phối/chờ xuất cam,
+ * đang chuyển xanh, đang xử lý chênh lệch đỏ, đã đóng xám; trạng thái chưa có màu riêng trước đây là xanh (info).
+ */
+export const transferStatusTones: Record<string, StatusTone> = {
+  DRAFT: 'muted',
+  AWAITING_COORDINATION: 'warning',
+  IN_PROGRESS: 'info',
+  AWAITING_DISPATCH: 'warning',
+  IN_TRANSIT: 'info',
+  RECONCILING: 'danger',
+  CLOSED: 'muted',
+  AWAITING_INSPECTION: 'warning',
+  AWAITING_CONFIRMATION: 'info',
+  AWAITING_RECOUNT: 'danger',
+  INSPECTING: 'info',
+  RESULT_SUBMITTED: 'info',
+  CONFIRMED: 'success',
+  OPEN: 'warning',
+  RESOLVED: 'success',
+}
+
+/** Nhà cung cấp: đang giao dịch / ngừng giao dịch. */
+export const supplierStatusTones: Record<string, StatusTone> = {
+  ACTIVE: 'success',
+  INACTIVE: 'muted',
+}
+
 /** Màu của một trạng thái; mã lạ (BE thêm trạng thái mới) thì xám. */
 export function statusTone(
   tones: Record<string, StatusTone>,

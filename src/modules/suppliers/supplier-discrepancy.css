@@ -1,5 +1,6 @@
-/* Sai lệch nhà cung cấp (UC-46): danh sách hồ sơ và bảng gộp xử lý theo phiếu nhập. Chỉ dùng token --mf-* của ui.css. */
-.admin-dashboard > .dashboard-main > main.supplier-discrepancy-page {
+/* Sai lệch nhà cung cấp (UC-46): danh sách hồ sơ và bảng gộp xử lý theo phiếu nhập. Chỉ dùng token --mf-* của ui.css.
+   Màn danh sách (ListPage, .mf-list-page) lấy độ rộng chung của layouts.css; độ rộng riêng dưới đây chỉ cho màn xử lý theo phiếu. */
+.admin-dashboard > .dashboard-main > main.supplier-discrepancy-page:not(.mf-list-page) {
   width: calc(100% - 40px);
   max-width: 1440px;
 }
@@ -160,15 +161,6 @@
 }
 
 /* ---------- Bộ lọc trang danh sách ---------- */
-.sd-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 10px 14px;
-  padding: 14px 18px;
-  border: 1px solid var(--mf-border);
-  border-radius: var(--mf-radius-lg);
-  background: #fff;
-}
 .sd-field {
   display: grid;
   align-content: start;
@@ -228,19 +220,16 @@
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
-.sd-table thead {
-  background: #f6f8fb;
+/* Cùng số đo với bảng danh sách dùng chung (.mf-table): ô 12px 16px, nền tiêu đề #f9fafb. Bảng này giữ class riêng
+   vì ở màn hẹp chuyển thành thẻ (xem @media cuối file), điều .mf-table không làm. */
+.sd-table th {
+  background: #f9fafb;
+  white-space: nowrap;
 }
 .sd-table :is(th, td) {
-  padding: 11px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--mf-border-soft);
   vertical-align: middle;
-}
-.sd-table :is(th, td):first-child {
-  padding-left: 18px;
-}
-.sd-table :is(th, td):last-child {
-  padding-right: 18px;
 }
 .sd-table tbody tr:last-child td {
   border-bottom: 0;
@@ -275,19 +264,6 @@
 }
 .sd-table .sd-supplier-cell {
   min-width: 150px;
-}
-.sd-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--mf-border-soft);
-  color: var(--mf-muted);
-  font-size: 13px;
-}
-.sd-pagination span {
-  margin-right: auto;
 }
 
 .sd-field-error {
@@ -930,7 +906,7 @@
   }
 }
 @media (max-width: 600px) {
-  .admin-dashboard > .dashboard-main > main.supplier-discrepancy-page {
+  .admin-dashboard > .dashboard-main > main.supplier-discrepancy-page:not(.mf-list-page) {
     width: calc(100% - 24px);
   }
   .sd-savebar {
@@ -955,10 +931,6 @@
   display: contents;
 }
 @media (max-width: 767px) {
-  .sd-filters {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 12px 14px;
-  }
   .sd-more-toggle {
     display: inline-flex;
     justify-self: start;

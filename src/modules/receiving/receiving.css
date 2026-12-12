@@ -11,22 +11,13 @@
   border-radius: 1rem;
 }
 
-.receiving-panel > :is(h2, p, ul, dl),
-.receiving-filters,
-.receiving-pagination {
+.receiving-panel > :is(h2, p, ul, dl) {
   padding: 1rem 1.25rem;
 }
 
 .receiving-panel > h2 {
   margin: 0;
   border-bottom: 1px solid #eef1f5;
-}
-
-.receiving-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .receiving-page button:not(.mf-btn--primary):not(.product-quick-view-trigger) {
@@ -99,8 +90,7 @@
 }
 
 .receiving-heading,
-.receiving-panel-head,
-.receiving-filter-row {
+.receiving-panel-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -157,11 +147,6 @@
   cursor: default;
 }
 
-.receiving-filters {
-  display: grid;
-  gap: 0.75rem;
-}
-
 .receiving-page
   :is(input:not([type='radio'], [type='checkbox']), select, textarea) {
   max-width: 100%;
@@ -172,37 +157,10 @@
   background: #fff;
 }
 
-.receiving-filter-row input[aria-label] {
-  flex: 1 1 15rem;
-}
-
-.receiving-filter-row .searchable-filter {
-  flex: 0 1 14rem;
-}
-
-.receiving-filter-row .searchable-filter input[role='combobox'] {
-  padding-inline-end: 2rem;
-}
-
 .receiving-panel:has(.searchable-filter-menu) {
   overflow: visible;
 }
 
-.receiving-filter-row label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.receiving-pagination {
-  justify-content: flex-end;
-}
-
-.receiving-pagination > span:first-child {
-  margin-right: auto;
-}
-
-.receiving-pill,
 .receiving-status {
   display: inline-block;
   width: fit-content;
@@ -210,12 +168,6 @@
   border-radius: 1rem;
   white-space: nowrap;
   font-size: 0.8rem;
-}
-
-.receiving-pill {
-  margin-left: 0.35rem;
-  background: #edf0ff;
-  color: #3946d5;
 }
 
 .receiving-status {
@@ -650,31 +602,6 @@
   padding: 0.45rem 0.7rem;
 }
 
-.receiving-bm-list .receiving-filter-row select,
-.receiving-list-search {
-  width: min(100%, 23rem);
-}
-
-.receiving-list-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.receiving-list-search svg {
-  position: absolute;
-  left: 0.75rem;
-  width: 1rem;
-  height: 1rem;
-  color: #536078;
-  pointer-events: none;
-}
-
-.receiving-page .receiving-list-search input {
-  width: 100%;
-  padding-left: 2.1rem;
-}
-
 .receiving-overdue {
   color: #aa3028;
 }
@@ -959,8 +886,7 @@
   }
 }
 
-.receiving-panel tr[hidden],
-.receiving-filter-row[hidden] {
+.receiving-panel tr[hidden] {
   display: none;
 }
 

@@ -5,6 +5,7 @@ import axiosClient from '../../shared/api/axiosClient'
 import { useLiveReload } from '../../shared/live/useLiveReload'
 import { apiMessage } from '../suppliers/supplierService'
 import { documentCode } from '../../shared/utils/documentCode'
+import { ListCard, ListPage, Pagination } from '../../shared/ui/list'
 import TransferExcessSection from '../transfers/TransferExcessSection'
 import TransferWrongItemPendingSection from '../transfers/TransferWrongItemPendingSection'
 import './receiving.css'
@@ -62,90 +63,78 @@ export default function ExcessReceiptsPage() {
     return () => controller.abort()
   }, [page, liveRevision])
   return (
-    <main className="dashboard-content receiving-page">
+    <ListPage>
       <PageBackLink to="/purchase-orders" />
-      <header className="receiving-heading">
-        <h1>Chờ duyệt hàng thừa</h1>
-      </header>
-      {loading && <p role="status">Đang tải phiếu…</p>}
-      {error && <p role="alert">{error}</p>}
-      {!loading && !error && (
-        <section className="receiving-panel">
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Phiếu nhập</th>
-                  <th>Nhà cung cấp</th>
-                  <th>Kho nhận</th>
-                  <th>Ngày xác nhận</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data?.items.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      {documentCode('PN', row.id)}
-                      {row.deliveryDocumentNo && (
-                        <small> · Chứng từ {row.deliveryDocumentNo}</small>
-                      )}
-                    </td>
-                    <td>{row.supplierName}</td>
-                    <td>{row.storeName}</td>
-                    <td>
-                      {row.confirmedAt
-                        ? new Date(row.confirmedAt).toLocaleDateString('vi-VN')
-                        : '—'}
-                    </td>
-                    <td>
-                      <div className="mf-row-actions">
-                        <Link
-                          className="mf-btn mf-btn--sm mf-btn--primary"
-                          to={'/goods-receipt-notes/' + row.id}
-                        >
-                          Duyệt hàng thừa
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {!data?.items.length && (
+      <ListCard title="Chờ duyệt hàng thừa">
+        {loading && <p role="status">Đang tải phiếu…</p>}
+        {error && <p role="alert">{error}</p>}
+        {!loading && !error && (
+          <>
+            <div className="mf-table-scroll">
+              <table className="mf-table">
+                <thead>
                   <tr>
-                    <td colSpan={5} className="receiving-empty-cell">
-                      Không có phiếu chờ duyệt hàng thừa.
-                    </td>
+                    <th>Phiếu nhập</th>
+                    <th>Nhà cung cấp</th>
+                    <th>Kho nhận</th>
+                    <th>Ngày xác nhận</th>
+                    <th>Thao tác</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          {!!data?.totalItems && (
-            <div className="receiving-pagination">
-              <span>{data.totalItems} phiếu</span>
-              <button
-                type="button"
-                disabled={!page}
-                onClick={() => setPage(page - 1)}
-              >
-                Trang trước
-              </button>
-              <span>Trang {page + 1}</span>
-              <button
-                type="button"
-                disabled={(page + 1) * 20 >= data.totalItems}
-                onClick={() => setPage(page + 1)}
-              >
-                Trang sau
-              </button>
+                </thead>
+                <tbody>
+                  {data?.items.map((row) => (
+                    <tr key={row.id}>
+                      <td>
+                        {documentCode('PN', row.id)}
+                        {row.deliveryDocumentNo && (
+                          <small> · Chứng từ {row.deliveryDocumentNo}</small>
+                        )}
+                      </td>
+                      <td>{row.supplierName}</td>
+                      <td>{row.storeName}</td>
+                      <td>
+                        {row.confirmedAt
+                          ? new Date(row.confirmedAt).toLocaleDateString('vi-VN')
+                          : '—'}
+                      </td>
+                      <td>
+                        <div className="mf-row-actions">
+                          <Link
+                            className="mf-btn mf-btn--sm mf-btn--primary"
+                            to={'/goods-receipt-notes/' + row.id}
+                          >
+                            Duyệt hàng thừa
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {!data?.items.length && (
+                    <tr>
+                      <td colSpan={5} className="mf-table-empty receiving-empty-cell">
+                        Không có phiếu chờ duyệt hàng thừa.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-          )}
-        </section>
-      )}
+            {!!data?.totalItems && (
+              <Pagination
+                total={data.totalItems}
+                page={page}
+                size={20}
+                loading={loading}
+                onPage={setPage}
+              />
+            )}
+          </>
+        )}
+      </ListCard>
       {/* PM 22/11 (Q7) + BE #98: hàng thừa điều chuyển duyệt trên cùng màn với hàng thừa NCC. */}
       <TransferExcessSection />
       {/* PM 23/11: phiếu nhận hàng giao sai điều chuyển Owner xác nhận trên cùng màn. */}
       <TransferWrongItemPendingSection />
-    </main>
+    </ListPage>
   )
 }
