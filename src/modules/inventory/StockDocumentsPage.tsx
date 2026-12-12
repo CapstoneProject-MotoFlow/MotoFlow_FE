@@ -9,16 +9,19 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import PageBackLink from '../../shared/ui/PageBackLink'
 import { documentCode } from '../../shared/utils/documentCode'
 import { formatMoney } from '../../shared/utils/format'
-import { useInventoryData, useInventoryScope } from './api'
 import {
-  InventoryNotice,
-  InventoryPanel,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-  WarehouseFilter,
-} from './components'
+  StoreFilter,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import { useInventoryData, useInventoryScope } from './api'
+import { InventoryNotice, InventoryPanel } from './components'
 import { dateTime, number } from './presentation'
 import type { Page } from './types'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './inventory-screens.css'
 
 type Direction = 'IN' | 'OUT'
@@ -168,35 +171,25 @@ export default function StockDocumentsPage() {
   )
   const kinds = direction === 'IN' ? inKinds : outKinds
   return (
-    <main className="inventory-workspace inventory-screen">
-      <InventoryNotice
-        loading={documents.loading}
-        error={
-          invalid
-            ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
-            : (documents.error ?? scope.storesError)
-        }
-      />
-      <InventoryPanel title="Phiếu xuất nhập">
+    <ListPage>
+      <ListCard title="Phiếu xuất nhập">
         <SegmentTabs
-          className="stock-tabs"
           label="Chiều phiếu"
+          value={direction}
           tabs={[
             { value: 'IN', label: 'Phiếu nhập' },
             { value: 'OUT', label: 'Phiếu xuất' },
           ]}
-          value={direction}
-          onChange={(value) => scope.filter({ direction: value, kind: '' })}
+          onChange={(key) => scope.filter({ direction: key, kind: '' })}
         />
-        <div className="stock-filters">
-          <WarehouseFilter
+        <FilterBar>
+          <StoreFilter
             owner={scope.owner}
             stores={scope.stores}
             value={scope.storeId}
             onChange={(storeId) => scope.filter({ storeId })}
           />
-          <label className="stock-filter">
-            <span>Loại phiếu</span>
+          <FilterField label="Loại phiếu">
             <select
               value={kind}
               onChange={(event) => scope.filter({ kind: event.target.value })}
@@ -208,27 +201,24 @@ export default function StockDocumentsPage() {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="stock-filter">
-            <span>Từ ngày</span>
+          </FilterField>
+          <FilterField label="Từ ngày">
             <input
               type="date"
               max={to || undefined}
               value={from}
               onChange={(event) => scope.filter({ from: event.target.value })}
             />
-          </label>
-          <label className="stock-filter">
-            <span>Đến ngày</span>
+          </FilterField>
+          <FilterField label="Đến ngày">
             <input
               type="date"
               min={from || undefined}
               value={to}
               onChange={(event) => scope.filter({ to: event.target.value })}
             />
-          </label>
-          <label className="stock-filter">
-            <span>Tìm</span>
+          </FilterField>
+          <FilterField label="Tìm" grow>
             <input
               type="search"
               placeholder="Mã phiếu, SKU, tên phụ tùng"
@@ -239,10 +229,18 @@ export default function StockDocumentsPage() {
               }}
               onBlur={(event) => scope.filter({ q: event.currentTarget.value })}
             />
-          </label>
-        </div>
-        <div className="stock-table-scroll">
-          <table className="stock-table">
+          </FilterField>
+        </FilterBar>
+        <InventoryNotice
+          loading={documents.loading}
+          error={
+            invalid
+              ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
+              : (documents.error ?? scope.storesError)
+          }
+        />
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 <th>Mã phiếu</th>
@@ -250,9 +248,9 @@ export default function StockDocumentsPage() {
                 <th>Kho</th>
                 <th>Thời điểm</th>
                 <th>Người làm</th>
-                <th>Số dòng</th>
-                <th>Tổng số lượng</th>
-                {scope.owner && <th>Giá trị</th>}
+                <th className="mf-num">Số dòng</th>
+                <th className="mf-num">Tổng số lượng</th>
+                {scope.owner && <th className="mf-num">Giá trị</th>}
               </tr>
             </thead>
             <tbody>
@@ -265,14 +263,19 @@ export default function StockDocumentsPage() {
                   <td>{row.storeName}</td>
                   <td className="mf-nowrap">{dateTime(row.occurredAt)}</td>
                   <td>{row.performedByName}</td>
-                  <td>{number.format(row.lineCount)}</td>
-                  <td>{number.format(row.quantity)}</td>
-                  {scope.owner && <td>{formatMoney(row.value)}</td>}
+                  <td className="mf-num">{number.format(row.lineCount)}</td>
+                  <td className="mf-num">{number.format(row.quantity)}</td>
+                  {scope.owner && (
+                    <td className="mf-num">{formatMoney(row.value)}</td>
+                  )}
                 </tr>
               ))}
               {documents.data && !documents.data.items.length && (
                 <tr>
-                  <td colSpan={scope.owner ? 8 : 7} className="stock-empty">
+                  <td
+                    colSpan={scope.owner ? 8 : 7}
+                    className="mf-table-empty"
+                  >
                     Chưa có phiếu {direction === 'IN' ? 'nhập' : 'xuất'} nào khớp bộ lọc.
                   </td>
                 </tr>
@@ -292,8 +295,8 @@ export default function StockDocumentsPage() {
             })
           }
         />
-      </InventoryPanel>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }
 

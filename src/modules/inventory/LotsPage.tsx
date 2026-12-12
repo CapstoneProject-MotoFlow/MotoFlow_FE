@@ -2,17 +2,20 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
 import Hint from '../../shared/ui/Hint'
-import { useInventoryData, useInventoryScope } from './api'
 import {
-  InventoryNotice,
-  InventoryPanel,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-} from './components'
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import { useInventoryData, useInventoryScope } from './api'
+import { InventoryNotice } from './components'
 import { ExpiryWarningDialog } from './SettingsDialogs'
 import { date, lotLink, money, sourceNames } from './presentation'
 import type { LotDetail, LotList, Page } from './types'
 import { documentCode } from '../../shared/utils/documentCode'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './inventory-screens.css'
 const pageSize = 10
 
@@ -104,36 +107,40 @@ export default function LotsPage() {
     ),
   ]
   return (
-    <main className="inventory-workspace inventory-screen inventory-lots-screen">
-      {/* Góp ý cô Hoài: nói rõ lô chỉ phục vụ tính giá vốn. */}
-      <Hint>
-        Lô dùng để tính giá vốn và theo dõi hạn dùng. Khi xuất, hệ thống trừ lô
-        gần hết hạn trước, rồi tới lô cũ nhất. Hệ thống không quản lý vị trí kệ
-        theo lô.
-      </Hint>
-      <InventoryPanel
+    <ListPage>
+      <ListCard
         title={'Lô hàng · ' + scope.warehouse}
-        action={
+        actions={
           scope.owner && (
-            <button onClick={() => setExpiry(true)}>Cảnh báo hạn dùng</button>
+            <button
+              type="button"
+              className="mf-btn mf-btn--secondary"
+              onClick={() => setExpiry(true)}
+            >
+              Cảnh báo hạn dùng
+            </button>
           )
         }
       >
+        {/* Góp ý cô Hoài: nói rõ lô chỉ phục vụ tính giá vốn. */}
+        <Hint>
+          Lô dùng để tính giá vốn và theo dõi hạn dùng. Khi xuất, hệ thống trừ lô
+          gần hết hạn trước, rồi tới lô cũ nhất. Hệ thống không quản lý vị trí kệ
+          theo lô.
+        </Hint>
         <SegmentTabs
-          className="stock-tabs"
           label="Trạng thái lô"
+          value={tab}
           tabs={[
             { value: 'NEAR_EXPIRY', label: 'Sắp hết hạn' },
             { value: 'EXPIRED', label: 'Đã hết hạn' },
             { value: 'IN_STOCK', label: 'Còn hàng' },
             { value: 'DEPLETED', label: 'Đã hết hàng' },
           ]}
-          value={tab}
-          onChange={(value) => scope.filter({ tab: value })}
+          onChange={(key) => scope.filter({ tab: key })}
         />
-        <div className="stock-filters">
-          <div className="stock-filter stock-search">
-            <span>Tìm kiếm</span>
+        <FilterBar>
+          <FilterField as="div" label="Tìm kiếm" grow>
             <SearchableFilter
               label="Tìm lô hàng"
               searchPlaceholder="Tên phụ tùng, SKU, số lô…"
@@ -146,11 +153,10 @@ export default function LotsPage() {
               onSearch={setLotSearch}
               onChange={(value) => scope.filter({ q: value })}
             />
-          </div>
+          </FilterField>
           {scope.owner && (
             <>
-              <div className="stock-filter">
-                <span>Kho</span>
+              <FilterField as="div" label="Kho">
                 <SearchableFilter
                   label="Kho"
                   value={scope.storeId}
@@ -163,9 +169,8 @@ export default function LotsPage() {
                   ]}
                   onChange={(storeId) => scope.filter({ storeId })}
                 />
-              </div>
-              <div className="stock-filter stock-lot-supplier-filter">
-                <span>Nhà cung cấp</span>
+              </FilterField>
+              <FilterField as="div" label="Nhà cung cấp">
                 <SearchableFilter
                   label="Nhà cung cấp"
                   value={supplierId}
@@ -182,11 +187,10 @@ export default function LotsPage() {
                   onSearch={setSupplierSearch}
                   onChange={(value) => scope.filter({ supplierId: value })}
                 />
-              </div>
+              </FilterField>
             </>
           )}
-          <div className="stock-filter">
-            <span>Nguồn lô</span>
+          <FilterField as="div" label="Nguồn lô">
             <SearchableFilter
               label="Nguồn lô"
               value={filters.source}
@@ -199,11 +203,10 @@ export default function LotsPage() {
               ]}
               onChange={(value) => scope.filter({ source: value })}
             />
-          </div>
+          </FilterField>
           {tab === 'DEPLETED' && (
             <>
-              <label className="stock-filter">
-                <span>Nhận từ ngày</span>
+              <FilterField label="Nhận từ ngày">
                 <input
                   type="date"
                   max={to || undefined}
@@ -212,19 +215,18 @@ export default function LotsPage() {
                     scope.filter({ receivedFrom: e.target.value })
                   }
                 />
-              </label>
-              <label className="stock-filter">
-                <span>Đến ngày</span>
+              </FilterField>
+              <FilterField label="Đến ngày">
                 <input
                   type="date"
                   min={from || undefined}
                   value={to}
                   onChange={(e) => scope.filter({ receivedTo: e.target.value })}
                 />
-              </label>
+              </FilterField>
             </>
           )}
-        </div>
+        </FilterBar>
         <InventoryNotice
           loading={lots.loading}
           error={
@@ -237,8 +239,8 @@ export default function LotsPage() {
                 selected.error)
           }
         />
-        <div className="stock-table-scroll">
-          <table className="stock-table">
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 <th>Lô</th>
@@ -248,8 +250,8 @@ export default function LotsPage() {
                 <th>Ngày nhận</th>
                 <th>Lô nhà sản xuất</th>
                 <th>Hạn dùng</th>
-                {scope.owner && <th>Giá vốn lô</th>}
-                {tab !== 'DEPLETED' && <th>Còn lại</th>}
+                {scope.owner && <th className="mf-num">Giá vốn lô</th>}
+                {tab !== 'DEPLETED' && <th className="mf-num">Còn lại</th>}
               </tr>
             </thead>
             <tbody>
@@ -290,7 +292,7 @@ export default function LotsPage() {
                     )}
                   </td>
                   {scope.owner && (
-                    <td>
+                    <td className="mf-num">
                       <LotCost
                         key={row.lotId + '-' + row.storeId}
                         id={row.lotId}
@@ -299,7 +301,7 @@ export default function LotsPage() {
                     </td>
                   )}
                   {tab !== 'DEPLETED' && (
-                    <td>
+                    <td className="mf-num">
                       {row.remainingQty} {row.baseUnit}
                     </td>
                   )}
@@ -311,7 +313,7 @@ export default function LotsPage() {
                     colSpan={
                       6 + (scope.owner ? 2 : 0) + (tab !== 'DEPLETED' ? 1 : 0)
                     }
-                    className="stock-empty"
+                    className="mf-table-empty"
                   >
                     Không có lô hàng phù hợp.
                   </td>
@@ -333,7 +335,7 @@ export default function LotsPage() {
             })
           }
         />
-      </InventoryPanel>
+      </ListCard>
       {expiry && scope.owner && (
         <ExpiryWarningDialog
           onClose={() => setExpiry(false)}
@@ -343,6 +345,6 @@ export default function LotsPage() {
           }}
         />
       )}
-    </main>
+    </ListPage>
   )
 }

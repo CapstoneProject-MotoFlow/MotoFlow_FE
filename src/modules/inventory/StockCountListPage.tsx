@@ -1,12 +1,22 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useInventoryData, useInventoryScope, inventoryError } from './api'
+import { InventoryNotice } from './components'
 import {
-  InventoryPanel,
-  WarehouseFilter,
-  InventoryNotice,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-} from './components'
+  StatusBadge,
+  StoreFilter,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  stockCountRequestTones,
+  stockCountStatusTones,
+  statusTone,
+} from '../../shared/labels/statusTones'
 import { StockCountFormDialog } from './StockCountFormDialog'
 import { countScope, type CountList, type CountRequest } from './countApi'
 import { money } from './presentation'
@@ -16,7 +26,6 @@ import {
 } from '../../shared/labels/status'
 import axiosClient from '../../shared/api/axiosClient'
 import { date, dateTime } from './presentation'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './stock-count.css'
 import { useCountList } from './useCountList'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
@@ -126,9 +135,9 @@ export default function StockCountListPage() {
     }
   }
   return (
-    <main className="inventory-workspace count-workspace">
+    <ListPage>
       {/* Review C6: trang Kiểm kê có tiêu đề và breadcrumb như các trang khác. */}
-      <InventoryPanel
+      <ListCard
         title={
           staff
             ? 'Việc kiểm kê của tôi'
@@ -136,10 +145,11 @@ export default function StockCountListPage() {
               ? 'Phiếu kiểm kê các kho'
               : 'Phiếu kiểm kê · ' + scope.warehouse
         }
-        action={
+        actions={
           !staff && (
             <button
-              className="count-primary"
+              type="button"
+              className="mf-btn mf-btn--primary"
               onClick={() => {
                 setRequestId(undefined)
                 setDialog(true)
@@ -151,25 +161,23 @@ export default function StockCountListPage() {
         }
       >
         <SegmentTabs
-          className="stock-tabs"
           label="Trạng thái kiểm kê"
+          value={status}
           tabs={countTabs.map(([value, label]) => ({
             value,
             label,
-            count: tabTotals[value] ?? '—',
+            count: tabTotals[value] ?? null,
           }))}
-          value={status}
           onChange={(value) => scope.filter({ status: value })}
         />
-        <div className="stock-filters">
-          <WarehouseFilter
+        <FilterBar>
+          <StoreFilter
             owner={scope.owner}
             stores={scope.stores}
             value={scope.storeId}
             onChange={(storeId) => scope.filter({ storeId })}
           />
-          <label>
-            Loại kiểm kê
+          <FilterField label="Loại kiểm kê">
             <select
               value={p.get('countType') ?? ''}
               onChange={(e) => scope.filter({ countType: e.target.value })}
@@ -181,24 +189,22 @@ export default function StockCountListPage() {
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            Từ ngày
+          </FilterField>
+          <FilterField label="Từ ngày">
             <input
               type="date"
               value={p.get('from') ?? ''}
               onChange={(e) => scope.filter({ from: e.target.value })}
             />
-          </label>
-          <label>
-            Đến ngày
+          </FilterField>
+          <FilterField label="Đến ngày">
             <input
               type="date"
               value={p.get('to') ?? ''}
               onChange={(e) => scope.filter({ to: e.target.value })}
             />
-          </label>
-        </div>
+          </FilterField>
+        </FilterBar>
         <InventoryNotice
           loading={r.loading}
           error={
@@ -211,8 +217,8 @@ export default function StockCountListPage() {
                 cancelled.error
           }
         />
-        <div className="stock-table-scroll">
-          <table className="stock-table">
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 <th>Phiếu</th>
@@ -220,7 +226,7 @@ export default function StockCountListPage() {
                 <th>Phạm vi, ngày</th>
                 <th>{staff ? 'Số dòng' : 'Người đếm'}</th>
                 {/* Review C1: gộp giá trị chênh lệch thành dòng phụ để bảng vừa khung. */}
-                {!staff && <th>Chênh lệch</th>}
+                {!staff && <th className="mf-num">Chênh lệch</th>}
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
               </tr>
@@ -246,7 +252,7 @@ export default function StockCountListPage() {
                         (c.status === 'COMPLETED' ? 'Đã hoàn tất' : 'Chưa ghi nhận')}
                   </td>
                   {!staff && (
-                    <td>
+                    <td className="mf-num">
                       {c.differenceLineCount == null
                         ? '—'
                         : c.differenceLineCount === 0
@@ -258,9 +264,11 @@ export default function StockCountListPage() {
                     </td>
                   )}
                   <td>
-                    <span className={'count-status count-status-' + c.status}>
+                    <StatusBadge
+                      tone={statusTone(stockCountStatusTones, c.status)}
+                    >
                       {countStateNames[c.status]}
-                    </span>
+                    </StatusBadge>
                   </td>
                   <td>
                     <div className="mf-row-actions">
@@ -274,12 +282,19 @@ export default function StockCountListPage() {
                   </td>
                 </tr>
               ))}
+              {r.data && !r.data.counts.items.length && (
+                <tr>
+                  <td
+                    colSpan={5 + (scope.owner ? 1 : 0) + (staff ? 0 : 1)}
+                    className="mf-table-empty"
+                  >
+                    Không có phiếu phù hợp.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-        {r.data && !r.data.counts.items.length && (
-          <p className="stock-empty">Không có phiếu phù hợp.</p>
-        )}
         {r.data && (
           <Pagination
             total={r.data.counts.totalItems}
@@ -294,9 +309,9 @@ export default function StockCountListPage() {
             }
           />
         )}
-      </InventoryPanel>
+      </ListCard>
       {!staff && (
-        <InventoryPanel
+        <ListCard
           title={
             scope.owner
               ? 'Yêu cầu kiểm kê đã gửi'
@@ -307,8 +322,8 @@ export default function StockCountListPage() {
             loading={requests.loading}
             error={error || requests.error}
           />
-          <div className="stock-table-scroll">
-            <table className="stock-table">
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead>
                 <tr>
                   <th>Yêu cầu</th>
@@ -335,13 +350,17 @@ export default function StockCountListPage() {
                       </small>
                     </td>
                     <td>
-                      {
+                      <StatusBadge
+                        tone={statusTone(stockCountRequestTones, q.status)}
+                      >
                         {
-                          PENDING: 'Chờ tạo phiếu',
-                          DONE: 'Đã tạo phiếu',
-                          CANCELLED: 'Đã hủy',
-                        }[q.status]
-                      }
+                          {
+                            PENDING: 'Chờ tạo phiếu',
+                            DONE: 'Đã tạo phiếu',
+                            CANCELLED: 'Đã hủy',
+                          }[q.status]
+                        }
+                      </StatusBadge>
                     </td>
                     <td>
                       {q.status === 'PENDING' && (
@@ -372,13 +391,17 @@ export default function StockCountListPage() {
                     </td>
                   </tr>
                 ))}
+                {requests.data && !requests.data.length && (
+                  <tr>
+                    <td colSpan={5 + (scope.owner ? 1 : 0)} className="mf-table-empty">
+                      Chưa có yêu cầu.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          {requests.data && !requests.data.length && (
-            <p className="stock-empty">Chưa có yêu cầu.</p>
-          )}
-        </InventoryPanel>
+        </ListCard>
       )}
       {(dialog || p.get('action') === (scope.owner ? 'request' : 'create')) &&
         !staff && (
@@ -404,6 +427,6 @@ export default function StockCountListPage() {
           onConfirm={() => cancel(cancelId)}
         />
       )}
-    </main>
+    </ListPage>
   )
 }

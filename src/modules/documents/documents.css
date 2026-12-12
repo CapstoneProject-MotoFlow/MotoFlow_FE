@@ -76,7 +76,6 @@
   margin-bottom: 0;
 }
 
-.docs-filters,
 .docs-actions,
 .docs-pager {
   display: flex;
@@ -85,41 +84,21 @@
   gap: 10px;
 }
 
-.docs-filters {
-  margin-block: 16px;
-  align-items: flex-end;
-}
-.docs-search {
-  flex: 1 1 240px;
-  min-width: min(240px, 100%);
-}
 
-.docs-filters > label {
-  flex: 1 1 150px;
-  min-width: min(150px, 100%);
-}
 
-.docs-filters > .docs-search {
-  flex: 2 1 280px;
-  min-width: min(240px, 100%);
-}
 
-.docs-filters input,
-.docs-filters select {
-  width: 100%;
-}
 
-.docs-filters > .docs-actions {
+.mf-filters > .docs-actions {
   flex: 0 1 auto;
   max-width: 100%;
 }
 
-.docs-filters > .docs-actions .mf-btn {
+.mf-filters > .docs-actions .mf-btn {
   padding-inline: 12px;
 }
 
 @media (max-width: 1450px) {
-  .docs-filters > .docs-actions {
+  .mf-filters > .docs-actions {
     flex-basis: 100%;
   }
 }
@@ -250,6 +229,10 @@
   text-align: center;
   background: #f8fafc;
   border-radius: 8px;
+}
+/* Thông báo đặt thẳng trong khung danh sách (ListCard): thụt vào như hàng lọc. */
+.mf-list-card > :is(.docs-message, .docs-alert, .docs-note, .docs-muted) {
+  margin: 16px 20px;
 }
 .docs-muted {
   font-size: 13px;

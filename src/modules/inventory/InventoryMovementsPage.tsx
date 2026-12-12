@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
-import { useCompleteLots, useInventoryData, useInventoryScope } from './api'
 import {
-  InventoryNotice,
-  InventoryPanel,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-  WarehouseFilter,
-} from './components'
+  StoreFilter,
+} from '../../shared/ui/list'
+import { useCompleteLots, useInventoryData, useInventoryScope } from './api'
+import { InventoryNotice } from './components'
 import { MovementTable } from './MovementTable'
 import { movementNames } from './presentation'
 import type { Movement, Page } from './types'
@@ -80,17 +83,32 @@ export default function InventoryMovementsPage() {
     ),
   ]
   return (
-    <main className="inventory-workspace inventory-screen">
-      <section className="stock-panel stock-movement-filters">
-        <div className="stock-filters">
-          <WarehouseFilter
+    <ListPage>
+      <ListCard
+        title="Biến động theo ngày"
+        actions={
+          <button
+            type="button"
+            className="mf-btn mf-btn--secondary"
+            disabled
+            title="Chưa thể xuất tệp lúc này"
+          >
+            Xuất Excel
+          </button>
+        }
+      >
+        <FilterBar>
+          <StoreFilter
             owner={scope.owner}
             stores={scope.stores}
             value={scope.storeId}
             onChange={(storeId) => scope.filter({ storeId })}
           />
-          <div className="stock-filter stock-movement-product">
-            <span>Phụ tùng</span>
+          <FilterField
+            as="div"
+            label="Phụ tùng"
+            className="stock-movement-product"
+          >
             <SearchableFilter
               label="Phụ tùng"
               searchPlaceholder="Tên hoặc SKU…"
@@ -107,11 +125,8 @@ export default function InventoryMovementsPage() {
               onSearch={(query) => setSearch(query ?? '')}
               onChange={(productId) => scope.filter({ productId, lotId: '' })}
             />
-          </div>
-        </div>
-        <div className="stock-filters">
-          <label className="stock-filter">
-            <span>Loại biến động</span>
+          </FilterField>
+          <FilterField label="Loại biến động" className="stock-movement-type">
             <select
               value={p.get('movementType') ?? ''}
               onChange={(e) => scope.filter({ movementType: e.target.value })}
@@ -123,9 +138,8 @@ export default function InventoryMovementsPage() {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="stock-filter">
-            <span>Mã lô</span>
+          </FilterField>
+          <FilterField label="Mã lô" className="stock-movement-lot">
             <select
               value={p.get('lotId') ?? ''}
               disabled={lotCollection.loading || depletedLots.loading}
@@ -146,48 +160,37 @@ export default function InventoryMovementsPage() {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="stock-filter">
-            <span>Từ ngày</span>
+          </FilterField>
+          <FilterField label="Từ ngày">
             <input
               type="date"
               max={to || undefined}
               value={from}
               onChange={(e) => scope.filter({ from: e.target.value })}
             />
-          </label>
-          <label className="stock-filter">
-            <span>Đến ngày</span>
+          </FilterField>
+          <FilterField label="Đến ngày">
             <input
               type="date"
               min={from || undefined}
               value={to}
               onChange={(e) => scope.filter({ to: e.target.value })}
             />
-          </label>
-        </div>
-      </section>
-      <InventoryNotice
-        loading={movements.loading}
-        error={
-          invalid
-            ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
-            : (movements.error ??
-              scope.storesError ??
-              products.error ??
-              product.error ??
-              lotCollection.error ??
-              depletedLots.error)
-        }
-      />
-      <InventoryPanel
-        title="Biến động theo ngày"
-        action={
-          <button type="button" disabled title="Chưa thể xuất tệp lúc này">
-            Xuất Excel
-          </button>
-        }
-      >
+          </FilterField>
+        </FilterBar>
+        <InventoryNotice
+          loading={movements.loading}
+          error={
+            invalid
+              ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
+              : (movements.error ??
+                scope.storesError ??
+                products.error ??
+                product.error ??
+                lotCollection.error ??
+                depletedLots.error)
+          }
+        />
         {movements.data && <MovementTable rows={movements.data.items} />}
         <Pagination
           total={movements.data?.totalItems ?? 0}
@@ -202,7 +205,7 @@ export default function InventoryMovementsPage() {
             })
           }
         />
-      </InventoryPanel>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }

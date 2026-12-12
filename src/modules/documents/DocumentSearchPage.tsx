@@ -2,12 +2,21 @@ import { Link } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
 import type { Page } from '../inventory/types'
 import { useSearchBox } from '../../shared/hooks/useSearchBox'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
 import { formatDateTime, formatMoney } from '../../shared/utils/format'
-import { Card, Pager, Result, Status, Table } from './DocumentUi'
+import { Result } from './DocumentUi'
 import {
   dateWindow,
   documentPath,
   documentStatus,
+  documentStatusTone,
   documentTypes,
   isDocumentType,
   pageIndex,
@@ -50,19 +59,17 @@ export default function DocumentSearchPage() {
     ready && !dateError,
   )
   return (
-    <div className="docs-page">
-      <Card title={owner ? 'Chứng từ của chuỗi' : 'Chứng từ · ' + warehouse}>
-        <div className="docs-filters">
-          <label className="docs-search">
-            Số chứng từ hoặc đối tượng
+    <ListPage>
+      <ListCard title={owner ? 'Chứng từ của chuỗi' : 'Chứng từ · ' + warehouse}>
+        <FilterBar>
+          <FilterField label="Số chứng từ hoặc đối tượng" grow>
             <input
               type="search"
               placeholder="Số chứng từ, tên khách hoặc nhà cung cấp"
               {...search}
             />
-          </label>
-          <label>
-            Loại chứng từ
+          </FilterField>
+          <FilterField label="Loại chứng từ">
             <select
               value={type}
               onChange={(e) => filter({ type: e.target.value })}
@@ -74,10 +81,9 @@ export default function DocumentSearchPage() {
                 </option>
               ))}
             </select>
-          </label>
+          </FilterField>
           {owner && (
-            <label>
-              Cửa hàng
+            <FilterField label="Cửa hàng">
               <select
                 value={storeId}
                 onChange={(e) => filter({ storeId: e.target.value })}
@@ -89,27 +95,29 @@ export default function DocumentSearchPage() {
                   </option>
                 ))}
               </select>
-            </label>
+            </FilterField>
           )}
-          <label>
-            Từ ngày
+          <FilterField label="Từ ngày">
             <input
               type="date"
               value={from}
               max={to}
               onChange={(e) => filter({ from: e.target.value })}
             />
-          </label>
-          <label>
-            Đến ngày
+          </FilterField>
+          <FilterField label="Đến ngày">
             <input
               type="date"
               value={to}
               min={from}
               onChange={(e) => filter({ to: e.target.value })}
             />
-          </label>
-          <div className="docs-actions" aria-label="Khoảng ngày nhanh">
+          </FilterField>
+          <div
+            className="docs-actions"
+            role="group"
+            aria-label="Khoảng ngày nhanh"
+          >
             {[
               [1, 'Hôm nay'],
               [7, '7 ngày'],
@@ -129,7 +137,7 @@ export default function DocumentSearchPage() {
               )
             })}
           </div>
-        </div>
+        </FilterBar>
         {numberSearch && q.trim() && (
           <p className="docs-note" role="status">
             Đang tìm theo số, bỏ qua khoảng ngày.
@@ -152,59 +160,76 @@ export default function DocumentSearchPage() {
           <Result request={results}>
             {(data) => (
               <>
-                {data.items.length ? (
-                  <Table
-                    label="Kết quả tra cứu chứng từ"
-                    headers={[
-                      'Số chứng từ',
-                      'Ngày',
-                      ...(owner ? ['Cửa hàng'] : []),
-                      'Đối tượng',
-                      'Giá trị',
-                      'Trạng thái',
-                      'Thao tác',
-                    ]}
+                <div className="mf-table-scroll">
+                  <table
+                    className="mf-table"
+                    aria-label="Kết quả tra cứu chứng từ"
                   >
-                    {data.items.map((row) => (
-                      <tr key={row.type + row.id}>
-                        <td>
-                          <Link to={documentPath(row.type, row.id)}>
-                            {row.number}
-                          </Link>
-                          <small>{documentTypes[row.type]}</small>
-                        </td>
-                        <td>{formatDateTime(row.documentDate)}</td>
-                        {owner && <td>{row.storeName}</td>}
-                        <td>{row.partnerName || row.otherStoreName}</td>
-                        <td>
-                          {row.value != null ? formatMoney(row.value) : ''}
-                        </td>
-                        <td>
-                          <Status
-                            value={row.status}
-                            label={documentStatus(row.type, row.status)}
-                          />
-                        </td>
-                        <td>
-                          {row.printForms.length > 0 && (
-                            <Link
-                              className="mf-btn mf-btn--secondary"
-                              aria-label={'In ' + row.number}
-                              to={documentPath(row.type, row.id) + '/print'}
-                            >
-                              In
-                            </Link>
-                          )}
-                        </td>
+                    <thead>
+                      <tr>
+                        <th scope="col">Số chứng từ</th>
+                        <th scope="col">Ngày</th>
+                        {owner && <th scope="col">Cửa hàng</th>}
+                        <th scope="col">Đối tượng</th>
+                        <th scope="col" className="mf-num">
+                          Giá trị
+                        </th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Thao tác</th>
                       </tr>
-                    ))}
-                  </Table>
-                ) : (
-                  <p className="docs-message">Không có chứng từ phù hợp.</p>
-                )}
-                <Pager
-                  page={data}
-                  noun="chứng từ"
+                    </thead>
+                    <tbody>
+                      {data.items.map((row) => (
+                        <tr key={row.type + row.id}>
+                          <td>
+                            <Link to={documentPath(row.type, row.id)}>
+                              {row.number}
+                            </Link>
+                            <small>{documentTypes[row.type]}</small>
+                          </td>
+                          <td>{formatDateTime(row.documentDate)}</td>
+                          {owner && <td>{row.storeName}</td>}
+                          <td>{row.partnerName || row.otherStoreName}</td>
+                          <td className="mf-num">
+                            {row.value != null ? formatMoney(row.value) : ''}
+                          </td>
+                          <td>
+                            <StatusBadge
+                              tone={documentStatusTone(row.type, row.status)}
+                            >
+                              {documentStatus(row.type, row.status)}
+                            </StatusBadge>
+                          </td>
+                          <td>
+                            <div className="mf-row-actions">
+                              {row.printForms.length > 0 && (
+                                <Link
+                                  className="mf-btn mf-btn--sm mf-btn--secondary"
+                                  aria-label={'In ' + row.number}
+                                  to={documentPath(row.type, row.id) + '/print'}
+                                >
+                                  In
+                                </Link>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                      {!data.items.length && (
+                        <tr>
+                          <td colSpan={owner ? 7 : 6} className="mf-table-empty">
+                            Không có chứng từ phù hợp.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  total={data.totalItems}
+                  page={data.page}
+                  size={data.size}
+                  loading={false}
                   onPage={(page) =>
                     setParams((previous) => {
                       const next = new URLSearchParams(previous)
@@ -217,7 +242,7 @@ export default function DocumentSearchPage() {
             )}
           </Result>
         )}
-      </Card>
-    </div>
+      </ListCard>
+    </ListPage>
   )
 }

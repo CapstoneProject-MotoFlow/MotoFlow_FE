@@ -2,8 +2,21 @@ import { Link } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
 import type { Page } from '../inventory/types'
 import Hint from '../../shared/ui/Hint'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  adjustmentStatusTones,
+  statusTone,
+} from '../../shared/labels/statusTones'
 import { formatDateTime, formatMoney } from '../../shared/utils/format'
-import { Card, Pager, Result, Status, Table } from './DocumentUi'
+import { Result } from './DocumentUi'
 import {
   adjustmentPath,
   adjustmentStatuses,
@@ -11,7 +24,6 @@ import {
   pageIndex,
 } from './model'
 import type { AdjustmentSummary } from './types'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 
 export default function AdjustmentListPage() {
   const {
@@ -54,8 +66,8 @@ export default function AdjustmentListPage() {
     { live: true },
   )
   return (
-    <div className="docs-page">
-      <Card
+    <ListPage>
+      <ListCard
         title={
           owner
             ? 'Yêu cầu điều chỉnh các cửa hàng'
@@ -76,15 +88,13 @@ export default function AdjustmentListPage() {
           , loại Điều chỉnh kiểm kê.
         </Hint>
         <SegmentTabs
-          className="docs-tabs"
           label="Trạng thái yêu cầu"
-          tabs={tabs.map(([value, label]) => ({ value, label }))}
           value={current}
+          tabs={tabs.map(([value, label]) => ({ value, label }))}
           onChange={(value) => filter({ tab: value })}
         />
-        <div className="docs-filters">
-          <label>
-            Loại
+        <FilterBar>
+          <FilterField label="Loại">
             <select
               value={type}
               onChange={(event) => filter({ type: event.target.value })}
@@ -96,10 +106,9 @@ export default function AdjustmentListPage() {
                 </option>
               ))}
             </select>
-          </label>
+          </FilterField>
           {owner && (
-            <label>
-              Cửa hàng
+            <FilterField label="Cửa hàng">
               <select
                 value={storeId}
                 onChange={(event) => filter({ storeId: event.target.value })}
@@ -111,27 +120,25 @@ export default function AdjustmentListPage() {
                   </option>
                 ))}
               </select>
-            </label>
+            </FilterField>
           )}
-          <label>
-            Từ ngày
+          <FilterField label="Từ ngày">
             <input
               type="date"
               value={from}
               max={to || undefined}
               onChange={(event) => filter({ from: event.target.value })}
             />
-          </label>
-          <label>
-            Đến ngày
+          </FilterField>
+          <FilterField label="Đến ngày">
             <input
               type="date"
               value={to}
               min={from || undefined}
               onChange={(event) => filter({ to: event.target.value })}
             />
-          </label>
-        </div>
+          </FilterField>
+        </FilterBar>
         {storesError && (
           <p role="alert" className="docs-muted">
             Không tải được danh sách cửa hàng.
@@ -145,79 +152,102 @@ export default function AdjustmentListPage() {
           <Result request={request}>
             {(page) => (
               <>
-                {page.items.length ? (
-                  <Table
-                    label="Danh sách yêu cầu điều chỉnh"
-                    headers={[
-                      'Yêu cầu',
-                      ...(owner ? ['Cửa hàng'] : []),
-                      'Nội dung',
-                      ...(owner ? ['Chênh lệch tiền'] : []),
-                      'Người đề nghị',
-                      'Trạng thái',
-                      'Thao tác',
-                    ]}
+                <div className="mf-table-scroll">
+                  <table
+                    className="mf-table"
+                    aria-label="Danh sách yêu cầu điều chỉnh"
                   >
-                    {page.items.map((item) => (
-                      <tr key={item.id}>
-                        <td>
-                          <Link to={adjustmentPath(item.id)}>
-                            {item.number}
-                          </Link>
-                          <small>
-                            {adjustmentTypes[item.adjustmentType] ??
-                              item.adjustmentType}
-                          </small>
-                        </td>
-                        {owner && <td>{item.storeName}</td>}
-                        <td>
-                          {item.reason}
-                          {item.source && (
-                            <small>Chứng từ gốc {item.source.number}</small>
-                          )}
-                        </td>
+                    <thead>
+                      <tr>
+                        <th scope="col">Yêu cầu</th>
+                        {owner && <th scope="col">Cửa hàng</th>}
+                        <th scope="col">Nội dung</th>
                         {owner && (
-                          <td>
-                            {item.totalValue != null
-                              ? formatMoney(item.totalValue)
-                              : ''}
-                          </td>
+                          <th scope="col" className="mf-num">
+                            Chênh lệch tiền
+                          </th>
                         )}
-                        <td>
-                          {item.requestedBy?.fullName}
-                          <small>{formatDateTime(item.submittedAt)}</small>
-                        </td>
-                        <td>
-                          <Status
-                            value={item.status}
-                            label={
-                              adjustmentStatuses[item.status] ?? item.status
-                            }
-                          />
-                        </td>
-                        <td>
-                          <Link
-                            className={
-                              owner && item.status === 'PENDING'
-                                ? 'mf-btn mf-btn--primary'
-                                : 'mf-btn mf-btn--secondary'
-                            }
-                            to={adjustmentPath(item.id)}
-                          >
-                            {owner && item.status === 'PENDING'
-                              ? 'Xem và duyệt'
-                              : 'Xem'}
-                          </Link>
-                        </td>
+                        <th scope="col">Người đề nghị</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Thao tác</th>
                       </tr>
-                    ))}
-                  </Table>
-                ) : (
-                  <p className="docs-message">Không có yêu cầu phù hợp.</p>
-                )}
-                <Pager
-                  page={page}
-                  noun="yêu cầu"
+                    </thead>
+                    <tbody>
+                      {page.items.map((item) => (
+                        <tr key={item.id}>
+                          <td>
+                            <Link to={adjustmentPath(item.id)}>
+                              {item.number}
+                            </Link>
+                            <small>
+                              {adjustmentTypes[item.adjustmentType] ??
+                                item.adjustmentType}
+                            </small>
+                          </td>
+                          {owner && <td>{item.storeName}</td>}
+                          <td>
+                            {item.reason}
+                            {item.source && (
+                              <small>Chứng từ gốc {item.source.number}</small>
+                            )}
+                          </td>
+                          {owner && (
+                            <td className="mf-num">
+                              {item.totalValue != null
+                                ? formatMoney(item.totalValue)
+                                : ''}
+                            </td>
+                          )}
+                          <td>
+                            {item.requestedBy?.fullName}
+                            <small>{formatDateTime(item.submittedAt)}</small>
+                          </td>
+                          <td>
+                            <StatusBadge
+                              tone={statusTone(
+                                adjustmentStatusTones,
+                                item.status,
+                              )}
+                            >
+                              {adjustmentStatuses[item.status] ?? item.status}
+                            </StatusBadge>
+                          </td>
+                          <td>
+                            <div className="mf-row-actions">
+                              <Link
+                                className={
+                                  owner && item.status === 'PENDING'
+                                    ? 'mf-btn mf-btn--sm mf-btn--primary'
+                                    : 'mf-btn mf-btn--sm mf-btn--secondary'
+                                }
+                                to={adjustmentPath(item.id)}
+                              >
+                                {owner && item.status === 'PENDING'
+                                  ? 'Xem và duyệt'
+                                  : 'Xem'}
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                      {!page.items.length && (
+                        <tr>
+                          <td
+                            colSpan={owner ? 7 : 5}
+                            className="mf-table-empty"
+                          >
+                            Không có yêu cầu phù hợp.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  total={page.totalItems}
+                  page={page.page}
+                  size={page.size}
+                  loading={false}
                   onPage={(index) =>
                     setParams((previous) => {
                       const next = new URLSearchParams(previous)
@@ -230,7 +260,7 @@ export default function AdjustmentListPage() {
             )}
           </Result>
         )}
-      </Card>
-    </div>
+      </ListCard>
+    </ListPage>
   )
 }

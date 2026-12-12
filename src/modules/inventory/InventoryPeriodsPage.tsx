@@ -5,6 +5,17 @@ import { formatDateTime, formatMoney } from '../../shared/utils/format'
 import { useInventoryData, useInventoryScope, inventoryError } from './api'
 import { periodCloseReason } from './periodRules'
 import { InventoryHeader, InventoryNotice, Pagination } from './components'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  StatusBadge,
+} from '../../shared/ui/list'
+import {
+  inventoryPeriodStatusTones,
+  statusTone,
+} from '../../shared/labels/statusTones'
 import { stockCountStatusLabels } from '../../shared/labels/status'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { categoryOptions, type Category } from '../catalog/api/searchProducts'
@@ -122,34 +133,35 @@ export default function InventoryPeriodsPage() {
 
   if (!id) {
     return (
-      <main className="inventory-workspace inventory-screen period-screen">
+      <ListPage>
         <InventoryNotice loading={periods.loading} error={periods.error} onRetry={periods.reload} />
-        <section className="stock-panel">
-          <header className="stock-panel-heading"><h2>Các kỳ kho</h2></header>
-          <div className="period-toolbar">
-            <label>Năm<select value={year} onChange={(event) => setYear(event.target.value)}>
-              {years.map((value) => <option key={value} value={value}>{value}</option>)}
-              <option value="all">Mọi năm</option>
-            </select></label>
-            {periods.data?.length ? <p>Kỳ kho được đóng theo thứ tự. Kỳ chờ đóng được đánh dấu bên dưới.</p> : null}
-          </div>
-          <div className="stock-table-scroll">
-            <table className="stock-table">
+        <ListCard title="Các kỳ kho">
+          {periods.data?.length ? <p className="mf-list-note">Kỳ kho được đóng theo thứ tự. Kỳ chờ đóng được đánh dấu bên dưới.</p> : null}
+          <FilterBar>
+            <FilterField label="Năm">
+              <select value={year} onChange={(event) => setYear(event.target.value)}>
+                {years.map((value) => <option key={value} value={value}>{value}</option>)}
+                <option value="all">Mọi năm</option>
+              </select>
+            </FilterField>
+          </FilterBar>
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead><tr><th>Kỳ</th><th>Trạng thái</th><th>Người đóng</th><th>Đóng lúc</th><th>Thao tác</th></tr></thead>
               <tbody>
                 {rows.map((period) => <tr key={period.id}>
                   <td><strong>Kỳ {Number(period.month.slice(5))}/{period.month.slice(0, 4)}</strong><small>{shortDate(period.fromDate)} – {shortDate(period.toDate)}</small></td>
-                  <td><span className={`stock-badge stock-badge--${period.status.toLowerCase()}`}>{periodStatus[period.status]}</span>{period.nextToClose && <small className="period-waiting">Chờ đóng</small>}</td>
+                  <td><div className="mf-badges"><StatusBadge tone={statusTone(inventoryPeriodStatusTones, period.status)}>{periodStatus[period.status]}</StatusBadge>{period.nextToClose && <StatusBadge tone="warning">Chờ đóng</StatusBadge>}</div></td>
                   <td>{period.closedByName ?? '—'}</td>
                   <td>{period.closedAt ? formatDateTime(period.closedAt) : '—'}</td>
-                  <td className="period-actions"><Link className="mf-btn mf-btn--secondary" to={`/inventory/periods/${period.id}`}>Nhập, xuất, tồn</Link>{period.nextToClose && <Link className="mf-btn mf-btn--primary" to={`/inventory/periods/${period.id}?close=1`}>Đóng kỳ</Link>}</td>
+                  <td><div className="mf-row-actions"><Link className="mf-btn mf-btn--sm mf-btn--secondary" to={`/inventory/periods/${period.id}`}>Nhập, xuất, tồn</Link>{period.nextToClose && <Link className="mf-btn mf-btn--sm mf-btn--primary" to={`/inventory/periods/${period.id}?close=1`}>Đóng kỳ</Link>}</div></td>
                 </tr>)}
-                {!periods.loading && !rows.length && <tr><td colSpan={5}>Không có kỳ kho trong năm đã chọn.</td></tr>}
+                {!periods.loading && !rows.length && <tr><td colSpan={5} className="mf-table-empty">Không có kỳ kho trong năm đã chọn.</td></tr>}
               </tbody>
             </table>
           </div>
-        </section>
-      </main>
+        </ListCard>
+      </ListPage>
     )
   }
 
@@ -162,7 +174,7 @@ export default function InventoryPeriodsPage() {
       </InventoryHeader>
       <InventoryNotice loading={balances.loading} error={balances.error} onRetry={balances.reload} />
       {data && <>
-        <div className="period-status-line"><span className={`stock-badge stock-badge--${data.period.status.toLowerCase()}`}>{periodStatus[data.period.status]}</span>{data.provisional && <span className="period-provisional">Tạm tính · kỳ đang mở</span>}</div>
+        <div className="period-status-line"><StatusBadge tone={statusTone(inventoryPeriodStatusTones, data.period.status)}>{periodStatus[data.period.status]}</StatusBadge>{data.provisional && <span className="period-provisional">Tạm tính · kỳ đang mở</span>}</div>
         <section className="period-totals">
           {[['Tồn đầu kỳ', data.totals.openingValue], ['Nhập trong kỳ', data.totals.inValue], ['Xuất trong kỳ', data.totals.outValue], ['Tồn cuối kỳ', data.totals.closingValue]].map(([label, value]) => <article key={String(label)}><span>{label}</span><strong>{formatMoney(Number(value))}</strong></article>)}
         </section>
