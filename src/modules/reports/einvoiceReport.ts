@@ -5,7 +5,8 @@
  * dòng và tên file Excel "Xuất danh sách". Không import gì để test chạy trực tiếp bằng transpile.
  */
 
-export type EInvoiceBuyerType = 'COMPANY' | 'CONSUMER'
+/** INDIVIDUAL = cá nhân có tên, xuất riêng từng đơn. */
+export type EInvoiceBuyerType = 'COMPANY' | 'CONSUMER' | 'INDIVIDUAL'
 
 export type EInvoiceReportRow = {
   orderId: number
@@ -55,9 +56,10 @@ export function onlyCorrectedAfterExport(report: EInvoiceReport): EInvoiceReport
   }
 }
 
-/** Nhãn đường xuất: có MST, khách lẻ, hoặc chưa xuất (đơn chưa có loại người mua). */
+/** Nhãn đường xuất: có MST, cá nhân, khách lẻ, hoặc chưa xuất (đơn chưa có loại người mua). */
 export function buyerTypeLabel(type: EInvoiceBuyerType | null | undefined) {
   if (type === 'COMPANY') return 'Có MST'
+  if (type === 'INDIVIDUAL') return 'Cá nhân'
   if (type === 'CONSUMER') return 'Khách lẻ'
   return 'Chưa xuất'
 }
@@ -74,6 +76,15 @@ export function exportPathLabel(
   row: Pick<EInvoiceReportRow, 'buyerType' | 'amount'>,
 ) {
   return noExportNeeded(row) ? 'Không cần xuất' : buyerTypeLabel(row.buyerType)
+}
+
+/** Cột "Loại" của bảng: như exportPathLabel nhưng đơn chưa xuất để "—" (cột Trạng thái đã ghi "Chưa xuất"). */
+export function buyerTypeCell(
+  row: Pick<EInvoiceReportRow, 'buyerType' | 'amount'>,
+) {
+  return row.buyerType == null && !noExportNeeded(row)
+    ? '—'
+    : exportPathLabel(row)
 }
 
 /** Ô "Trạng thái" của bảng: đã xuất, chưa xuất, hoặc không cần xuất (đơn 0 đ chưa xuất, nhãn trung tính). */
@@ -207,7 +218,7 @@ export function batchFromDate(from: string, startDate?: string | null) {
 
 /** Câu hỏi xác nhận trước khi gom các đơn đã tick vào một đợt khách lẻ. */
 export function batchConfirmMessage(storeName: string, count: number) {
-  return `Gom ${count} đơn đã chọn của cửa hàng ${storeName} vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST thì bỏ chọn và xuất HĐĐT có MST ở trang chi tiết đơn.`
+  return `Gom ${count} đơn đã chọn của cửa hàng ${storeName} vào một đợt mới và tải file. Các đơn này sẽ có dấu Đã xuất HĐĐT. Đơn của khách cần hóa đơn có MST hoặc hóa đơn cá nhân ghi tên thì bỏ chọn và xuất riêng ở trang chi tiết đơn.`
 }
 
 /** Số đơn tối đa của một đợt (BE trả 400 nếu gửi quá). */

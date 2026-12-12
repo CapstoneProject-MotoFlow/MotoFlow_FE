@@ -1,8 +1,8 @@
 /**
  * File: modules/sales/einvoiceApi.ts
  * Loại: API / DỮ LIỆU — không phải màn hình.
- * Công dụng: Gọi API xuất dữ liệu HĐĐT của đơn bán (đường A: người mua có MST). MotoFlow không phát hành hóa đơn,
- * BE chỉ trả dữ liệu để kế toán nhập sang MISA.
+ * Công dụng: Gọi API xuất dữ liệu HĐĐT của đơn bán (đường A: xuất riêng cho người mua có MST hoặc cá nhân ghi tên).
+ * MotoFlow không phát hành hóa đơn, BE chỉ trả dữ liệu để kế toán nhập sang MISA.
  */
 import axiosClient from '../../shared/api/axiosClient'
 
@@ -30,7 +30,8 @@ export type EInvoiceData = {
     address: string | null
     phone: string | null
   }
-  buyerType: 'COMPANY' | 'CONSUMER' | null
+  /** INDIVIDUAL = người mua cá nhân có tên, xuất riêng từng đơn. */
+  buyerType: 'COMPANY' | 'CONSUMER' | 'INDIVIDUAL' | null
   buyer: {
     name: string | null
     taxCode: string | null
@@ -63,10 +64,21 @@ export type EInvoiceBuyerInput = {
   reason?: string
 }
 
+/** Body của PUT /sales-orders/{id}/einvoice/individual (không có người liên hệ). */
+export type EInvoiceIndividualInput = {
+  name: string
+  taxCode?: string
+  address?: string
+  phone?: string
+  email?: string
+  reason?: string
+}
+
 export type EInvoiceField =
   'name' | 'taxCode' | 'address' | 'contact' | 'phone' | 'email'
 
-export type EInvoiceCause = 'BUYER_CHANGED' | 'CORRECTED' | 'MOVED_FROM_BATCH'
+export type EInvoiceCause =
+  'BUYER_CHANGED' | 'CORRECTED' | 'MOVED_FROM_BATCH' | 'TYPE_CHANGED'
 
 /** Kết quả lưu (PUT): data là dữ liệu mới nhất sau khi lưu. */
 export type EInvoiceExport = {
@@ -97,6 +109,18 @@ export async function exportEInvoice(
   return data
 }
 
+/** Xuất một đơn cho người mua cá nhân có tên (PUT /einvoice/individual); kết quả như PUT /einvoice. */
+export async function exportIndividualEInvoice(
+  orderId: number,
+  body: EInvoiceIndividualInput,
+) {
+  const { data } = await axiosClient.put<EInvoiceExport>(
+    '/sales-orders/' + orderId + '/einvoice/individual',
+    body,
+  )
+  return data
+}
+
 /** Một đơn trong đợt khách lẻ (sau điều chỉnh đã áp dụng). */
 export type EInvoiceBatchOrder = {
   orderId: number
@@ -105,9 +129,9 @@ export type EInvoiceBatchOrder = {
   paymentMethod: 'TM' | 'CK' | 'TM/CK'
   lines: EInvoiceLine[]
   total: number
-  /** COMPANY = đơn đã chuyển sang hóa đơn có MST, vẫn nằm trong đợt. */
-  buyerType: 'COMPANY' | 'CONSUMER'
-  /** Lúc chuyển sang MST (khi buyerType COMPANY). */
+  /** COMPANY/INDIVIDUAL = đơn đã chuyển sang hóa đơn có MST hoặc cá nhân, vẫn nằm trong đợt. */
+  buyerType: 'COMPANY' | 'CONSUMER' | 'INDIVIDUAL'
+  /** Lúc chuyển khỏi khách lẻ (khi buyerType khác CONSUMER). */
   switchedToCompanyAt: string | null
   exportCount: number
   lastExportedAt: string | null

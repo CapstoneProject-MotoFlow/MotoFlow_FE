@@ -49,6 +49,7 @@ import {
   EInvoiceFileError,
   reexportConsumerOrderFile,
 } from './einvoiceActions'
+import { einvoiceHistoryLabels } from './einvoiceBuyer'
 import SalesPendingReleaseDialog from './SalesPendingReleaseDialog'
 import SalesVersionsDialog from './SalesVersionsDialog'
 import { inventoryError } from '../inventory/api'
@@ -724,6 +725,8 @@ export function SalesOrderDetailView({
     EINVOICE_BATCHED: 'Gom vào file khách lẻ',
     EINVOICE_REEXPORTED: 'Xuất lại HĐĐT',
   }
+  // Lần xuất HĐĐT đổi loại người mua hoặc xuất riêng sau khi gom đợt có nhãn riêng (PM 11/12).
+  const einvoiceLabels = einvoiceHistoryLabels(order?.events ?? [])
   return (
     <Shell
       title={'Đơn bán' + (order ? ' ' + order.code : '')}
@@ -910,7 +913,7 @@ export function SalesOrderDetailView({
                               disabled={eBusy}
                               onClick={() => onEInvoice?.(order)}
                             >
-                              Chuyển sang HĐĐT có MST
+                              Xuất riêng đơn này
                             </button>
                           </>
                         )}
@@ -1252,7 +1255,9 @@ export function SalesOrderDetailView({
                   <li key={i}>
                     <span className="sales-history-dot">✓</span>
                     <div>
-                      {historyNames[event.text] ?? event.text}
+                      {einvoiceLabels[order.events.length - 1 - i] ??
+                        historyNames[event.text] ??
+                        event.text}
                       <small>
                         {dateTime(event.at)} · {event.by}
                       </small>

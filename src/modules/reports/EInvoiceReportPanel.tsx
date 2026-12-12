@@ -31,6 +31,7 @@ import {
   batchErrorTone,
   batchFromDate,
   buildEInvoiceListRows,
+  buyerTypeCell,
   canReexportConsumer,
   canSelectForBatch,
   einvoiceListFileName,
@@ -407,6 +408,10 @@ export function EInvoiceReportPanel() {
                     <th>Người mua</th>
                     <th>MST</th>
                     <th>Trạng thái</th>
+                    <th>
+                      Loại{' '}
+                      <InfoTip text="Có MST: xuất riêng cho đơn vị có MST. Cá nhân: xuất riêng, có tên. Khách lẻ: gom đợt, không tên." />
+                    </th>
                     <th>Lần xuất gần nhất</th>
                     <th>Số lần xuất</th>
                     <th>Tiền hàng</th>
@@ -460,6 +465,7 @@ export function EInvoiceReportPanel() {
                           )}
                         </div>
                       </td>
+                      <td>{buyerTypeCell(row)}</td>
                       <td>
                         <DateTimeCell value={row.lastExportedAt} />
                       </td>
@@ -508,7 +514,7 @@ export function EInvoiceReportPanel() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <th colSpan={showStore ? 9 : 8}>
+                    <th colSpan={showStore ? 10 : 9}>
                       {einvoiceTotalsText(data)}
                     </th>
                     <td>{formatMoney(data.totals.amount)}</td>
