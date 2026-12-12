@@ -15,7 +15,11 @@ import {
   transferStatusTones,
 } from '../../shared/labels/statusTones'
 import { states, type Transfer, type TransferRow } from './types'
-import { reconcilingLabel } from './transferRules'
+import {
+  listCloseTone,
+  reconcilingLabel,
+  staffMayRecordReceipt,
+} from './transferRules'
 import { useReceivingTasks } from '../operations/useReceivingTasks'
 import { receivingCreatePath } from '../operations/receivingTaskModel'
 import { documentCode } from '../../shared/utils/documentCode'
@@ -123,7 +127,11 @@ function StaffRow({
         {row.lineCount} mã · {row.totalPlannedQty} phụ tùng
       </td>
       <td>
-        <StatusBadge tone={statusTone(transferStatusTones, row.status)}>
+        <StatusBadge
+          tone={
+            listCloseTone(row) ?? statusTone(transferStatusTones, row.status)
+          }
+        >
           {row.status === 'RECONCILING'
             ? reconcilingLabel(row.hasDiscrepancy)
             : (states[row.status] ?? row.status)}
@@ -163,7 +171,8 @@ function StaffRowAction({
     receipt = detail.data?.receipts.find(
       (r) =>
         r.status !== 'CONFIRMED' &&
-        r.receiptType === (source ? 'RETURN_TO_SOURCE' : 'TRANSFER_IN'),
+        r.receiptType === (source ? 'RETURN_TO_SOURCE' : 'TRANSFER_IN') &&
+        staffMayRecordReceipt(r, user?.id),
     )
   if (preparing)
     return (

@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon, { type IconName } from '../../../shared/ui/Icon'
 import { loadBranchHome, type BranchHome } from '../services/branchHomeService'
+import { homeShortcutTotal, showHomeCard } from '../services/branchHomeCounts'
 import { useQuietRefresh } from '../../../shared/live/useLiveReload'
 import './branch-overview.css'
 const cards: {
@@ -35,7 +36,11 @@ const cards: {
     label: 'Hàng nhập cần xử lý',
     href: '/purchase-orders',
     icon: 'clipboard',
-    keys: ['RECEIPTS_TO_ASSIGN', 'RECEIPTS_AWAITING_CONFIRMATION'],
+    keys: [
+      'RECEIPTS_TO_ASSIGN',
+      'RECEIPTS_AWAITING_CONFIRMATION',
+      'PURCHASE_ORDERS_TO_ASSIGN',
+    ],
     color: 'orange',
   },
   {
@@ -49,14 +54,14 @@ const cards: {
     label: 'Bổ sung hàng cần xử lý',
     href: '/replenishment-requests',
     icon: 'transfer',
-    keys: ['REPLENISHMENTS_AWAITING_COORDINATION'],
+    keys: ['REPLENISHMENTS_AWAITING_COORDINATION', 'REPLENISHMENTS_OPEN'],
     color: 'blue',
   },
   {
     label: 'Kiểm kê cần xử lý',
     href: '/stock-counts',
     icon: 'checklist',
-    keys: ['BM_COUNTS_OPEN'],
+    keys: ['STOCK_COUNTS_OPEN'],
     color: 'orange',
   },
   {
@@ -103,30 +108,13 @@ export default function BranchManagerOverview() {
   )
   const work = useBranchWork(coordinator)
   function count(keys: string[]) {
-    if (keys.includes('BM_COUNTS_OPEN'))
-      return work.countError
-        ? '—'
-        : (work.countTotal?.toLocaleString('vi-VN') ?? '—')
     if (keys.includes('ADJUSTMENTS_PENDING'))
       return work.pendingAdjustmentsError
         ? '—'
         : (work.pendingAdjustmentsTotal?.toLocaleString('vi-VN') ?? '—')
-    if (
-      loading ||
-      error ||
-      !data ||
-      !keys.some((key) => data.shortcuts.some((item) => item.key === key))
-    )
-      return '—'
-    const shortcutTotal = data.shortcuts
-      .filter((item) => keys.includes(item.key))
-      .reduce((sum, item) => sum + item.count, 0)
-    if (keys.includes('RECEIPTS_TO_ASSIGN')) {
-      return work.receivingAssignmentTotal === undefined
-        ? '—'
-        : (shortcutTotal + work.receivingAssignmentTotal).toLocaleString('vi-VN')
-    }
-    return shortcutTotal.toLocaleString('vi-VN')
+    if (loading || error || !data) return '—'
+    const total = homeShortcutTotal(data.shortcuts, keys)
+    return total === undefined ? '—' : total.toLocaleString('vi-VN')
   }
   return (
     <main className="dashboard-content bm-overview">
@@ -154,11 +142,7 @@ export default function BranchManagerOverview() {
         aria-busy={loading}
       >
         {cards
-          .filter(
-            (card) =>
-              !card.keys.includes('REPLENISHMENTS_AWAITING_COORDINATION') ||
-              coordinator,
-          )
+          .filter((card) => showHomeCard(card.keys, data?.shortcuts))
           .map((card) => {
           const content = (
             <>

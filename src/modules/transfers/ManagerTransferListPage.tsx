@@ -19,7 +19,7 @@ import {
   transferStatusTones,
 } from '../../shared/labels/statusTones'
 import { states, type TransferRow } from './types'
-import { reconcilingLabel } from './transferRules'
+import { listCloseTone, reconcilingLabel } from './transferRules'
 import ReceivingAssignment from '../operations/ReceivingAssignment'
 import TransferWrongItemPendingSection from './TransferWrongItemPendingSection'
 import { documentCode as code } from '../../shared/utils/documentCode'
@@ -222,7 +222,12 @@ export default function ManagerTransferListPage() {
                   </td>
                   <td>
                     <StatusBadge
-                      tone={statusTone(transferStatusTones, row.status)}
+                      tone={
+                        (row.awaitingReceiptConfirmation
+                          ? undefined
+                          : listCloseTone(row)) ??
+                        statusTone(transferStatusTones, row.status)
+                      }
                       title={
                         row.awaitingReceiptConfirmation
                           ? 'Nhân viên đã gửi kết quả kiểm nhận; đang chờ quản lý xác nhận.'

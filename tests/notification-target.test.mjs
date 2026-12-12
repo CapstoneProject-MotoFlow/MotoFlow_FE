@@ -188,3 +188,44 @@ test('staff receiving assignments open the receipt create screen, other transfer
     { path: '/purchase-orders/7' },
   )
 })
+
+test('acceptance notices open the receipt discrepancy screen for Owner and BM only', () => {
+  for (const type of [
+    'DISCREPANCY_ACCEPTANCE_REQUESTED',
+    'DISCREPANCY_ACCEPTANCE_REJECTED',
+  ]) {
+    const notice = { type, refType: 'GOODS_RECEIPT_NOTE', refId: 12 }
+    for (const role of ['OWNER', 'BRANCH_MANAGER'])
+      assert.deepEqual(noticeTarget(notice, role), {
+        path: '/supplier-discrepancies?receipt=12',
+      })
+    assert.deepEqual(noticeTarget(notice, 'STAFF'), {
+      path: '/goods-receipt-notes/12',
+    })
+  }
+})
+
+test('old discrepancy case notices open the list without a receipt id', () => {
+  const notice = { refType: 'DISCREPANCY_CASE', refId: 5 }
+  for (const role of ['OWNER', 'BRANCH_MANAGER'])
+    assert.deepEqual(noticeTarget(notice, role), {
+      path: '/supplier-discrepancies',
+    })
+  assert.equal(noticeTarget(notice, 'STAFF'), undefined)
+})
+
+test('a reassigned staff task opens the staff dashboard, not the document', () => {
+  const notice = {
+    type: 'TASK_REASSIGNED',
+    refType: 'PURCHASE_ORDER',
+    refId: 7,
+  }
+  assert.deepEqual(noticeTarget(notice, 'STAFF'), { path: '/dashboard' })
+  assert.deepEqual(
+    noticeTarget({ ...notice, refType: 'SALES_ORDER', refId: 9 }, 'STAFF'),
+    { path: '/dashboard' },
+  )
+  assert.deepEqual(noticeTarget(notice, 'BRANCH_MANAGER'), {
+    path: '/purchase-orders/7',
+  })
+})

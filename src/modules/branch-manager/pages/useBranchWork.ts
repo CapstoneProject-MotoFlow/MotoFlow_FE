@@ -263,14 +263,6 @@ export function useBranchWork(coordinator: boolean) {
     },
     summary,
     lots,
-    receivingAssignmentTotal: purchaseOrders.data?.totalItems,
-    countTotal:
-      drafts.data && counts.data
-        ? drafts.data.counts.totalItems +
-          counts.data.counts.totalItems +
-          drafts.data.pendingRequests.length
-        : undefined,
-    countError: drafts.error || counts.error,
     pendingAdjustmentsTotal: pendingAdjustments.data?.totalItems,
     pendingAdjustmentsError: pendingAdjustments.error,
   }

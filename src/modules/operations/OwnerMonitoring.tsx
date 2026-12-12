@@ -160,7 +160,7 @@ export default function OwnerMonitoring() {
   const loading = counts.loading || excess.loading || replenishments.loading,
     error = counts.error || excess.error || replenishments.error
   const cards = sales.data ? ownerSalesCards(sales.data.total) : undefined
-  const salesLink = `/sales-orders?tab=COMPLETED&from=${range.from}&to=${range.to}`
+  const salesLink = `/sales-orders?tab=COMPLETED&completedFrom=${range.from}&completedTo=${range.to}`
   const periodLabel = periods.find((p) => p.value === period)!.label
   return (
     <div className="owner-monitoring">
@@ -209,6 +209,7 @@ export default function OwnerMonitoring() {
             tone="green"
             label="Tiền đã thu"
             value={cards ? formatMoney(cards.collectedAtSale) : '—'}
+            href={salesLink}
           />
           <Kpi
             icon="wallet"

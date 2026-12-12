@@ -37,6 +37,10 @@ const {
   openWrongItems,
   wrongParts,
   makeupChoices,
+  staffMayRecordReceipt,
+  replenishmentLineProgress,
+  detailCloseStatus,
+  listCloseTone,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -472,4 +476,72 @@ test('make-up choices fall back to shortQty when BE sends no makeupOpenQty (X-02
     { id: 1, openQty: 3 },
     { id: 2, openQty: 2 },
   ])
+})
+
+test('staff may record a receipt only while BE names them as its inspector (T1)', () => {
+  assert.equal(staffMayRecordReceipt({ inspectorId: 7 }, 7), true)
+  assert.equal(staffMayRecordReceipt({ inspectorId: 8 }, 7), false)
+  assert.equal(staffMayRecordReceipt({ inspectorId: null }, 7), false)
+  assert.equal(staffMayRecordReceipt({ inspectorId: null }, undefined), false)
+  assert.equal(staffMayRecordReceipt(undefined, 7), false)
+})
+
+test('replenishment progress counts what is still to dispatch and to receive (T3)', () => {
+  // Chưa xuất: toàn bộ kế hoạch là chờ xuất, chưa có gì chờ nhận.
+  assert.deepEqual(
+    replenishmentLineProgress({
+      plannedQty: 10,
+      dispatchedQty: 0,
+      fulfilledQty: 0,
+    }),
+    { awaitingDispatch: 10, awaitingReceipt: 0 },
+  )
+  // Xuất thiếu: kế hoạch đã thành số xuất, phần còn lại chờ xuất.
+  assert.deepEqual(
+    replenishmentLineProgress({
+      plannedQty: 10,
+      dispatchedQty: 6,
+      fulfilledQty: 2,
+    }),
+    { awaitingDispatch: 4, awaitingReceipt: 4 },
+  )
+  // Đã nhận đủ số đã xuất.
+  assert.deepEqual(
+    replenishmentLineProgress({
+      plannedQty: 10,
+      dispatchedQty: 10,
+      fulfilledQty: 10,
+    }),
+    { awaitingDispatch: 0, awaitingReceipt: 0 },
+  )
+  // Không được âm khi số nhận vượt số xuất.
+  assert.deepEqual(
+    replenishmentLineProgress({
+      plannedQty: 5,
+      dispatchedQty: 5,
+      fulfilledQty: 6,
+    }),
+    { awaitingDispatch: 0, awaitingReceipt: 0 },
+  )
+})
+
+test('a reconciling order shows "Chờ đóng lệnh" in orange only once no discrepancy is open (T2, T4)', () => {
+  assert.deepEqual(detailCloseStatus('RECONCILING', false), {
+    label: 'Chờ đóng lệnh',
+    tone: 'warning',
+  })
+  assert.equal(detailCloseStatus('RECONCILING', true), undefined)
+  assert.equal(detailCloseStatus('IN_TRANSIT', false), undefined)
+})
+
+test('the list shows "Chờ đóng lệnh" in orange only for reconciling orders that never had a discrepancy (T2)', () => {
+  const row = { status: 'RECONCILING' }
+  assert.equal(reconcilingLabel(false), 'Chờ đóng lệnh')
+  assert.equal(listCloseTone({ ...row, hasDiscrepancy: false }), 'warning')
+  assert.equal(reconcilingLabel(true), 'Có chênh lệch')
+  assert.equal(listCloseTone({ ...row, hasDiscrepancy: true }), undefined)
+  assert.equal(
+    listCloseTone({ status: 'IN_TRANSIT', hasDiscrepancy: false }),
+    undefined,
+  )
 })

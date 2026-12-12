@@ -72,3 +72,78 @@ test('30-day range keeps a typed "from"', () => {
     to: TODAY,
   })
 })
+
+test('completion-day note names the range, or one open side, and is empty without a completion filter', () => {
+  assert.equal(
+    helpers.completedRangeNote('2026-12-01', '2026-12-12'),
+    'Hoàn tất từ 01/12/2026 đến 12/12/2026',
+  )
+  assert.equal(
+    helpers.completedRangeNote('2026-12-01', ''),
+    'Hoàn tất từ 01/12/2026',
+  )
+  assert.equal(
+    helpers.completedRangeNote('', '2026-12-12'),
+    'Hoàn tất đến 12/12/2026',
+  )
+  assert.equal(helpers.completedRangeNote('', ''), '')
+})
+
+test('sales list sends completion days only on the completed tab, and creation days otherwise', () => {
+  assert.deepEqual(
+    helpers.salesDateFilter(
+      'COMPLETED',
+      '2026-12-01',
+      '2026-12-12',
+      '2026-12-10',
+      '2026-12-12',
+    ),
+    {
+      byCompletion: true,
+      createdFrom: '',
+      createdTo: '',
+      completedFrom: '2026-12-10',
+      completedTo: '2026-12-12',
+    },
+  )
+  assert.deepEqual(
+    helpers.salesDateFilter('COMPLETED', '2026-12-01', '', '', '2026-12-12'),
+    {
+      byCompletion: true,
+      createdFrom: '',
+      createdTo: '',
+      completedFrom: '',
+      completedTo: '2026-12-12',
+    },
+  )
+  assert.deepEqual(
+    helpers.salesDateFilter('COMPLETED', '2026-12-01', '2026-12-12', '', ''),
+    {
+      byCompletion: false,
+      createdFrom: '2026-12-01',
+      createdTo: '2026-12-12',
+      completedFrom: '',
+      completedTo: '',
+    },
+  )
+  assert.deepEqual(
+    helpers.salesDateFilter('CANCELLED', '', '2026-12-12', '2026-12-10', ''),
+    {
+      byCompletion: false,
+      createdFrom: '',
+      createdTo: '2026-12-12',
+      completedFrom: '',
+      completedTo: '',
+    },
+  )
+  assert.deepEqual(
+    helpers.salesDateFilter('OPEN', '2026-12-01', '', '2026-12-10', ''),
+    {
+      byCompletion: false,
+      createdFrom: '',
+      createdTo: '',
+      completedFrom: '',
+      completedTo: '',
+    },
+  )
+})

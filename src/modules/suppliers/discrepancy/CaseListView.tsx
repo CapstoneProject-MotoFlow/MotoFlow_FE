@@ -10,15 +10,16 @@ import {
   Pagination,
   StatusBadge,
 } from '../../../shared/ui/list'
+import SearchableFilter from '../../../shared/ui/SearchableFilter'
 import { documentCode } from '../../../shared/utils/documentCode'
 import { formatDateTime } from '../../../shared/utils/format'
 import { useInventoryScope } from '../../inventory/api'
 import { purchaseOrderSearch } from '../../receiving/receivingPresentation'
+import { supplierOptionLabel } from '../supplierOptions'
+import { useSupplierOptions } from '../useSupplierOptions'
 import { decisionStatusLabels, errorMessage, type Case } from './types'
 
 const pageSize = 20
-
-type Supplier = { id: number; supplierName: string }
 
 /** NH3b + R-10: danh sách hồ sơ theo phụ tùng, lọc ở BE (#78), một trang mỗi lần. */
 export default function CaseListView({
@@ -39,7 +40,7 @@ export default function CaseListView({
   const [productQuery, setProductQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
-  const [suppliers, setSuppliers] = useState<Supplier[]>([])
+  const supplierSearch = useSupplierOptions(supplierId)
   const [rows, setRows] = useState<Case[]>([])
   const [page, setPage] = useState(0)
   const [total, setTotal] = useState(0)
@@ -141,42 +142,6 @@ export default function CaseListView({
     liveRevision,
   ])
 
-  // Danh sách NCC cho bộ lọc: Owner đọc danh mục NCC; BM không có quyền đó nên lấy từ đơn nhập hàng của kho mình.
-  useEffect(() => {
-    const controller = new AbortController()
-    const request = scope.owner
-      ? axiosClient.get<{ items: Supplier[] }>('/suppliers', {
-          params: { page: 0, size: 100 },
-          signal: controller.signal,
-        })
-      : axiosClient.get<{ items: { supplierId: number; supplierName: string }[] }>(
-          '/purchase-orders',
-          { params: { view: 'ALL', page: 0, size: 100 }, signal: controller.signal },
-        )
-    void request
-      .then(({ data }) => {
-        if (controller.signal.aborted) return
-        const items = new Map<number, Supplier>()
-        for (const row of data.items as Array<{
-          id?: number
-          supplierId?: number
-          supplierName: string
-        }>) {
-          const id = row.supplierId ?? row.id
-          if (id != null) items.set(id, { id, supplierName: row.supplierName })
-        }
-        setSuppliers(
-          [...items.values()].sort((a, b) =>
-            a.supplierName.localeCompare(b.supplierName, 'vi'),
-          ),
-        )
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSuppliers([])
-      })
-    return () => controller.abort()
-  }, [scope.owner])
-
   function reset() {
     setStatus('OPEN')
     setDecisionStatus('')
@@ -261,21 +226,25 @@ export default function CaseListView({
           {moreFiltersOpen ? 'Thu gọn bộ lọc' : 'Bộ lọc nâng cao'}
         </button>
         <div className={'sd-more-fields' + (moreFiltersOpen ? ' is-open' : '')}>
-          <FilterField label="Nhà cung cấp">
-            <select
+          <FilterField as="div" label="Nhà cung cấp">
+            <SearchableFilter
+              label="Nhà cung cấp"
               value={supplierId}
-              onChange={(event) => {
-                setSupplierId(event.target.value)
+              options={[
+                { value: '', label: 'Mọi nhà cung cấp' },
+                ...supplierSearch.options.map((supplier) => ({
+                  value: String(supplier.id),
+                  label: supplierOptionLabel(supplier),
+                })),
+              ]}
+              onSearch={supplierSearch.search}
+              loading={supplierSearch.loading}
+              error={supplierSearch.error}
+              onChange={(value) => {
+                setSupplierId(value)
                 setPage(0)
               }}
-            >
-              <option value="">Mọi nhà cung cấp</option>
-              {suppliers.map((supplier) => (
-                <option key={supplier.id} value={supplier.id}>
-                  {supplier.supplierName}
-                </option>
-              ))}
-            </select>
+            />
           </FilterField>
           <FilterField label="Phụ tùng">
             <input

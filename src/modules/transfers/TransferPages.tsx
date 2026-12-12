@@ -15,6 +15,7 @@ import {
   purchaseQuantityLimit,
   remainingToBuy,
   remainingToPurchase,
+  replenishmentLineProgress,
   unplannedQuantity,
 } from './transferRules'
 
@@ -169,13 +170,12 @@ function ReplenishmentProgress({
           </thead>
           <tbody>
             {request.lines.map((line) => {
-              const awaitingReceipt = Math.max(
-                0,
-                line.plannedQty - line.fulfilledQty,
-              )
+              const { awaitingDispatch, awaitingReceipt } =
+                replenishmentLineProgress(line)
               const unplanned = unplannedQuantity(line)
               const remainingPurchase = remainingToPurchase(line)
               const progress = [
+                awaitingDispatch > 0 && `${awaitingDispatch} chờ xuất`,
                 awaitingReceipt > 0 && `${awaitingReceipt} chờ nhận`,
                 unplanned > 0 && `${unplanned} chưa điều phối`,
                 line.orderedQty > 0 && `${line.orderedQty} đã đặt mua`,

@@ -22,6 +22,7 @@ import {
 } from '../receiving/useDeliveryDocuments'
 import CardHead, { HeadButton } from './CardHead'
 import { states, type Transfer } from './types'
+import { detailCloseStatus } from './transferRules'
 import { documentCode } from '../../shared/utils/documentCode'
 import './transfers.css'
 
@@ -47,7 +48,7 @@ export default function TransferReceiptCreatePage() {
   const d = order.data
   // Staff không xem được số đã nhận/chưa xử lý (BE trả null): khi đó hiện số đã xuất, để BE kiểm phần còn chờ nhận.
   const counted = !!d?.lines.some((l) => l.unresolvedQty != null)
-  const hasAnyDiscrepancy = !counted || !!d?.hasDiscrepancy
+  const closeStatus = d && detailCloseStatus(d.status, d.openDiscrepancy)
   const pending = (d?.lines ?? []).filter((l) =>
     counted ? (l.unresolvedQty ?? 0) > 0 : (l.dispatchedQty ?? 0) > 0,
   )
@@ -146,11 +147,8 @@ export default function TransferReceiptCreatePage() {
           <section>
             <CardHead
               title={'Lệnh ' + code}
-              status={
-                d.status === 'RECONCILING' && !hasAnyDiscrepancy
-                  ? 'Chờ đóng lệnh'
-                  : (states[d.status] ?? d.status)
-              }
+              status={closeStatus?.label ?? states[d.status] ?? d.status}
+              tone={closeStatus?.tone}
             >
               {stage && (
                 <span className="tf-head-meta" role="status">

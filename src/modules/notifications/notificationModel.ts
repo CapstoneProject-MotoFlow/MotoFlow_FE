@@ -42,6 +42,20 @@ export function noticeTarget(
     )
       return { path: '/transfer-orders/' + id + '/receipts/new' }
   }
+  // Staff mất việc đã giao cho người khác: không còn quyền với chứng từ, về trang tổng quan để xem việc hiện có.
+  if (role === 'STAFF' && notice.type === 'TASK_REASSIGNED')
+    return { path: '/dashboard' }
+  // Đề nghị nhận hàng sai lệch vào kho / Owner từ chối: refId là phiếu nhận, như thông báo quyết định.
+  if (
+    (notice.type === 'DISCREPANCY_ACCEPTANCE_REQUESTED' ||
+      notice.type === 'DISCREPANCY_ACCEPTANCE_REJECTED') &&
+    notice.refType === 'GOODS_RECEIPT_NOTE' &&
+    role !== 'STAFF'
+  )
+    return { path: '/supplier-discrepancies?receipt=' + id }
+  // Thông báo cũ gắn mã sai lệch (không phải mã phiếu nhận): chỉ mở danh sách.
+  if (notice.refType === 'DISCREPANCY_CASE' && role !== 'STAFF')
+    return { path: '/supplier-discrepancies' }
   if (notice.refType === 'GOODS_RECEIPT_NOTE')
     return { path: '/goods-receipt-notes/' + id }
   if (notice.refType === 'TRANSFER_ORDER')
