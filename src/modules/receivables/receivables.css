@@ -12,23 +12,16 @@
 .rv-page .stock-panel {
   overflow: hidden;
 }
-.rv-filters,
 .rv-actions {
   display: flex;
   gap: 16px;
   align-items: center;
   flex-wrap: wrap;
 }
-.rv-filters {
-  padding: 20px;
-}
-.rv-filters label,
 .rv-form label {
   display: grid;
   gap: 8px;
 }
-.rv-filters input:not([type='checkbox']),
-.rv-filters select,
 .rv-form input:not([type='checkbox']),
 .rv-form select,
 .rv-form textarea {
@@ -164,18 +157,6 @@
   font-size: 18px;
   font-weight: 600;
   margin: 24px;
-}
-.rv-filters {
-  border-top: 1px solid #f2f4f7;
-  border-bottom: 1px solid #f2f4f7;
-  padding: 16px 24px;
-}
-.rv-filters label {
-  font-size: 14px;
-  color: #344054;
-}
-.rv-filters input:not([type='checkbox']) {
-  min-width: 260px;
 }
 .rv-page input,
 .rv-page select,
@@ -688,6 +669,9 @@
   padding: 20px;
   border-bottom: 1px solid #f2f4f7;
 }
+.rv-detail .stock-panel > .mf-tabs {
+  margin: 16px 20px;
+}
 .rv-detail .rv-table th {
   font-size: 13px;
   padding: 12px 20px;
@@ -1174,15 +1158,6 @@
   width: 22px;
   height: 22px;
 }
-.rv-list-page .rv-table th,
-.rv-list-page .rv-table td {
-  padding-left: 12px;
-  padding-right: 12px;
-}
-.rv-list-page .rv-table td.mf-num,
-.rv-list-page .rv-table th.mf-num {
-  text-align: right;
-}
 /* Mục 10 (PM 19/11): popup Chi tiết phiếu thu. */
 .rv-payment-facts {
   display: grid;
@@ -1256,12 +1231,4 @@
 }
 .rv-evidence-view:hover {
   text-decoration: underline;
-}
-
-/* Thanh tab dùng chung (SegmentTabs): lề trong khung "Các khoản nợ". */
-.rv-tabs {
-  margin: 16px 24px;
-}
-.rv-detail .rv-tabs {
-  margin: 14px 20px;
 }

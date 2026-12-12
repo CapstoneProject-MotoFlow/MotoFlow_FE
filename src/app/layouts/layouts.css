@@ -390,7 +390,13 @@
 }
 .admin-dashboard
   > .dashboard-main
-  > main:is(.dashboard-content, .inventory-workspace, .notifications-page, .reports-page) {
+  > main:is(
+    .dashboard-content,
+    .inventory-workspace,
+    .mf-list-page,
+    .notifications-page,
+    .reports-page
+  ) {
   box-sizing: border-box;
   width: calc(100% - 2 * var(--dashboard-page-gutter));
   min-width: 0;

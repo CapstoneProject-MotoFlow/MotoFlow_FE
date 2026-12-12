@@ -1,4 +1,5 @@
 import SearchableFilter from '../../../shared/ui/SearchableFilter'
+import { FilterField } from '../../../shared/ui/list'
 import {
   vehicleTypes,
   visibleCategories,
@@ -34,33 +35,39 @@ export default function ProductFacetFilters({
   )
   return (
     <>
-      <SearchableFilter
-        label="Loại xe"
-        value={vehicle}
-        options={[{ value: '', label: 'Mọi loại xe' }, ...vehicleOptions]}
-        onChange={onVehicle}
-      />
-      <SearchableFilter
-        label="Nhóm phụ tùng"
-        value={category}
-        options={[
-          { value: '', label: 'Mọi nhóm phụ tùng' },
-          ...visibleCategories(categories, vehicle).map((item) => {
-            const label = item.label ?? item.categoryName
-            return { value: label, label }
-          }),
-        ]}
-        onChange={onCategory}
-      />
-      <SearchableFilter
-        label="Dòng xe"
-        value={model}
-        options={[
-          { value: '', label: 'Mọi dòng xe' },
-          ...Array.from(modelNames, (label) => ({ value: label, label })),
-        ]}
-        onChange={onModel}
-      />
+      <FilterField as="div" label="Loại xe">
+        <SearchableFilter
+          label="Loại xe"
+          value={vehicle}
+          options={[{ value: '', label: 'Mọi loại xe' }, ...vehicleOptions]}
+          onChange={onVehicle}
+        />
+      </FilterField>
+      <FilterField as="div" label="Nhóm phụ tùng">
+        <SearchableFilter
+          label="Nhóm phụ tùng"
+          value={category}
+          options={[
+            { value: '', label: 'Mọi nhóm phụ tùng' },
+            ...visibleCategories(categories, vehicle).map((item) => {
+              const label = item.label ?? item.categoryName
+              return { value: label, label }
+            }),
+          ]}
+          onChange={onCategory}
+        />
+      </FilterField>
+      <FilterField as="div" label="Dòng xe">
+        <SearchableFilter
+          label="Dòng xe"
+          value={model}
+          options={[
+            { value: '', label: 'Mọi dòng xe' },
+            ...Array.from(modelNames, (label) => ({ value: label, label })),
+          ]}
+          onChange={onModel}
+        />
+      </FilterField>
     </>
   )
 }

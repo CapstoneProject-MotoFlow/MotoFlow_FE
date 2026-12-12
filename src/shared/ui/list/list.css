@@ -1,0 +1,262 @@
+/*
+ * Trang danh sách dùng chung (plan 11/12, kiểu mẫu "Đơn bán"): khung trang, khung danh sách, thanh tab, hàng lọc,
+ * bảng, phân trang. Màu, cỡ chữ, chiều cao ô lấy từ biến --mf-* trong ui.css.
+ * Select, ô ngày, tiêu đề cột (chữ) và h2 đã có kiểu chung trong ui.css (.admin-dashboard .dashboard-main …).
+ */
+
+/* ---------- Khung trang ----------
+ * Hai lớp .mf-list-page để thắng class cũ của module còn giữ trên thẻ main (rv-page, branch-customers…),
+ * vốn cùng độ ưu tiên và đặt display/gap/font-size riêng. Chiều rộng do layouts.css quyết định. */
+.mf-list-page.mf-list-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 24px 0 32px;
+  color: var(--mf-text);
+  font-size: var(--mf-fs-body);
+}
+/* Tiêu đề trang (trang báo cáo, trang cài đặt giữ PageHeader, D5): khoảng cách do gap của lưới lo. */
+.mf-list-page > .mf-page-header {
+  margin: 0;
+}
+.mf-list-page a:not(.mf-btn) {
+  color: var(--mf-primary);
+  text-decoration: none;
+}
+.mf-list-page a:not(.mf-btn):hover {
+  text-decoration: underline;
+}
+.mf-list-page button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* ---------- Khung danh sách ---------- */
+.mf-list-card {
+  min-width: 0;
+  border: 1px solid var(--mf-border-soft);
+  border-radius: 14px;
+  background: var(--mf-surface);
+}
+.mf-list-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--mf-border-soft);
+}
+.mf-list-card > .mf-list-card-head h2 {
+  margin: 0;
+  line-height: 24px;
+}
+.mf-list-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Dòng mô tả ngắn ngay dưới đầu khung (trước tab hoặc hàng lọc). */
+.mf-list-note {
+  margin: 0;
+  padding: 16px 20px 0;
+  color: var(--mf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+/* Hàng lọc đặt thẳng trong trang, ngoài khung (trang báo cáo, dưới tiêu đề trang): không đệm. */
+.mf-list-page > .mf-filters {
+  padding: 0;
+}
+/* Dòng mô tả đặt sau hàng lọc, ngay trên bảng (ví dụ Tồn cuối ngày): sát hàng lọc, cách bảng 12px. */
+.mf-filters + .mf-list-note {
+  padding: 0 20px 12px;
+}
+
+/* Hộp gợi ý (Hint) đặt thẳng trong khung danh sách: thụt vào như hàng lọc, cách bảng bên dưới 16px
+ * (lề dọc của hai hộp liền nhau gộp lại, khung là khối thường). */
+.mf-list-card > .mf-hint {
+  margin: 16px 20px;
+}
+
+/* ---------- Thanh tab ---------- */
+/* Giao diện tab do SegmentTabs (shared/ui/segment-tabs.css) lo; ở đây chỉ đặt lề trong khung danh sách. */
+.mf-list-card > .mf-tabs {
+  margin: 16px 20px 0;
+}
+
+/* ---------- Hàng lọc ---------- */
+.mf-filters[hidden] {
+  display: none;
+}
+.mf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 20px;
+}
+.mf-filter {
+  display: grid;
+  gap: 6px;
+  min-width: 150px;
+  max-width: 100%;
+}
+.mf-filter--grow {
+  flex: 1;
+  min-width: 220px;
+}
+.mf-filter-label {
+  color: var(--mf-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.mf-filter
+  :is(
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='date'],
+      [type='month'],
+      [type='datetime-local']
+    ),
+    textarea
+  ) {
+  width: 100%;
+  min-height: var(--mf-control-h);
+  padding: 0 12px;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius);
+  background: #fff;
+  color: var(--mf-text);
+  font: inherit;
+  font-size: var(--mf-fs-body);
+}
+.mf-filter
+  :is(
+    select,
+    input:is([type='date'], [type='month'], [type='datetime-local'])
+  ) {
+  width: 100%;
+  font-size: var(--mf-fs-body);
+}
+.mf-filter .searchable-filter input[role='combobox'] {
+  padding-inline-end: 2rem;
+}
+.mf-filter-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--mf-control-h);
+  color: var(--mf-text-2);
+  font-size: var(--mf-fs-body);
+  white-space: nowrap;
+}
+.mf-filter-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* ---------- Bảng ---------- */
+.mf-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.mf-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--mf-text);
+  font-size: var(--mf-fs-body);
+  text-align: left;
+}
+.mf-table th {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mf-border-soft);
+  background: #f9fafb;
+  white-space: nowrap;
+}
+/* Căn trái mặc định với độ ưu tiên thấp nhất: class căn phải của từng cột (mf-num, cột tiền, cột thao tác) vẫn thắng. */
+:where(.mf-table) th {
+  text-align: left;
+}
+.mf-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f2f4f7;
+  vertical-align: middle;
+}
+/* Như bảng Đơn bán (review C1): bảng trong khung danh sách rộng tối thiểu 960px, hẹp hơn thì cuộn ngang. */
+.mf-list-card > .mf-table-scroll > .mf-table {
+  min-width: 960px;
+}
+.mf-list-card > .mf-table-scroll > .mf-table > tbody > tr > td:first-child {
+  min-width: 150px;
+}
+/* Bảng ít cột (2–3 cột, ví dụ Tồn cuối ngày): không ép rộng 960px. */
+.mf-list-card > .mf-table-scroll > .mf-table.mf-table--fit {
+  min-width: 0;
+}
+.mf-table small {
+  display: block;
+  color: var(--mf-muted);
+}
+.mf-table :is(th, td).mf-num {
+  text-align: right;
+}
+.mf-table td.mf-table-empty {
+  padding: 40px 20px;
+  color: var(--mf-muted);
+  text-align: center;
+}
+
+/* Nhiều nhãn trong một ô (trạng thái + cọc + HĐĐT): xếp ngang, tự xuống dòng. */
+.mf-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Phân trang (nút 34px nằm trong ui.css) ---------- */
+.mf-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.mf-pagination > span:first-child {
+  margin-right: auto;
+  color: var(--mf-muted);
+}
+
+/* ---------- Màn hẹp: ô lọc xếp một cột, rộng hết khung (như Đơn bán cũ) ---------- */
+@media (max-width: 640px) {
+  .mf-list-page.mf-list-page {
+    gap: 16px;
+  }
+  .mf-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .mf-filter,
+  .mf-filter--grow {
+    min-width: 0;
+  }
+  .mf-list-card > .mf-tabs {
+    margin: 16px 16px 0;
+  }
+  /* Thụt 16px như hàng lọc ở màn hẹp. */
+  .mf-list-note,
+  .mf-filters + .mf-list-note {
+    padding-inline: 16px;
+  }
+  .mf-list-card > .mf-hint {
+    margin-inline: 16px;
+  }
+}

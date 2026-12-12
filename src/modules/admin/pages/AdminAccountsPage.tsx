@@ -9,7 +9,6 @@
  * creates accounts, changes catalog permission, resets passwords and locks users.
  * Shared dashboard navigation and API client are imported rather than duplicated.
  */
-import SegmentTabs from '../../../shared/ui/SegmentTabs'
 import '../admin.css'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
@@ -32,6 +31,19 @@ import {
   updatePermissions,
 } from '../services/accountService'
 import AccountSessionsDialog from '../components/AccountSessionsDialog'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../../shared/ui/list'
+import SegmentTabs from '../../../shared/ui/SegmentTabs'
+import {
+  accountStateTones,
+  statusTone,
+} from '../../../shared/labels/statusTones'
 
 import { roleNames } from '../../../shared/utils/roles'
 import { matchesSearch } from '../../../shared/utils/searchText'
@@ -169,7 +181,6 @@ export default function AccountsPage() {
     [accounts, query, tab, roleFilter, storeFilter],
   )
   const pageSize = 8
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize)
 
   function openCreate() {
@@ -370,9 +381,6 @@ export default function AccountsPage() {
     }
   }
 
-  const start = filtered.length ? (page - 1) * pageSize + 1 : 0
-  const end = Math.min(page * pageSize, filtered.length)
-
   return (
     <>
       <HeaderSearch
@@ -388,7 +396,7 @@ export default function AccountsPage() {
           },
         }))}
       />
-      <main className="dashboard-content accounts-content">
+      <ListPage>
         {error && (
           <div className="dashboard-banner error-banner" role="alert">
             {error}
@@ -421,51 +429,44 @@ export default function AccountsPage() {
             </button>
           </div>
         )}
-        <section className="accounts-panel">
-          <div className="accounts-panel-heading">
-            <h2>Tài khoản người dùng</h2>
+        <ListCard
+          title="Tài khoản người dùng"
+          actions={
             <button
-              className="accounts-primary-button"
+              className="mf-btn mf-btn--primary"
               type="button"
               onClick={openCreate}
             >
               <span>＋</span> Tạo tài khoản
             </button>
-          </div>
-          <div className="accounts-toolbar">
-            <SegmentTabs<Tab>
-              className="account-tabs"
-              label="Lọc theo trạng thái"
-              tabs={(
-                [
-                  ['ALL', 'Tất cả'],
-                  ['ACTIVE', 'Hoạt động'],
-                  ['LOCKED', 'Đã khóa'],
-                ] as const
-              ).map(([value, label]) => ({
-                value,
-                label,
-                count: counts[value],
-              }))}
-              value={tab}
-              onChange={(value) => {
-                setTab(value)
-                setPage(1)
-              }}
-            />
-            <div className="accounts-filters">
-              <label className="accounts-filter-search">
-                <DashboardIcon name="search" />
-                <input
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value)
-                    setPage(1)
-                  }}
-                  placeholder="Tìm theo tên, tên đăng nhập hoặc số điện thoại"
-                  aria-label="Tìm tài khoản"
-                />
-              </label>
+          }
+        >
+          <SegmentTabs
+            label="Lọc theo trạng thái"
+            value={tab}
+            tabs={[
+              { value: 'ALL', label: 'Tất cả', count: counts.ALL },
+              { value: 'ACTIVE', label: 'Hoạt động', count: counts.ACTIVE },
+              { value: 'LOCKED', label: 'Đã khóa', count: counts.LOCKED },
+            ]}
+            onChange={(value) => {
+              setTab(value)
+              setPage(1)
+            }}
+          />
+          <FilterBar>
+            <FilterField label="Tìm kiếm" grow>
+              <input
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setPage(1)
+                }}
+                placeholder="Tìm theo tên, tên đăng nhập hoặc số điện thoại"
+                aria-label="Tìm tài khoản"
+              />
+            </FilterField>
+            <FilterField label="Vai trò">
               <select
                 aria-label="Lọc theo vai trò"
                 value={roleFilter}
@@ -481,6 +482,8 @@ export default function AccountsPage() {
                   </option>
                 ))}
               </select>
+            </FilterField>
+            <FilterField label="Cửa hàng">
               <select
                 aria-label="Lọc theo cửa hàng"
                 value={storeFilter}
@@ -496,10 +499,10 @@ export default function AccountsPage() {
                   </option>
                 ))}
               </select>
-            </div>
-          </div>
-          <div className="table-scroll accounts-table-wrap">
-            <table className="accounts-table account-list-table">
+            </FilterField>
+          </FilterBar>
+          <div className="mf-table-scroll">
+            <table className="mf-table account-list-table">
               <thead>
                 <tr>
                   <th>Người dùng</th>
@@ -518,7 +521,7 @@ export default function AccountsPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="accounts-empty">
+                    <td colSpan={7} className="mf-table-empty">
                       Đang tải danh sách tài khoản…
                     </td>
                   </tr>
@@ -555,15 +558,15 @@ export default function AccountsPage() {
                         )}
                       </td>
                       <td>
-                        <span
-                          className={`status-badge account-state-${account.state.toLowerCase().replaceAll('_', '-')}`}
+                        <StatusBadge
+                          tone={statusTone(accountStateTones, account.state)}
                         >
                           {account.state === 'ACTIVE'
                             ? 'Hoạt động'
                             : account.state === 'LOCKED'
                               ? 'Đã khóa'
                               : 'Tạm khóa'}
-                        </span>
+                        </StatusBadge>
                       </td>
                       <td>
                         {/* Mục 12 (PM 19/11): bỏ menu "Khác", mọi thao tác hiện ngay trên dòng. */}
@@ -620,7 +623,7 @@ export default function AccountsPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={7} className="accounts-empty">
+                    <td colSpan={7} className="mf-table-empty">
                       Không tìm thấy tài khoản phù hợp.
                     </td>
                   </tr>
@@ -628,32 +631,15 @@ export default function AccountsPage() {
               </tbody>
             </table>
           </div>
-          <div className="accounts-pagination">
-            <span>
-              Hiển thị {start}–{end} trên {filtered.length} tài khoản
-            </span>
-            <div>
-              <button
-                type="button"
-                aria-label="Trang trước"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => current - 1)}
-              >
-                ‹
-              </button>
-              <strong>{page}</strong>
-              <button
-                type="button"
-                aria-label="Trang sau"
-                disabled={page >= pageCount}
-                onClick={() => setPage((current) => current + 1)}
-              >
-                ›
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
+          <Pagination
+            total={filtered.length}
+            page={page - 1}
+            size={pageSize}
+            loading={false}
+            onPage={(next) => setPage(next + 1)}
+          />
+        </ListCard>
+      </ListPage>
       {modal && (
         <div
           className="account-modal-backdrop"

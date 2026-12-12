@@ -11,6 +11,13 @@ import { isAxiosError } from 'axios'
 import axiosClient from '../../shared/api/axiosClient'
 import Icon from '../../shared/ui/Icon'
 import PageHeader from '../../shared/ui/PageHeader'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  StatusBadge,
+} from '../../shared/ui/list'
 import { defaultTo, useLoad } from './reportData'
 import {
   ESTIMATED_TAX_DISCLAIMER,
@@ -109,22 +116,23 @@ export function EstimatedTaxView({
         </article>
       </section>
 
-      <section className="etax-panel" aria-label="Chi tiết theo quý">
-        <header>
-          <h2>Thuế ước tính theo quý · Năm {report.year}</h2>
+      <ListCard
+        title={<>Thuế ước tính theo quý · Năm {report.year}</>}
+        actions={
           <span className="etax-panel-meta">
             Bấm vào từng quý để xem doanh thu và VAT theo cửa hàng
           </span>
-        </header>
-        <div className="report-table-wrap">
-          <table className="etax-table">
+        }
+      >
+        <div className="mf-table-scroll">
+          <table className="mf-table etax-table">
             <thead>
               <tr>
                 <th>Quý / Cửa hàng</th>
-                <th>Doanh thu</th>
-                <th>Doanh thu cộng dồn</th>
-                <th>Thuế GTGT (VAT)</th>
-                <th>TNCN tạm nộp</th>
+                <th className="mf-num">Doanh thu</th>
+                <th className="mf-num">Doanh thu cộng dồn</th>
+                <th className="mf-num">Thuế GTGT (VAT)</th>
+                <th className="mf-num">TNCN tạm nộp</th>
               </tr>
             </thead>
             <tbody>
@@ -156,27 +164,27 @@ export function EstimatedTaxView({
                           <span>
                             Quý {quarter.quarter}
                             {!quarter.started && (
-                              <span className="etax-unstarted-tag">
+                              <StatusBadge tone="muted">
                                 Chưa bắt đầu
-                              </span>
+                              </StatusBadge>
                             )}
                           </span>
                         )}
                       </td>
-                      <td>
+                      <td className="mf-num">
                         {quarter.started
                           ? formatTaxMoney(quarter.revenue)
                           : '—'}
                       </td>
-                      <td>
+                      <td className="mf-num">
                         {quarter.started
                           ? formatTaxMoney(quarter.cumulativeRevenue)
                           : '—'}
                       </td>
-                      <td>
+                      <td className="mf-num">
                         {quarter.started ? formatTaxMoney(quarter.vat) : '—'}
                       </td>
-                      <td>
+                      <td className="mf-num">
                         {quarter.started
                           ? formatTaxMoney(quarter.pitPrepay)
                           : '—'}
@@ -189,10 +197,14 @@ export function EstimatedTaxView({
                           className="etax-store-row"
                         >
                           <td>{store.storeName}</td>
-                          <td>{formatTaxMoney(store.revenue)}</td>
-                          <td>—</td>
-                          <td>{formatTaxMoney(store.vat)}</td>
-                          <td>—</td>
+                          <td className="mf-num">
+                            {formatTaxMoney(store.revenue)}
+                          </td>
+                          <td className="mf-num">—</td>
+                          <td className="mf-num">
+                            {formatTaxMoney(store.vat)}
+                          </td>
+                          <td className="mf-num">—</td>
                         </tr>
                       ))}
                   </Fragment>
@@ -202,24 +214,25 @@ export function EstimatedTaxView({
             <tfoot>
               <tr>
                 <th>Tổng cả năm</th>
-                <td>{formatTaxMoney(total.revenue)}</td>
-                <td>{formatTaxMoney(total.revenue)}</td>
-                <td>{formatTaxMoney(total.vat)}</td>
-                <td>{formatTaxMoney(total.pitPrepay)}</td>
+                <td className="mf-num">{formatTaxMoney(total.revenue)}</td>
+                <td className="mf-num">{formatTaxMoney(total.revenue)}</td>
+                <td className="mf-num">{formatTaxMoney(total.vat)}</td>
+                <td className="mf-num">{formatTaxMoney(total.pitPrepay)}</td>
               </tr>
             </tfoot>
           </table>
         </div>
-      </section>
+      </ListCard>
 
       <div className="etax-bottom-grid">
-        <section className="etax-panel" aria-label="Mốc ngưỡng doanh thu">
-          <header>
-            <h2>Mốc ngưỡng doanh thu</h2>
+        <ListCard
+          title="Mốc ngưỡng doanh thu"
+          actions={
             <span className="etax-panel-meta">
               Doanh thu hiện tại: {formatTaxMoney(total.revenue)}
             </span>
-          </header>
+          }
+        >
           <div className="etax-thresholds">
             {report.thresholds.map((threshold) => {
               const status = thresholdStatusText(threshold, total.revenue)
@@ -233,11 +246,9 @@ export function EstimatedTaxView({
                     <span className="etax-threshold-amount">
                       Mốc {formatTaxMoney(threshold.amount)}
                     </span>
-                    <span
-                      className={`etax-threshold-badge etax-threshold-badge--${status.crossed ? 'crossed' : 'pending'}`}
-                    >
+                    <StatusBadge tone={status.crossed ? 'success' : 'info'}>
                       {status.text}
-                    </span>
+                    </StatusBadge>
                   </div>
                   <p className="etax-threshold-kinds">
                     {thresholdKindsLabel(threshold.kinds)}
@@ -255,15 +266,16 @@ export function EstimatedTaxView({
               )
             })}
           </div>
-        </section>
+        </ListCard>
 
-        <section className="etax-panel" aria-label="Quy tắc đang dùng">
-          <header>
-            <h2>Quy tắc đang dùng</h2>
+        <ListCard
+          title="Quy tắc đang dùng"
+          actions={
             <span className="etax-panel-meta">
               {`Áp dụng từ ${formatTaxDate(rules.effectiveFrom)} · Chỉ xem`}
             </span>
-          </header>
+          }
+        >
           <div className="etax-rules-body">
             <dl className="etax-rules-facts">
               <div>
@@ -287,27 +299,31 @@ export function EstimatedTaxView({
               <p className="etax-bands-title">
                 Biểu bậc thuế suất TNCN theo doanh thu
               </p>
-              <table className="etax-bands-table">
-                <thead>
-                  <tr>
-                    <th>Bậc</th>
-                    <th>Mức doanh thu năm</th>
-                    <th>Thuế suất</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rules.pitBands.map((band, index) => (
-                    <tr key={index}>
-                      <td>Bậc {index + 1}</td>
-                      <td>{pitBandRangeLabel(rules.pitBands, index)}</td>
-                      <td>{formatTaxPercent(band.rate)}</td>
+              <div className="mf-table-scroll">
+                <table className="mf-table etax-bands-table">
+                  <thead>
+                    <tr>
+                      <th>Bậc</th>
+                      <th>Mức doanh thu năm</th>
+                      <th className="mf-num">Thuế suất</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {rules.pitBands.map((band, index) => (
+                      <tr key={index}>
+                        <td>Bậc {index + 1}</td>
+                        <td>{pitBandRangeLabel(rules.pitBands, index)}</td>
+                        <td className="mf-num">
+                          {formatTaxPercent(band.rate)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </section>
+        </ListCard>
       </div>
 
       <p className="etax-disclaimer">{ESTIMATED_TAX_DISCLAIMER}</p>
@@ -359,11 +375,10 @@ export default function EstimatedTaxPage() {
   }
 
   return (
-    <main className="reports-page etax-page">
+    <ListPage className="reports-page etax-page">
       <PageHeader title="Thuế ước tính" />
-      <section className="etax-toolbar" aria-label="Bộ lọc năm">
-        <label className="etax-year-control">
-          <span>Năm báo cáo</span>
+      <FilterBar label="Bộ lọc năm">
+        <FilterField label="Năm báo cáo">
           <select
             value={year}
             onChange={(event) => {
@@ -377,14 +392,14 @@ export default function EstimatedTaxPage() {
               </option>
             ))}
           </select>
-        </label>
-        {state.data?.kind === 'ok' && (
-          <p className="etax-as-of">
-            Kỳ tính: 01/01/{state.data.report.year} –{' '}
-            {formatTaxDate(state.data.report.asOf)}
-          </p>
-        )}
-      </section>
+        </FilterField>
+      </FilterBar>
+      {state.data?.kind === 'ok' && (
+        <p className="etax-as-of">
+          Kỳ tính: 01/01/{state.data.report.year} –{' '}
+          {formatTaxDate(state.data.report.asOf)}
+        </p>
+      )}
 
       {state.loading ? (
         <div className="report-state" role="status">
@@ -421,6 +436,6 @@ export default function EstimatedTaxPage() {
           onToggleQuarter={toggleQuarter}
         />
       ) : null}
-    </main>
+    </ListPage>
   )
 }

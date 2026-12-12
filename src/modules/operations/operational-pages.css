@@ -48,8 +48,7 @@
   padding: 18px 20px;
 }
 .sales-workspace .stock-panel-heading h2,
-.count-workspace .stock-panel-heading h2,
-.tf-list-heading h2 {
+.count-workspace .stock-panel-heading h2 {
   font-size: 16px;
   line-height: 24px;
 }
@@ -57,10 +56,6 @@
 .sales-workspace .stock-filters > label {
   font-size: 13px;
 }
-.sales-workspace .stock-tabs {
-  margin-bottom: 0;
-}
-.rv-page .rv-filters label:has(input[type='checkbox']),
 .tf-page .tf-filters label:has(input[type='checkbox']) {
   display: inline-flex;
   align-items: center;
@@ -98,17 +93,6 @@
   width: 40px;
   height: 40px;
 }
-.rv-page .rv-filters {
-  padding: 16px 20px;
-  gap: 12px;
-  align-items: center;
-}
-.rv-page .rv-filters input:not([type='checkbox']),
-.rv-page .rv-filters select {
-  height: 38px;
-  padding: 8px 12px;
-  font-size: 13px;
-}
 .rv-page .rv-table td {
   font-size: 14px;
   padding: 16px 20px;
@@ -116,43 +100,6 @@
 .rv-page .rv-table th,
 .rv-page .rv-table small {
   font-size: 12px;
-}
-.tf-page .tf-list-search {
-  align-items: center;
-  gap: 10px;
-}
-.tf-list-search > details {
-  flex-basis: 100%;
-  margin-top: 2px;
-}
-.tf-list-search > details[open] {
-  display: block;
-}
-.tf-list-search > details > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  list-style: none;
-  padding: 6px 0;
-}
-.tf-list-search > details > summary::before {
-  content: '▸';
-  font-size: 11px;
-}
-.tf-list-search > details[open] > summary::before {
-  content: '▾';
-}
-.tf-list-search > details > summary::-webkit-details-marker {
-  display: none;
-}
-.tf-list-search > details > label {
-  display: inline-grid;
-  vertical-align: top;
-  margin: 8px 12px 0 0;
-  gap: 6px;
-}
-.tf-list-search > details > label input {
-  width: 160px;
 }
 .count-workspace .stock-empty {
   padding: 42px 20px;
@@ -226,58 +173,6 @@
   padding: 10px 14px;
   font: inherit;
 }
-.past-stock-page .tf-filters {
-  padding: 16px 20px;
-  align-items: flex-end;
-  gap: 12px;
-}
-.past-stock-page .tf-filters > :is(.past-stock-filter, label) {
-  min-width: 0;
-  max-width: 220px;
-  flex: 1 1 160px;
-}
-.past-stock-page .tf-filters > .past-stock-date {
-  flex: 0 1 155px;
-}
-.past-stock-filter {
-  display: grid;
-  gap: 8px;
-  font-size: 13px;
-}
-.past-stock-page .tf-filters input {
-  width: 100%;
-  min-height: 38px;
-}
-.past-stock-page .tf-filters .searchable-filter input {
-  padding-inline-end: 2rem;
-}
-.past-stock-page > section:has(.searchable-filter-menu) {
-  overflow: visible;
-}
-.past-stock-page section > .tf-note {
-  margin: 0;
-  padding: 10px 20px;
-  background: #fafbfc;
-  border-top: 1px solid #edf0f4;
-  font-size: 12px;
-}
-.past-stock-page .tf-filters label {
-  font-size: 13px;
-}
-.tf-page .tf-list-search > details[open] {
-  display: block;
-}
-.tf-page .tf-list-search > details {
-  flex-basis: 100%;
-}
-.tf-page .tf-list-search > details label {
-  display: inline-grid;
-  margin-top: 8px;
-  vertical-align: top;
-}
-.tf-page .tf-list-search > details summary {
-  display: inline-flex;
-}
 .count-extra-filters {
   font-size: 13px;
   color: #475467;
@@ -295,29 +190,6 @@
 .count-extra-filters label {
   display: grid;
   gap: 6px;
-}
-.count-status {
-  display: inline-block;
-  font-size: 11px;
-  border-radius: 12px;
-  background: #f2f4f7;
-  padding: 3px 8px;
-  white-space: nowrap;
-}
-.count-status-COUNTING {
-  background: #eef4ff;
-  color: #465fff;
-}
-.count-status-AWAITING_APPROVAL {
-  background: #fffaeb;
-  color: #b54708;
-}
-.count-status-COMPLETED {
-  background: #ecfdf3;
-  color: #027a48;
-}
-.count-status-CANCELLED {
-  color: #667085;
 }
 .owner-monitoring {
   display: grid;
@@ -388,25 +260,12 @@
     min-width: 760px;
   }
 }
-.tf-page.tf-branch-list .tf-list-search > details {
-  display: none;
-}
 .dashboard-content.rv-page.rv-list-page > header.stock-heading h1 {
   font-size: 20px;
   line-height: 28px;
   font-weight: 600;
   margin: 0;
 }
-.rv-list-page .rv-filters > .stock-filter > span {
-  display: none;
-}
-.rv-list-page .rv-filters > .stock-filter {
-  gap: 0;
-}
 .owner-overview .owner-metrics {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-.dashboard-content.past-stock-page h2 {
-  font-size: 16px;
-  line-height: 24px;
 }

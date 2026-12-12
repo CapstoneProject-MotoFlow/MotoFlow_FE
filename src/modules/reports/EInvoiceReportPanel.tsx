@@ -13,6 +13,13 @@ import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import Icon from '../../shared/ui/Icon'
 import InfoTip from '../../shared/ui/InfoTip'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  StatusBadge,
+  type StatusTone,
+} from '../../shared/ui/list'
 import { formatDateTime, formatMoney } from '../../shared/utils/format'
 import { createXlsx, downloadBlob } from '../../shared/utils/xlsx'
 import {
@@ -31,6 +38,7 @@ import {
   batchErrorTone,
   batchFromDate,
   buildEInvoiceListRows,
+  buyerTypeCell,
   canReexportConsumer,
   canSelectForBatch,
   einvoiceListFileName,
@@ -86,7 +94,7 @@ function BatchButton({
   return (
     <button
       type="button"
-      className="einv-link-button"
+      className="mf-btn mf-btn--sm mf-btn--secondary"
       title={`Tải lại file đợt #${batchId}`}
       disabled={disabled}
       onClick={() => onDownload(batchId)}
@@ -96,12 +104,26 @@ function BatchButton({
   )
 }
 
-function StatusBadge({ row }: { row: Parameters<typeof einvoiceStatus>[0] }) {
+/** Trạng thái HĐĐT: đã xuất xanh, chưa xuất vàng, không cần xuất (đơn 0 đ) xám. */
+const einvoiceStatusTones: Record<
+  ReturnType<typeof einvoiceStatus>['tone'],
+  StatusTone
+> = {
+  done: 'success',
+  todo: 'warning',
+  none: 'muted',
+}
+
+function EInvoiceStatusBadge({
+  row,
+}: {
+  row: Parameters<typeof einvoiceStatus>[0]
+}) {
   const status = einvoiceStatus(row)
   return (
-    <span className={'einv-status einv-status--' + status.tone}>
+    <StatusBadge tone={einvoiceStatusTones[status.tone]}>
       {status.label}
-    </span>
+    </StatusBadge>
   )
 }
 
@@ -255,9 +277,8 @@ export function EInvoiceReportPanel() {
 
   return (
     <>
-      <section className="sr-filters" aria-label="Bộ lọc HĐĐT">
-        <div className="sr-field">
-          <span>Từ ngày – đến ngày</span>
+      <FilterBar label="Bộ lọc HĐĐT">
+        <FilterField as="div" label="Từ ngày – đến ngày">
           <div className="sr-range">
             <input
               type="date"
@@ -276,9 +297,8 @@ export function EInvoiceReportPanel() {
               onChange={(event) => changeDate('to', event.target.value)}
             />
           </div>
-        </div>
-        <label className="sr-field">
-          <span>Trạng thái xuất</span>
+        </FilterField>
+        <FilterField label="Trạng thái xuất">
           <select
             value={exportedFilter}
             onChange={(event) => {
@@ -291,9 +311,8 @@ export function EInvoiceReportPanel() {
             <option value="true">Đã xuất</option>
             <option value="corrected">Điều chỉnh sau khi xuất</option>
           </select>
-        </label>
-        <div className="sr-field sr-store-field">
-          <span>Cửa hàng</span>
+        </FilterField>
+        <FilterField as="div" label="Cửa hàng" className="sr-store-field">
           {scope.owner ? (
             <SearchableFilter
               label="Cửa hàng"
@@ -314,8 +333,8 @@ export function EInvoiceReportPanel() {
           ) : (
             <strong className="sr-store-name">{scope.warehouse}</strong>
           )}
-        </div>
-      </section>
+        </FilterField>
+      </FilterBar>
       {startDate && (
         <p className="einv-note">
           Danh sách tính từ ngày {dmy(startDate)}. Tiền hàng đã trừ các điều
@@ -346,30 +365,33 @@ export function EInvoiceReportPanel() {
       ) : !data ? (
         <div className="report-state">Đang tải dữ liệu…</div>
       ) : (
-        <section className="sr-panel">
-          <header className="einv-toolbar">
-            <h2>Hóa đơn điện tử theo ngày</h2>
-            <button
-              type="button"
-              className="mf-btn mf-btn--secondary"
-              disabled={busy || batchReason !== null}
-              title={batchReason ?? (busy ? 'Đang xử lý…' : undefined)}
-              onClick={() => setConfirming(true)}
-            >
-              <Icon name="download" />
-              Xuất file khách lẻ
-              {chosen.size > 0 && ` (${chosen.size})`}
-            </button>
-            <button
-              type="button"
-              className="mf-btn mf-btn--secondary"
-              disabled={data.rows.length === 0}
-              onClick={exportExcel}
-            >
-              <Icon name="download" />
-              Xuất danh sách
-            </button>
-          </header>
+        <ListCard
+          title="Hóa đơn điện tử theo ngày"
+          actions={
+            <>
+              <button
+                type="button"
+                className="mf-btn mf-btn--secondary"
+                disabled={busy || batchReason !== null}
+                title={batchReason ?? (busy ? 'Đang xử lý…' : undefined)}
+                onClick={() => setConfirming(true)}
+              >
+                <Icon name="download" />
+                Xuất file khách lẻ
+                {chosen.size > 0 && ` (${chosen.size})`}
+              </button>
+              <button
+                type="button"
+                className="mf-btn mf-btn--secondary"
+                disabled={data.rows.length === 0}
+                onClick={exportExcel}
+              >
+                <Icon name="download" />
+                Xuất danh sách
+              </button>
+            </>
+          }
+        >
           {data.rows.length === 0 ? (
             <p className="report-state">
               {exportedFilter === 'corrected'
@@ -377,8 +399,8 @@ export function EInvoiceReportPanel() {
                 : 'Không có đơn hoàn tất trong khoảng ngày này.'}
             </p>
           ) : (
-            <div className="report-table-wrap einv-table-wrap">
-              <table className="einv-table">
+            <div className="mf-table-scroll report-table-wrap einv-table-wrap">
+              <table className="mf-table einv-table">
                 <thead>
                   <tr>
                     <th className="einv-check">
@@ -407,9 +429,13 @@ export function EInvoiceReportPanel() {
                     <th>Người mua</th>
                     <th>MST</th>
                     <th>Trạng thái</th>
+                    <th>
+                      Loại{' '}
+                      <InfoTip text="Có MST: xuất riêng cho đơn vị có MST. Cá nhân: xuất riêng, có tên. Khách lẻ: gom đợt, không tên." />
+                    </th>
                     <th>Lần xuất gần nhất</th>
-                    <th>Số lần xuất</th>
-                    <th>Tiền hàng</th>
+                    <th className="mf-num">Số lần xuất</th>
+                    <th className="mf-num">Tiền hàng</th>
                     <th>
                       Cảnh báo{' '}
                       <InfoTip text="Đang điều chỉnh: đơn còn yêu cầu điều chỉnh chưa áp dụng, chưa xuất được. Điều chỉnh sau khi xuất: cần xuất lại HĐĐT." />
@@ -449,38 +475,43 @@ export function EInvoiceReportPanel() {
                       </td>
                       <td>{row.buyerTaxCode ?? '—'}</td>
                       <td>
-                        <div className="einv-status-cell">
-                          <StatusBadge row={row} />
+                        <div className="mf-badges">
+                          <EInvoiceStatusBadge row={row} />
                           {row.batchId != null && (
-                            <BatchButton
-                              batchId={row.batchId}
-                              disabled={busy}
-                              onDownload={downloadBatch}
-                            />
+                            <div className="mf-row-actions">
+                              <BatchButton
+                                batchId={row.batchId}
+                                disabled={busy}
+                                onDownload={downloadBatch}
+                              />
+                            </div>
                           )}
                         </div>
                       </td>
+                      <td>{buyerTypeCell(row)}</td>
                       <td>
                         <DateTimeCell value={row.lastExportedAt} />
                       </td>
-                      <td>{row.exportCount}</td>
-                      <td>{formatMoney(row.amount)}</td>
+                      <td className="mf-num">{row.exportCount}</td>
+                      <td className="mf-num">{formatMoney(row.amount)}</td>
                       <td>
-                        <div className="einv-warnings">
+                        <div className="mf-badges">
                           {row.openCorrection && (
-                            <span className="einv-flag einv-flag--warn">
+                            <StatusBadge tone="warning">
                               Đang điều chỉnh
-                            </span>
+                            </StatusBadge>
                           )}
                           {row.correctedAfterExport && (
-                            <span className="einv-flag einv-flag--alert">
+                            <StatusBadge tone="danger">
                               Điều chỉnh sau khi xuất
-                            </span>
+                            </StatusBadge>
                           )}
-                          {canReexportConsumer(row) && (
+                        </div>
+                        {canReexportConsumer(row) && (
+                          <div className="mf-row-actions">
                             <button
                               type="button"
-                              className="einv-link-button"
+                              className="mf-btn mf-btn--sm mf-btn--secondary"
                               disabled={busy}
                               onClick={() =>
                                 run(
@@ -500,25 +531,27 @@ export function EInvoiceReportPanel() {
                             >
                               Xuất lại đơn này
                             </button>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr>
-                    <th colSpan={showStore ? 9 : 8}>
+                    <th colSpan={showStore ? 10 : 9}>
                       {einvoiceTotalsText(data)}
                     </th>
-                    <td>{formatMoney(data.totals.amount)}</td>
+                    <td className="mf-num">
+                      {formatMoney(data.totals.amount)}
+                    </td>
                     <td />
                   </tr>
                 </tfoot>
               </table>
             </div>
           )}
-        </section>
+        </ListCard>
       )}
       {confirming && batchStoreId != null && (
         <ConfirmDialog

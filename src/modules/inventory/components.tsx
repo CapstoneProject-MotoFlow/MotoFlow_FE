@@ -1,4 +1,10 @@
 import type { ReactNode } from 'react'
+import {
+  Pagination as SharedPagination,
+  type PaginationProps,
+} from '../../shared/ui/list/Pagination'
+import { StatusBadge } from '../../shared/ui/list'
+import { lotStateTones, statusTone } from '../../shared/labels/statusTones'
 import { lotStates } from './presentation'
 import './inventory.css'
 
@@ -37,60 +43,15 @@ export function InventoryPanel({
     </section>
   )
 }
-export function Pagination({
-  total,
-  page,
-  size = 20,
-  loading,
-  onPage,
-}: {
-  total: number
-  page: number
-  size?: number
-  loading: boolean
-  onPage: (page: number) => void
-}) {
-  return (
-    <footer className="stock-pagination">
-      <span>
-        {loading
-          ? 'Đang tải…'
-          : total
-            ? page * size +
-              1 +
-              '–' +
-              Math.min((page + 1) * size, total) +
-              ' trên ' +
-              total
-            : 'Không có kết quả'}
-      </span>
-      <button
-        type="button"
-        title="Trang trước"
-        aria-label="Trang trước"
-        disabled={!page || loading}
-        onClick={() => onPage(page - 1)}
-      >
-        ‹
-      </button>
-      <span>{page + 1}</span>
-      <button
-        type="button"
-        title="Trang sau"
-        aria-label="Trang sau"
-        disabled={loading || (page + 1) * size >= total}
-        onClick={() => onPage(page + 1)}
-      >
-        ›
-      </button>
-    </footer>
-  )
+/** Phân trang: dùng bản chung ở shared/ui/list; giữ class stock-pagination cho các màn kho chưa đổi kiểu. */
+export function Pagination(props: PaginationProps) {
+  return <SharedPagination className="stock-pagination" {...props} />
 }
 export function LotState({ state }: { state: string }) {
   return (
-    <span className={'stock-badge stock-badge--' + state.toLowerCase()}>
+    <StatusBadge tone={statusTone(lotStateTones, state)}>
       {lotStates[state] ?? state}
-    </span>
+    </StatusBadge>
   )
 }
 export function InventoryNotice({

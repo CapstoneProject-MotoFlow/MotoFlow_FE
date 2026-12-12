@@ -4,6 +4,15 @@ import {
   salesOrderStatusLabels,
   transferStatusLabels,
 } from '../../shared/labels/status'
+import {
+  adjustmentStatusTones,
+  goodsReceiptStatusTones,
+  paymentStatusTones,
+  salesOrderStatusTones,
+  statusTone,
+  transferStatusTones,
+} from '../../shared/labels/statusTones'
+import type { StatusTone } from '../../shared/ui/list'
 
 export const documentTypes = {
   SALES_ORDER: 'Đơn bán',
@@ -42,7 +51,7 @@ export const historyLabels: Record<string, string> = {
   SALES_ORDER_CONFIRMED: 'Đã xác nhận đơn bán',
   SALES_ORDER_COMPLETED: 'Đã hoàn tất đơn bán',
   SALES_ORDER_CANCELLED: 'Đã hủy đơn bán',
-  SALES_ORDER_EINVOICE_EXPORTED: 'Đã xuất HĐĐT (có MST)',
+  SALES_ORDER_EINVOICE_EXPORTED: 'Đã xuất HĐĐT',
   SALES_ORDER_EINVOICE_BATCHED: 'Đã gom vào file HĐĐT khách lẻ',
   SALES_ORDER_EINVOICE_REEXPORTED: 'Đã xuất lại HĐĐT',
   GOODS_RECEIPT_CREATED: 'Đã tạo phiếu nhập',
@@ -100,6 +109,19 @@ const statuses: Record<DocumentType, Record<string, string>> = {
 
 export function documentStatus(type: DocumentType, status: string) {
   return statuses[type][status] ?? status
+}
+
+const statusTones: Record<DocumentType, Record<string, StatusTone>> = {
+  SALES_ORDER: salesOrderStatusTones,
+  GOODS_RECEIPT: goodsReceiptStatusTones,
+  TRANSFER_ORDER: transferStatusTones,
+  PAYMENT: paymentStatusTones,
+  ADJUSTMENT: adjustmentStatusTones,
+}
+
+/** Màu badge trạng thái theo loại chứng từ (danh sách Tra cứu chứng từ). */
+export function documentStatusTone(type: DocumentType, status: string) {
+  return statusTone(statusTones[type] ?? {}, status)
 }
 
 export function isDocumentType(type?: string): type is DocumentType {

@@ -4,10 +4,22 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import { useAuth } from '../../shared/hooks/useAuth'
-import Icon from '../../shared/ui/Icon'
 import { formatDateTime } from '../../shared/utils/format'
 import ServerDraftList from '../../shared/ui/ServerDraftList'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  receivingStatusTones,
+  statusTone,
+} from '../../shared/labels/statusTones'
 import type { DashboardStore } from '../../shared/types/store'
 import { apiMessage } from '../suppliers/supplierService'
 import { dateTime } from '../inventory/presentation'
@@ -31,7 +43,6 @@ import {
   useLiveReloadPause,
   useQuietRefresh,
 } from '../../shared/live/useLiveReload'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './receiving.css'
 
 /** GET /purchase-orders/drafts (Mạnh, việc D1 17/11): nháp của chính người dùng, mới nhất trước. */
@@ -296,11 +307,9 @@ function receivingError(error: unknown) {
 
 function Status({ value }: { value: string }) {
   return (
-    <span
-      className={'receiving-status receiving-status--' + value.toLowerCase()}
-    >
+    <StatusBadge tone={statusTone(receivingStatusTones, value)}>
       {labels[value] ?? value}
-    </span>
+    </StatusBadge>
   )
 }
 
@@ -604,11 +613,9 @@ export default function PurchaseOrdersPage() {
     ? 0
     : ((staff && !staffClosed ? assignments : orders)?.totalItems ?? 0)
   return (
-    <main
+    <ListPage
       className={
-        manager || staff
-          ? 'dashboard-content receiving-page receiving-bm-list'
-          : 'dashboard-content receiving-page'
+        manager || staff ? 'receiving-bm-list' : undefined
       }
     >
       {assigned && (
@@ -617,12 +624,9 @@ export default function PurchaseOrdersPage() {
         </p>
       )}
       {staff && receivingTasks.tasks.length > 0 && (
-        <section className="receiving-panel">
-          <header className="receiving-panel-head">
-            <h2>Việc nhận hàng của tôi</h2>
-          </header>
-          <div className="table-scroll">
-            <table className="receiving-task-table">
+        <ListCard title="Việc nhận hàng của tôi">
+          <div className="mf-table-scroll">
+            <table className="mf-table receiving-task-table">
               <thead>
                 <tr>
                   <th>Mã đơn nhập hàng</th>
@@ -661,21 +665,21 @@ export default function PurchaseOrdersPage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </ListCard>
       )}
-      <section className="receiving-panel">
-        <header className="receiving-panel-head">
-          <h2>
-            {staff
-              ? 'Việc kiểm nhận của tôi'
-              : owner
-                ? 'Đơn nhập hàng toàn chuỗi'
-                : user?.storeName
-                  ? 'Đơn nhập hàng · ' + user.storeName
-                  : 'Đơn nhập hàng của cửa hàng'}
-          </h2>
-          {owner && (
-            <div className="receiving-filter-row">
+      <ListCard
+        title={
+          staff
+            ? 'Việc kiểm nhận của tôi'
+            : owner
+              ? 'Đơn nhập hàng toàn chuỗi'
+              : user?.storeName
+                ? 'Đơn nhập hàng · ' + user.storeName
+                : 'Đơn nhập hàng của cửa hàng'
+        }
+        actions={
+          owner && (
+            <>
               {/* Một nút chính mỗi vùng: hai lối tắt còn lại là nút phụ. */}
               <Link
                 className="mf-btn mf-btn--secondary"
@@ -690,67 +694,63 @@ export default function PurchaseOrdersPage() {
                 Hồ sơ sai lệch nhà cung cấp
               </Link>
               <Link
-                className="receiving-layout-primary"
+                className="mf-btn mf-btn--primary"
                 to="/purchase-orders/new"
               >
                 ＋ Tạo đơn nhập hàng
               </Link>
-            </div>
-          )}
-        </header>
+            </>
+          )
+        }
+      >
         {staff && (
-          <div className="receiving-filters">
-            <SegmentTabs
-              className="receiving-views"
-              label="Trạng thái việc kiểm nhận"
-              tabs={[
-                {
-                  value: 'OPEN',
-                  label: 'Việc của tôi',
-                  count: !staffClosed && !loading && !error ? total : null,
-                },
-                { value: 'CLOSED', label: 'Đã đóng' },
-              ]}
-              value={staffClosed ? 'CLOSED' : 'OPEN'}
-              onChange={(value) => {
-                setView(value)
-                setPage(0)
-              }}
-            />
-            {staffClosed && (
-              // Review #73 (73-9): BE mặc định 30 ngày gần nhất; chọn ngày để xem đơn cũ hơn.
-              <div className="receiving-filter-row">
-                <label>
-                  Từ ngày{' '}
-                  <input
-                    type="date"
-                    value={shownRange.from}
-                    onChange={(event) => {
-                      setCreatedFrom(event.target.value)
-                      setPage(0)
-                    }}
-                  />
-                </label>
-                <label>
-                  Đến ngày{' '}
-                  <input
-                    type="date"
-                    value={shownRange.to}
-                    onChange={(event) => {
-                      setCreatedTo(event.target.value)
-                      setPage(0)
-                    }}
-                  />
-                </label>
-              </div>
-            )}
-          </div>
+          <SegmentTabs
+            label="Trạng thái việc kiểm nhận"
+            value={staffClosed ? 'CLOSED' : 'OPEN'}
+            tabs={[
+              {
+                value: 'OPEN',
+                label: 'Việc của tôi',
+                count: !staffClosed && !loading && !error ? total : undefined,
+              },
+              { value: 'CLOSED', label: 'Đã đóng' },
+            ]}
+            onChange={(value) => {
+              setView(value)
+              setPage(0)
+            }}
+          />
+        )}
+        {staffClosed && (
+          // Review #73 (73-9): BE mặc định 30 ngày gần nhất; chọn ngày để xem đơn cũ hơn.
+          <FilterBar>
+            <FilterField label="Từ ngày">
+              <input
+                type="date"
+                value={shownRange.from}
+                onChange={(event) => {
+                  setCreatedFrom(event.target.value)
+                  setPage(0)
+                }}
+              />
+            </FilterField>
+            <FilterField label="Đến ngày">
+              <input
+                type="date"
+                value={shownRange.to}
+                onChange={(event) => {
+                  setCreatedTo(event.target.value)
+                  setPage(0)
+                }}
+              />
+            </FilterField>
+          </FilterBar>
         )}
         {!staff && (
-          <div className="receiving-filters">
+          <>
             <SegmentTabs
-              className="receiving-views"
-              label="Trạng thái"
+              label="Trạng thái đơn nhập hàng"
+              value={view}
               tabs={tabs.map(([value, label]) => ({
                 value,
                 label,
@@ -761,17 +761,15 @@ export default function PurchaseOrdersPage() {
                   !loading &&
                   !error
                     ? total
-                    : null,
+                    : undefined,
               }))}
-              value={view}
               onChange={(value) => {
                 setView(value)
                 setPage(0)
               }}
             />
-            <div className="receiving-filter-row" hidden={drafts}>
-              <div className="receiving-list-search">
-                <Icon name="search" />
+            <FilterBar hidden={drafts}>
+              <FilterField label="Tìm đơn nhập hàng" grow>
                 <input
                   aria-label="Tìm mã đơn nhập hàng hoặc nhà cung cấp"
                   placeholder="Tìm mã đơn nhập hàng, nhà cung cấp"
@@ -781,45 +779,50 @@ export default function PurchaseOrdersPage() {
                     setPage(0)
                   }}
                 />
-              </div>
+              </FilterField>
               {owner && (
+                <FilterField as="div" label="Kho nhận">
+                  <SearchableFilter
+                    label="Kho nhận"
+                    value={storeId}
+                    disabled={!stores.length}
+                    options={[
+                      { value: '', label: 'Mọi kho nhận' },
+                      ...stores.map((store) => ({
+                        value: String(store.id),
+                        label: store.storeName,
+                      })),
+                    ]}
+                    onChange={(value) => {
+                      setStoreId(value)
+                      setPage(0)
+                    }}
+                  />
+                </FilterField>
+              )}
+              <FilterField as="div" label="Nhà cung cấp">
                 <SearchableFilter
-                  label="Kho nhận"
-                  value={storeId}
-                  disabled={!stores.length}
+                  label="Nhà cung cấp"
+                  value={supplierId}
+                  disabled={!suppliers.length}
                   options={[
-                    { value: '', label: 'Mọi kho nhận' },
-                    ...stores.map((store) => ({
-                      value: String(store.id),
-                      label: store.storeName,
+                    { value: '', label: 'Mọi nhà cung cấp' },
+                    ...suppliers.map((supplier) => ({
+                      value: String(supplier.id),
+                      label: supplier.supplierName,
                     })),
                   ]}
                   onChange={(value) => {
-                    setStoreId(value)
+                    setSupplierId(value)
                     setPage(0)
                   }}
                 />
-              )}
-              <SearchableFilter
-                label="Nhà cung cấp"
-                value={supplierId}
-                disabled={!suppliers.length}
-                options={[
-                  { value: '', label: 'Mọi nhà cung cấp' },
-                  ...suppliers.map((supplier) => ({
-                    value: String(supplier.id),
-                    label: supplier.supplierName,
-                  })),
-                ]}
-                onChange={(value) => {
-                  setSupplierId(value)
-                  setPage(0)
-                }}
-              />
+              </FilterField>
               {view !== 'OPEN' && (
                 <>
-                  <label>
-                    {discrepancyView ? 'Giao từ ngày' : 'Từ ngày'}{' '}
+                  <FilterField
+                    label={discrepancyView ? 'Giao từ ngày' : 'Từ ngày'}
+                  >
                     <input
                       type="date"
                       value={shownRange.from}
@@ -828,9 +831,8 @@ export default function PurchaseOrdersPage() {
                         setPage(0)
                       }}
                     />
-                  </label>
-                  <label>
-                    Đến ngày{' '}
+                  </FilterField>
+                  <FilterField label="Đến ngày">
                     <input
                       type="date"
                       value={shownRange.to}
@@ -839,11 +841,11 @@ export default function PurchaseOrdersPage() {
                         setPage(0)
                       }}
                     />
-                  </label>
+                  </FilterField>
                 </>
               )}
-            </div>
-          </div>
+            </FilterBar>
+          </>
         )}
         {dateRangeError && (
           <p role="alert">Ngày kết thúc phải từ ngày bắt đầu trở đi.</p>
@@ -884,9 +886,9 @@ export default function PurchaseOrdersPage() {
           />
         ) : (
           <>
-            <div className="table-scroll">
+            <div className="mf-table-scroll">
               {staff && !staffClosed ? (
-                <table>
+                <table className="mf-table">
                   <thead>
                     <tr>
                       <th>Phiếu nhập</th>
@@ -949,7 +951,7 @@ export default function PurchaseOrdersPage() {
                       ))}
                     {!total && (
                       <tr>
-                        <td colSpan={7} className="receiving-empty-cell">
+                        <td colSpan={7} className="mf-table-empty receiving-empty-cell">
                           Bạn chưa có phiếu được giao kiểm nhận.
                         </td>
                       </tr>
@@ -958,7 +960,7 @@ export default function PurchaseOrdersPage() {
                 </table>
               ) : discrepancyView ? (
                 // NH3 (GVHD 20/11): danh sách sai lệch theo PO lấy số đếm từ BE #78, FE không tự nhóm.
-                <table className="receiving-discrepancy-orders">
+                <table className="mf-table receiving-discrepancy-orders">
                   <thead>
                     <tr>
                       <th>Mã đơn nhập hàng</th>
@@ -1064,7 +1066,7 @@ export default function PurchaseOrdersPage() {
                       })}
                     {!total && (
                       <tr>
-                        <td colSpan={8} className="receiving-empty-cell">
+                        <td colSpan={8} className="mf-table-empty receiving-empty-cell">
                           Không có đơn nhập hàng còn sai lệch.
                         </td>
                       </tr>
@@ -1072,7 +1074,7 @@ export default function PurchaseOrdersPage() {
                   </tbody>
                 </table>
               ) : (
-                <table>
+                <table className="mf-table">
                   <thead>
                     <tr>
                       <th>Mã đơn nhập hàng</th>
@@ -1217,7 +1219,7 @@ export default function PurchaseOrdersPage() {
                       })}
                     {!total && (
                       <tr>
-                        <td colSpan={8} className="receiving-empty-cell">
+                        <td colSpan={8} className="mf-table-empty receiving-empty-cell">
                           Chưa có đơn nhập hàng để hiển thị.
                         </td>
                       </tr>
@@ -1226,35 +1228,16 @@ export default function PurchaseOrdersPage() {
                 </table>
               )}
             </div>
-            {
-              <footer className="receiving-pagination">
-                <span>
-                  {total
-                    ? `Hiển thị ${page * pageSize + 1}–${Math.min((page + 1) * pageSize, total)} trên ${total} chứng từ`
-                    : 'Chưa có chứng từ'}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Trang trước"
-                  disabled={page === 0}
-                  onClick={() => setPage(page - 1)}
-                >
-                  ‹
-                </button>
-                <span className="receiving-pill">{page + 1}</span>
-                <button
-                  type="button"
-                  aria-label="Trang sau"
-                  disabled={(page + 1) * pageSize >= total}
-                  onClick={() => setPage(page + 1)}
-                >
-                  ›
-                </button>
-              </footer>
-            }
+            <Pagination
+              total={total}
+              page={page}
+              size={pageSize}
+              loading={loading}
+              onPage={setPage}
+            />
           </>
         )}
-      </section>
+      </ListCard>
       {action && (
         <ReceiptActionDialog
           key={action.receipt.id + action.mode}
@@ -1268,7 +1251,7 @@ export default function PurchaseOrdersPage() {
           }}
         />
       )}
-    </main>
+    </ListPage>
   )
 }
 

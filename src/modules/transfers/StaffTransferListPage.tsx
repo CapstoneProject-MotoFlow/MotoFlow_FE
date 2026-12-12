@@ -1,13 +1,23 @@
 import { useOpenTransfers } from './useOpenTransfers'
 import { Link } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
-import { InventoryNotice, Pagination } from '../inventory/components'
+import { InventoryNotice } from '../inventory/components'
 import type { Page } from '../inventory/types'
+import {
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  statusTone,
+  transferStatusTones,
+} from '../../shared/labels/statusTones'
 import { states, type Transfer, type TransferRow } from './types'
 import { useReceivingTasks } from '../operations/useReceivingTasks'
 import { receivingCreatePath } from '../operations/receivingTaskModel'
 import { documentCode } from '../../shared/utils/documentCode'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './transfers.css'
 export default function StaffTransferListPage() {
   const scope = useInventoryScope(),
@@ -29,24 +39,20 @@ export default function StaffTransferListPage() {
     receiving = useReceivingTasks(['TRANSFER_RECEIVING'], !done, 0, true)
   const receivingIds = new Set(receiving.tasks.map((task) => task.documentId))
   return (
-    <main className="dashboard-content tf-page tf-staff-list">
-      <section>
-        <h2>Việc điều chuyển của tôi</h2>
-        <div className="tf-list-controls">
-          <SegmentTabs
-            className="tf-status-tabs"
-            label="Trạng thái việc"
-            tabs={[
-              { value: '', label: 'Việc của tôi' },
-              { value: 'CLOSED', label: 'Đã đóng' },
-            ]}
-            value={done ? 'CLOSED' : ''}
-            onChange={(value) => scope.filter({ status: value })}
-          />
-        </div>
+    <ListPage className="tf-staff-list">
+      <ListCard title="Việc điều chuyển của tôi">
+        <SegmentTabs
+          label="Trạng thái việc"
+          value={done ? 'CLOSED' : ''}
+          tabs={[
+            { value: '', label: 'Việc của tôi' },
+            { value: 'CLOSED', label: 'Đã đóng' },
+          ]}
+          onChange={(value) => scope.filter({ status: value })}
+        />
         <InventoryNotice loading={r.loading} error={r.error} />
-        <div className="tf-table">
-          <table>
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <colgroup>
               <col className="tf-staff-order-col" />
               <col className="tf-staff-store-col" span={2} />
@@ -92,8 +98,8 @@ export default function StaffTransferListPage() {
             })
           }
         />
-      </section>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }
 function StaffRow({
@@ -116,11 +122,11 @@ function StaffRow({
         {row.lineCount} mã · {row.totalPlannedQty} phụ tùng
       </td>
       <td>
-        <span className="tf-badge">
+        <StatusBadge tone={statusTone(transferStatusTones, row.status)}>
           {row.status === 'RECONCILING' && !row.hasDiscrepancy
             ? 'Chờ đóng lệnh'
             : (states[row.status] ?? row.status)}
-        </span>
+        </StatusBadge>
       </td>
       <td>
         <div className="mf-row-actions">

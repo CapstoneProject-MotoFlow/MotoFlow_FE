@@ -48,6 +48,11 @@
   color: #1d2939;
 }
 
+.mf-tabs .mf-tabs__tab.mf-tabs__tab.mf-tabs__tab.mf-tabs__tab:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .mf-tabs__count {
   display: inline-grid;
   min-width: 20px;

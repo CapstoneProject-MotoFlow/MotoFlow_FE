@@ -180,8 +180,8 @@ export function MovementTable({
 }) {
   const nameOf = usePartNames(rows)
   return (
-    <div className="stock-table-scroll">
-      <table className="stock-table">
+    <div className="mf-table-scroll">
+      <table className="mf-table stock-table">
         <thead>
           <tr>
             <th>Giờ</th>
@@ -190,8 +190,8 @@ export function MovementTable({
             <th title="Xuất điều chuyển trừ hàng có thể bán và cộng hàng đang chuyển; đây là hai trạng thái của cùng lượt chuyển.">
               Trạng thái tồn ⓘ
             </th>
-            <th>Thay đổi</th>
-            {showBalance && <th>Tồn sau</th>}
+            <th className="mf-num">Thay đổi</th>
+            {showBalance && <th className="mf-num">Tồn sau</th>}
             <th>Lô</th>
             <th>Chứng từ gốc / người thực hiện</th>
           </tr>
@@ -212,7 +212,7 @@ export function MovementTable({
           ))}
           {!rows.length && (
             <tr>
-              <td colSpan={showBalance ? 8 : 7} className="stock-empty">
+              <td colSpan={showBalance ? 8 : 7} className="mf-table-empty stock-empty">
                 {empty}
               </td>
             </tr>
@@ -297,12 +297,15 @@ function MovementRows({
         <td>{movementNames[row.movementType] ?? row.movementType}</td>
         <td>{stockStatuses[row.stockStatus] ?? row.stockStatus}</td>
         <td
-          className={row.quantityChange > 0 ? 'stock-positive' : 'stock-danger'}
+          className={
+            'mf-num ' +
+            (row.quantityChange > 0 ? 'stock-positive' : 'stock-danger')
+          }
         >
           {row.quantityChange > 0 ? '+' : ''}
           {number.format(row.quantityChange)}
         </td>
-        {showBalance && <td>—</td>}
+        {showBalance && <td className="mf-num">—</td>}
         <td>
           {row.lotId ? (
             <Link to={lotLink(row.lotId, row.storeId)}>

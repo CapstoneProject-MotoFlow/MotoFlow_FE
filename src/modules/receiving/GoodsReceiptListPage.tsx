@@ -6,9 +6,20 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
-import PageHeader from '../../shared/ui/PageHeader'
 import EmptyState from '../../shared/ui/EmptyState'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
 import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  goodsReceiptStatusTones,
+  statusTone,
+} from '../../shared/labels/statusTones'
 import { documentCode } from '../../shared/utils/documentCode'
 import { formatDateTime } from '../../shared/utils/format'
 import { purchaseOrderSearch } from './receivingPresentation'
@@ -43,13 +54,6 @@ const statusLabels: Record<string, string> = {
   AWAITING_CONFIRMATION: 'Chờ xác nhận',
   AWAITING_RECOUNT: 'Chờ kiểm lại',
   CONFIRMED: 'Đã xác nhận',
-}
-
-const statusTones: Record<string, string> = {
-  AWAITING_INSPECTION: 'mf-badge mf-badge--warning',
-  AWAITING_CONFIRMATION: 'mf-badge mf-badge--info',
-  AWAITING_RECOUNT: 'mf-badge mf-badge--danger',
-  CONFIRMED: 'mf-badge mf-badge--success',
 }
 
 const TABS = [
@@ -94,63 +98,62 @@ export default function GoodsReceiptListPage() {
   )
 
   const items = list.data?.items ?? []
-  const totalPages = Math.max(
-    1,
-    Math.ceil((list.data?.totalItems ?? 0) / PAGE_SIZE),
-  )
-
   return (
-    <main className="dashboard-content receiving-page receiving-bm-list">
-      <PageHeader
+    <ListPage className="receiving-bm-list">
+      <ListCard
         title="Phiếu nhập hàng nhà cung cấp"
-        subtitle="Theo dõi và mở nhanh phiếu kiểm nhận từ đơn nhập hàng"
         actions={
           <Link className="mf-btn mf-btn--secondary" to="/purchase-orders">
             Đơn nhập hàng
           </Link>
         }
-      />
-      <section className="receiving-panel">
+      >
+        <p className="mf-list-note">
+          Theo dõi và mở nhanh phiếu kiểm nhận từ đơn nhập hàng
+        </p>
         <SegmentTabs
-          className="receiving-views"
           label="Trạng thái phiếu nhập"
-          tabs={TABS}
           value={status}
+          tabs={TABS}
           onChange={(value) => {
             setStatus(value)
             setPage(0)
           }}
         />
-        <div className="receiving-filters" style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-          <input
-            type="search"
-            aria-label="Lọc theo đơn nhập hàng"
-            aria-invalid={purchaseOrderInvalid || undefined}
-            placeholder="Mã đơn nhập hàng, vd DNH-0011"
-            value={purchaseOrderQuery}
-            onChange={(event) => {
-              setPurchaseOrderQuery(event.target.value)
-              setPage(0)
-            }}
-          />
-          {owner && (
-            <select
-              aria-label="Lọc theo kho"
-              value={storeId}
+        <FilterBar>
+          <FilterField label="Mã đơn nhập hàng">
+            <input
+              type="search"
+              aria-label="Lọc theo đơn nhập hàng"
+              aria-invalid={purchaseOrderInvalid || undefined}
+              placeholder="vd DNH-0011"
+              value={purchaseOrderQuery}
               onChange={(event) => {
-                setStoreId(event.target.value)
+                setPurchaseOrderQuery(event.target.value)
                 setPage(0)
               }}
-            >
-              <option value="">Mọi kho nhận</option>
-              {scope.stores.map((store) => (
-                <option key={store.id} value={store.id}>
-                  {store.storeName}
-                </option>
-              ))}
-            </select>
+            />
+          </FilterField>
+          {owner && (
+            <FilterField label="Kho nhận">
+              <select
+                aria-label="Lọc theo kho"
+                value={storeId}
+                onChange={(event) => {
+                  setStoreId(event.target.value)
+                  setPage(0)
+                }}
+              >
+                <option value="">Mọi kho nhận</option>
+                {scope.stores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.storeName}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
           )}
-          <label className="receiving-inline">
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={excessOnly}
@@ -161,7 +164,7 @@ export default function GoodsReceiptListPage() {
             />{' '}
             Có hàng thừa chờ duyệt
           </label>
-          <label className="receiving-inline">
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={unassignedOnly}
@@ -172,7 +175,7 @@ export default function GoodsReceiptListPage() {
             />{' '}
             Chưa giao người kiểm
           </label>
-        </div>
+        </FilterBar>
         <InventoryNotice
           loading={list.loading}
           error={list.error}
@@ -181,8 +184,8 @@ export default function GoodsReceiptListPage() {
         {!list.loading && !list.error && !items.length ? (
           <EmptyState message="Không có phiếu nhập hàng phù hợp bộ lọc." />
         ) : (
-          <div className="table-scroll">
-            <table>
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead>
                 <tr>
                   <th>Mã phiếu</th>
@@ -219,10 +222,14 @@ export default function GoodsReceiptListPage() {
                     <td>{row.assigneeName || 'Chưa giao'}</td>
                     <td className="mf-num">{row.lineCount}</td>
                     <td>
-                      <span className={statusTones[row.status] ?? 'mf-badge'}>
-                        {statusLabels[row.status] ?? row.status}
-                      </span>
-                      {row.excessAwaiting && <small>Chờ duyệt hàng thừa</small>}
+                      <div className="mf-badges">
+                        <StatusBadge
+                          tone={statusTone(goodsReceiptStatusTones, row.status)}
+                        >
+                          {statusLabels[row.status] ?? row.status}
+                        </StatusBadge>
+                        {row.excessAwaiting && <small>Chờ duyệt hàng thừa</small>}
+                      </div>
                     </td>
                     <td>
                       <div className="mf-row-actions">
@@ -241,31 +248,15 @@ export default function GoodsReceiptListPage() {
           </div>
         )}
         {list.data && list.data.totalItems > 0 && (
-          <div className="receiving-pagination" style={{ padding: '12px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>
-              Trang {page + 1} / {totalPages} ({list.data.totalItems} phiếu)
-            </span>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                type="button"
-                className="mf-btn mf-btn--secondary mf-btn--sm"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-              >
-                Trước
-              </button>
-              <button
-                type="button"
-                className="mf-btn mf-btn--secondary mf-btn--sm"
-                disabled={page + 1 >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Sau
-              </button>
-            </div>
-          </div>
+          <Pagination
+            total={list.data.totalItems}
+            page={page}
+            size={PAGE_SIZE}
+            loading={list.loading}
+            onPage={setPage}
+          />
         )}
-      </section>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }

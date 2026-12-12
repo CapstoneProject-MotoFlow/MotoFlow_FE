@@ -7,11 +7,15 @@ import Hint from '../../shared/ui/Hint'
 import Icon from '../../shared/ui/Icon'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { useInventoryData, useInventoryScope } from './api'
+import { InventoryNotice } from './components'
 import {
-  InventoryNotice,
-  InventoryPanel,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-} from './components'
+  StatusBadge,
+} from '../../shared/ui/list'
 import { categoryOptions, type Category } from '../catalog/api/searchProducts'
 import { StockLots } from './StockDetails'
 import { StockSettingsDialog } from './SettingsDialogs'
@@ -321,42 +325,37 @@ export default function InventoryPage() {
     const lows = rows.filter((row) => row.lowStock).length
     return (
       <>
-        <td className="stock-numeric stock-available">
+        <td className="stock-numeric mf-num stock-available">
           {number.format(totals.availableQty)}
         </td>
         <td
           className={
-            'stock-numeric' + (!totals.unavailableQty ? ' stock-zero' : '')
+            'stock-numeric mf-num' + (!totals.unavailableQty ? ' stock-zero' : '')
           }
         >
           {number.format(totals.unavailableQty)}
         </td>
         <td
           className={
-            'stock-numeric' + (!totals.inTransitQty ? ' stock-zero' : '')
+            'stock-numeric mf-num' + (!totals.inTransitQty ? ' stock-zero' : '')
           }
         >
           {number.format(totals.inTransitQty)}
         </td>
-        <td className="stock-numeric">
+        <td className="stock-numeric mf-num">
           <strong>{number.format(totals.onHandQty)}</strong> {product.baseUnit}
         </td>
         {scope.owner && (
-          <td className="stock-numeric stock-cost">
+          <td className="stock-numeric mf-num stock-cost">
             {money.format(totals.stockValue)}
             {totals.incompleteCost && <small>Chưa đủ giá vốn</small>}
           </td>
         )}
         <td>
-          <div className="stock-condition">
-            <span
-              className={
-                'stock-badge ' +
-                (lows
-                  ? 'stock-badge--near_expiry'
-                  : totals.availableQty
-                    ? 'stock-badge--ok'
-                    : '')
+          <div className="mf-badges">
+            <StatusBadge
+              tone={
+                lows ? 'warning' : totals.availableQty ? 'success' : 'muted'
               }
             >
               {lows
@@ -366,18 +365,14 @@ export default function InventoryPage() {
                 : totals.availableQty
                   ? 'Đủ hàng'
                   : 'Hết hàng'}
-            </span>
+            </StatusBadge>
             {rows.some((row) => row.expiredQty > 0) ? (
-              <span className="stock-badge stock-badge--expired">
-                Lô hết hạn
-              </span>
+              <StatusBadge tone="danger">Lô hết hạn</StatusBadge>
             ) : rows.some((row) => row.nearExpiryQty > 0) ? (
-              <span className="stock-badge stock-badge--near_expiry">
-                Lô sắp hết hạn
-              </span>
+              <StatusBadge tone="warning">Lô sắp hết hạn</StatusBadge>
             ) : null}
             {!group && product.productStatus !== 'ACTIVE' && (
-              <span className="stock-badge">Ngừng kinh doanh</span>
+              <StatusBadge tone="muted">Ngừng kinh doanh</StatusBadge>
             )}
           </div>
         </td>
@@ -385,7 +380,7 @@ export default function InventoryPage() {
     )
   }
   return (
-    <main className="inventory-workspace stock-screen">
+    <ListPage className="stock-screen">
       <StockHeaderSearch
         value={filters.q}
         onChange={(value) => scope.filter({ q: value }, true)}
@@ -446,7 +441,7 @@ export default function InventoryPage() {
           ))}
         </div>
       </section>
-      <InventoryPanel
+      <ListCard
         title={
           'Tồn theo phụ tùng' +
           (scope.owner
@@ -454,69 +449,76 @@ export default function InventoryPage() {
             : '')
         }
       >
-        <div className="stock-filters">
-          <label className="stock-inline-search">
-            <Icon name="search" />
+        <FilterBar>
+          <FilterField label="Tìm kiếm" grow>
             <input
               type="search"
               aria-label="Tìm tên, SKU, mã OEM hoặc ô kệ"
               placeholder="Tìm tên, SKU, mã OEM hoặc ô kệ"
               {...qSearch}
             />
-          </label>
+          </FilterField>
           {scope.owner && (
+            <FilterField as="div" label="Kho">
+              <SearchableFilter
+                label="Kho"
+                maxOptions={5}
+                value={scope.storeId}
+                onChange={(value) =>
+                  scope.filter({ storeId: value, storageArea: '' })
+                }
+                options={[
+                  { value: '', label: 'Mọi kho' },
+                  ...scope.stores.map((store) => ({
+                    value: String(store.id),
+                    label: store.storeName,
+                  })),
+                ]}
+              />
+            </FilterField>
+          )}
+          <FilterField as="div" label="Nhóm phụ tùng">
             <SearchableFilter
-              label="Kho"
+              label="Nhóm phụ tùng"
               maxOptions={5}
-              value={scope.storeId}
-              onChange={(value) =>
-                scope.filter({ storeId: value, storageArea: '' })
-              }
+              value={filters.categoryId}
+              onChange={(value) => scope.filter({ categoryId: value })}
               options={[
-                { value: '', label: 'Mọi kho' },
-                ...scope.stores.map((store) => ({
-                  value: String(store.id),
-                  label: store.storeName,
+                { value: '', label: 'Mọi nhóm phụ tùng' },
+                ...categoryOptions(categories.data ?? []).map((category) => ({
+                  value: String(category.id),
+                  label: category.label ?? category.categoryName,
                 })),
               ]}
             />
-          )}
-          <SearchableFilter
-            label="Nhóm phụ tùng"
-            maxOptions={5}
-            value={filters.categoryId}
-            onChange={(value) => scope.filter({ categoryId: value })}
-            options={[
-              { value: '', label: 'Mọi nhóm phụ tùng' },
-              ...categoryOptions(categories.data ?? []).map((category) => ({
-                value: String(category.id),
-                label: category.label ?? category.categoryName,
-              })),
-            ]}
-          />
-          <SearchableFilter
-            label="Khu vực"
-            maxOptions={5}
-            value={filters.storageArea}
-            onChange={(value) => scope.filter({ storageArea: value })}
-            options={[
-              { value: '', label: 'Mọi khu vực' },
-              ...areas.map((area) => ({ value: area, label: area })),
-            ]}
-          />
-          {grouped && (
+          </FilterField>
+          <FilterField as="div" label="Khu vực">
             <SearchableFilter
-              label="Sắp xếp"
+              label="Khu vực"
               maxOptions={5}
-              value={sort}
-              onChange={(value) => scope.filter({ sort: value })}
+              value={filters.storageArea}
+              onChange={(value) => scope.filter({ storageArea: value })}
               options={[
-                { value: 'name', label: 'Theo tên phụ tùng' },
-                { value: 'value', label: 'Giá trị tồn cao nhất' },
+                { value: '', label: 'Mọi khu vực' },
+                ...areas.map((area) => ({ value: area, label: area })),
               ]}
             />
+          </FilterField>
+          {grouped && (
+            <FilterField as="div" label="Sắp xếp">
+              <SearchableFilter
+                label="Sắp xếp"
+                maxOptions={5}
+                value={sort}
+                onChange={(value) => scope.filter({ sort: value })}
+                options={[
+                  { value: 'name', label: 'Theo tên phụ tùng' },
+                  { value: 'value', label: 'Giá trị tồn cao nhất' },
+                ]}
+              />
+            </FilterField>
           )}
-          <label className="stock-check">
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={includeZero}
@@ -524,46 +526,51 @@ export default function InventoryPage() {
             />
             Hiện cả mã tồn bằng 0
           </label>
-          <fieldset className="stock-range" aria-label="Khoảng tồn có thể bán">
-            <legend>Tồn có thể bán</legend>
-            <input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              aria-label="Tồn có thể bán từ"
-              placeholder="Từ"
-              {...minQtySearch}
-            />
-            <span aria-hidden="true">–</span>
-            <input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              aria-label="Tồn có thể bán đến"
-              placeholder="Đến"
-              {...maxQtySearch}
-            />
-            <button
-              type="button"
-              className="stock-range-preset"
-              aria-pressed={minQty === undefined && maxQty === NEAR_OUT_LEVEL}
-              onClick={() =>
-                scope.filter({ minQty: '', maxQty: NEAR_OUT_LEVEL, view: '' })
-              }
+          <FilterField as="div" label="Tồn có thể bán">
+            <div
+              className="stock-range"
+              role="group"
+              aria-label="Khoảng tồn có thể bán"
             >
-              Sắp hết (≤ {NEAR_OUT_LEVEL})
-            </button>
-            {rangeActive && (
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                aria-label="Tồn có thể bán từ"
+                placeholder="Từ"
+                {...minQtySearch}
+              />
+              <span aria-hidden="true">–</span>
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                aria-label="Tồn có thể bán đến"
+                placeholder="Đến"
+                {...maxQtySearch}
+              />
               <button
                 type="button"
-                className="mf-btn mf-btn--link"
-                onClick={() => scope.filter({ minQty: '', maxQty: '' })}
+                className="stock-range-preset"
+                aria-pressed={minQty === undefined && maxQty === NEAR_OUT_LEVEL}
+                onClick={() =>
+                  scope.filter({ minQty: '', maxQty: NEAR_OUT_LEVEL, view: '' })
+                }
               >
-                Bỏ khoảng
+                Sắp hết (≤ {NEAR_OUT_LEVEL})
               </button>
-            )}
-          </fieldset>
-        </div>
+              {rangeActive && (
+                <button
+                  type="button"
+                  className="mf-btn mf-btn--link"
+                  onClick={() => scope.filter({ minQty: '', maxQty: '' })}
+                >
+                  Bỏ khoảng
+                </button>
+              )}
+            </div>
+          </FilterField>
+        </FilterBar>
         {grouped && <Hint>Chọn một kho để tạo nhanh đơn nhập hàng.</Hint>}
         {selectable && pickedRows.length > 0 && (
           <div
@@ -621,8 +628,8 @@ export default function InventoryPage() {
           chờ kiểm, chờ trả nhà cung cấp. Tồn thực tế = có thể bán + chưa bán
           được, không tính hàng đang chuyển.
         </Hint>
-        <div className="stock-table-scroll">
-          <table className="stock-table stock-overview-table">
+        <div className="mf-table-scroll">
+          <table className="mf-table stock-overview-table">
             <colgroup>
               {weights.map((weight, index) => (
                 <col
@@ -646,23 +653,23 @@ export default function InventoryPage() {
                 )}
                 <th>Phụ tùng</th>
                 {!grouped && <th>Vị trí (khu – kệ)</th>}
-                <th className="stock-numeric">Có thể bán</th>
+                <th className="stock-numeric mf-num">Có thể bán</th>
                 <th
-                  className="stock-numeric"
+                  className="stock-numeric mf-num"
                   title="Gồm hàng hỏng, giao sai, chờ kiểm, chờ trả nhà cung cấp"
                 >
                   Chưa bán được ⓘ
                 </th>
-                <th className="stock-numeric">
+                <th className="stock-numeric mf-num">
                   Đang chuyển
                 </th>
                 <th
-                  className="stock-numeric"
+                  className="stock-numeric mf-num"
                   title="Có thể bán cộng chưa bán được; không tính hàng đang chuyển"
                 >
                   Tồn thực tế ⓘ
                 </th>
-                {scope.owner && <th className="stock-numeric">Giá trị tồn</th>}
+                {scope.owner && <th className="stock-numeric mf-num">Giá trị tồn</th>}
                 <th>Tình trạng</th>
                 <th className="stock-actions-heading">Thao tác</th>
               </tr>
@@ -791,7 +798,7 @@ export default function InventoryPage() {
                 ))}
               {ready && !total && (
                 <tr>
-                  <td colSpan={columns} className="stock-empty">
+                  <td colSpan={columns} className="stock-empty mf-table-empty">
                     Không có phụ tùng phù hợp.
                   </td>
                 </tr>
@@ -811,7 +818,7 @@ export default function InventoryPage() {
             })
           }
         />
-      </InventoryPanel>
+      </ListCard>
       {settings && (
         <StockSettingsDialog
           {...settings}
@@ -821,7 +828,7 @@ export default function InventoryPage() {
           onSaved={saved}
         />
       )}
-    </main>
+    </ListPage>
   )
 }
 

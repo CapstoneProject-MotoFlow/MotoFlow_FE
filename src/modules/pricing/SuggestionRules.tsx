@@ -4,6 +4,7 @@ import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { inventoryError, useInventoryData } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
 import type { Page } from '../inventory/types'
+import { ListCard } from '../../shared/ui/list'
 import {
   date,
   money,
@@ -182,11 +183,26 @@ export default function SuggestionRules({
           </div>
           <div className="pricing-table">
             <table>
+        <ListCard
+          title={
+            <>
+              Tỷ lệ cộng thêm theo nhóm hàng
+              <span
+                title="Phụ tùng ưu tiên tỷ lệ riêng, sau đó đến nhóm và nhóm cha gần nhất có tỷ lệ."
+                className="pricing-help"
+              >
+                ⓘ
+              </span>
+            </>
+          }
+        >
+          <div className="mf-table-scroll">
+            <table className="mf-table mf-table--fit">
               <thead>
                 <tr>
                   <th>Nhóm hàng</th>
                   <th>Loại xe</th>
-                  <th className="pricing-col-rate">Tỷ lệ cộng thêm</th>
+                  <th className="mf-num">Tỷ lệ cộng thêm</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,7 +210,7 @@ export default function SuggestionRules({
                   <tr key={c.id}>
                     <td>{c.categoryName}</td>
                     <td>{vehicleNames[c.vehicleType ?? ''] ?? '—'}</td>
-                    <td>
+                    <td className="mf-num">
                       <div className="pricing-inline-percent">
                         <input
                           aria-label={
@@ -219,17 +235,18 @@ export default function SuggestionRules({
                     </td>
                   </tr>
                 ))}
+                {!categoryRows.length && (
+                  <tr>
+                    <td colSpan={3} className="mf-table-empty">
+                      Chưa có nhóm hàng.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
-            {!categoryRows.length && (
-              <p className="pricing-empty">Chưa có nhóm hàng.</p>
-            )}
           </div>
-        </section>
-        <section className="pricing-card">
-          <div className="pricing-heading">
-            <h2>Riêng từng phụ tùng</h2>
-          </div>
+        </ListCard>
+        <ListCard title="Riêng từng phụ tùng">
           <div className="pricing-product-filter">
             <SearchableFilter
               label="Tìm và thêm phụ tùng"
@@ -274,6 +291,7 @@ export default function SuggestionRules({
               </div>
               <button
                 type="button"
+                className="mf-btn mf-btn--sm mf-btn--secondary"
                 onClick={() =>
                   setProducts((rows) => rows.filter((x) => x.id !== p.id))
                 }
@@ -282,30 +300,27 @@ export default function SuggestionRules({
               </button>
             </div>
           ))}
-        </section>
+        </ListCard>
       </fieldset>
       <div className="pricing-suggestion-right">
-        <section className="pricing-card">
-          <div className="pricing-heading">
-            <h2>Xem trước giá gợi ý</h2>
-          </div>
+        <ListCard title="Xem trước giá gợi ý">
           <InventoryNotice loading={valid && !shown} error={shown?.error} />
           {!valid && (
             <p className="pricing-empty">Hoàn tất tỷ lệ để xem trước.</p>
           )}
           {shown?.rows && (
-            <div className="pricing-table">
-              <table>
+            <div className="mf-table-scroll">
+              <table className="mf-table mf-table--fit">
                 <thead>
                   <tr>
                     <th>Phụ tùng</th>
-                    <th>
+                    <th className="mf-num">
                       Giá nhập
                       <br />
                       gần nhất
                     </th>
-                    <th>Gợi ý</th>
-                    <th>Hiện hành</th>
+                    <th className="mf-num">Gợi ý</th>
+                    <th className="mf-num">Hiện hành</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -317,8 +332,10 @@ export default function SuggestionRules({
                     return (
                       <tr key={p.productId}>
                         <td>{p.partName}</td>
-                        <td>{money(p.latestPurchasePrice)}</td>
-                        <td>
+                        <td className="mf-num">
+                          {money(p.latestPurchasePrice)}
+                        </td>
+                        <td className="mf-num">
                           <strong>{money(p.suggestedPrice)}</strong>
                           {diff != null && diff !== 0 && (
                             <small
@@ -344,23 +361,28 @@ export default function SuggestionRules({
                             </small>
                           )}
                         </td>
-                        <td>{money(p.currentPrice)}</td>
+                        <td className="mf-num">{money(p.currentPrice)}</td>
                       </tr>
                     )
                   })}
+                  {!shown.rows.length && (
+                    <tr>
+                      <td colSpan={4} className="mf-table-empty">
+                        Chưa có phụ tùng để tính giá gợi ý.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
-              {!shown.rows.length && (
-                <p className="pricing-empty">
-                  Chưa có phụ tùng để tính giá gợi ý.
-                </p>
-              )}
             </div>
           )}
-        </section>
-        <section className="pricing-card">
+        </ListCard>
+        <ListCard>
           <div className="pricing-rule-save">
-            <button className="pricing-primary" disabled={!valid || busy}>
+            <button
+              className="mf-btn mf-btn--primary"
+              disabled={!valid || busy}
+            >
               {busy ? 'Đang lưu…' : 'Lưu quy tắc'}
             </button>
             {error && (
@@ -383,7 +405,7 @@ export default function SuggestionRules({
               Quy tắc mới áp dụng ngay cho giá gợi ý.
             </p>
           </div>
-        </section>
+        </ListCard>
       </div>
     </form>
   )

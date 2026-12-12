@@ -3,10 +3,6 @@
  * Loại: ĐỊNH DẠNG CSS — không phải màn hình.
  * Công dụng: CSS danh sách/form dòng xe.
  */
-.vehicle-page {
-  max-width: 1400px;
-  padding-top: 26px;
-}
 .vehicle-heading {
   display: flex;
   justify-content: space-between;
@@ -27,116 +23,6 @@
 .vehicle-heading a {
   color: inherit;
   text-decoration: none;
-}
-.vehicle-panel {
-  border: 1px solid #dfe5ed;
-  border-radius: 16px;
-  background: #fff;
-  overflow: hidden;
-}
-.vehicle-panel > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  border-bottom: 1px solid #edf0f4;
-}
-.vehicle-panel h2 {
-  font-size: 19px;
-  margin: 0;
-}
-.vehicle-primary {
-  border: 0;
-  border-radius: 7px;
-  background: #4b5eff;
-  color: #fff;
-  padding: 12px 16px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.vehicle-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 24px;
-}
-.vehicle-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid #ccd5e3;
-  border-radius: 7px;
-  padding: 0 14px;
-  width: 320px;
-  max-width: 100%;
-}
-.vehicle-search svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-.vehicle-search input {
-  padding: 12px 0;
-  border: 0;
-  background: transparent;
-  outline: none;
-  min-width: 0;
-  width: 100%;
-  font: inherit;
-  font-size: 14px;
-}
-.vehicle-search:focus-within {
-  outline: 2px solid #4b5eff;
-}
-.vehicle-panel:has(.searchable-filter-menu) {
-  overflow: visible;
-}
-.vehicle-toolbar .searchable-filter {
-  width: 160px;
-}
-.vehicle-toolbar .searchable-filter input {
-  font: inherit;
-  font-size: 14px;
-  color: inherit;
-  border: 1px solid #ccd5e3;
-  border-radius: 7px;
-  padding: 11px 2rem 11px 14px;
-  background: white;
-  text-overflow: ellipsis;
-}
-.vehicle-table {
-  overflow-x: auto;
-}
-.vehicle-table table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 900px;
-  text-align: left;
-  font-size: 14px;
-}
-.vehicle-table th {
-  padding: 15px 24px;
-  font-weight: 500;
-  font-size: 13px;
-  background: #f8fafc;
-  color: #526681;
-}
-.vehicle-table td {
-  padding: 14px 24px;
-  border-top: 1px solid #edf0f4;
-  height: 69px;
-}
-.vehicle-table th:first-child {
-  width: 28%;
-}
-.vehicle-table th:nth-child(n + 2):nth-child(-n + 4) {
-  width: 16%;
-}
-.vehicle-table th.vehicle-actions {
-  width: 24%;
 }
 .vehicle-name {
   display: flex;
@@ -174,19 +60,6 @@
 .vehicle-actions .mf-row-actions {
   justify-content: center;
   flex-wrap: nowrap;
-}
-.vehicle-status {
-  display: inline-block;
-  border-radius: 20px;
-  padding: 3px 10px;
-  background: #f1f3f7;
-  color: #64748b;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.vehicle-status.active {
-  background: #ecfcf3;
-  color: #008263;
 }
 .vehicle-message {
   padding: 30px;
@@ -238,16 +111,7 @@
   .vehicle-heading nav {
     font-size: 12px;
   }
-  .vehicle-toolbar {
-    padding: 16px;
-  }
-  .vehicle-search {
-    width: 100%;
-  }
   .vehicle-form-row {
     grid-template-columns: 1fr;
-  }
-  .vehicle-panel > header {
-    padding: 18px;
   }
 }

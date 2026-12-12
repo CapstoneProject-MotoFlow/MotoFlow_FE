@@ -8,6 +8,7 @@ import {
 } from './notificationService'
 import NotificationActions from './NotificationActions'
 import Icon from '../../shared/ui/Icon'
+import { FilterBar, ListCard, ListPage, Pagination } from '../../shared/ui/list'
 import './notifications.css'
 export default function NotificationsPage() {
   const [params, setParams] = useSearchParams()
@@ -52,22 +53,29 @@ export default function NotificationsPage() {
     })
   }
   return (
-    <main className="notifications-page">
-      <section className="notifications-panel">
-        <header>
-          <h2>Thông báo của bạn</h2>
+    <ListPage className="notifications-page">
+      <ListCard
+        title="Thông báo của bạn"
+        actions={
           <button
+            className="mf-btn mf-btn--secondary"
             disabled={busy || loading || !data?.unread}
             onClick={() => void markAll()}
           >
             ✓ Đánh dấu tất cả đã đọc
           </button>
-        </header>
-        <div className="notifications-toolbar">
-          <strong>
-            {unreadOnly ? 'Thông báo chưa đọc' : 'Tất cả thông báo'}
-          </strong>
-          <label>
+        }
+      >
+        <p className="mf-list-note">
+          {data
+            ? data.unread +
+              ' thông báo chưa đọc · ' +
+              data.totalItems +
+              ' kết quả'
+            : '—'}
+        </p>
+        <FilterBar>
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={unreadOnly}
@@ -85,7 +93,10 @@ export default function NotificationsPage() {
             />
             Chỉ thông báo chưa đọc
           </label>
-        </div>
+        </FilterBar>
+        <p className="mf-list-note">
+          {unreadOnly ? 'Thông báo chưa đọc' : 'Tất cả thông báo'}
+        </p>
         {actionError && (
           <p role="alert" className="notification-error">
             {actionError}
@@ -132,34 +143,14 @@ export default function NotificationsPage() {
                 : 'Chưa có thông báo.'}
           </p>
         )}
-        <footer className="notifications-pagination">
-          <span>
-            {data
-              ? data.unread +
-                ' thông báo chưa đọc · ' +
-                data.totalItems +
-                ' kết quả'
-              : '—'}
-          </span>
-          <div>
-            <button
-              aria-label="Trang trước"
-              disabled={!page || loading}
-              onClick={() => changePage(page - 1)}
-            >
-              ‹
-            </button>
-            <span>{page + 1}</span>
-            <button
-              aria-label="Trang sau"
-              disabled={loading || !data || (page + 1) * 20 >= data.totalItems}
-              onClick={() => changePage(page + 1)}
-            >
-              ›
-            </button>
-          </div>
-        </footer>
-      </section>
-    </main>
+        <Pagination
+          total={data?.totalItems ?? 0}
+          page={page}
+          size={20}
+          loading={loading}
+          onPage={changePage}
+        />
+      </ListCard>
+    </ListPage>
   )
 }
