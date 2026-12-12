@@ -6,11 +6,16 @@ import OpeningDebtPicker from './OpeningDebtPicker'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
+import { InventoryNotice } from '../inventory/components'
 import {
-  InventoryNotice,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-  WarehouseFilter,
-} from '../inventory/components'
+  StoreFilter,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import { money, dateTime, today } from '../inventory/presentation'
 import type { Page } from '../inventory/types'
 import type { Debtor, DebtDetail } from './types'
@@ -25,7 +30,6 @@ import {
   creditStatusLabels,
   debtStatusLabels,
 } from '../../shared/labels/status'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './receivables.css'
 const credit = creditStatusLabels
 const day = (s: string | null) => (s ? s.split('-').reverse().join('/') : '—')
@@ -59,7 +63,7 @@ export function ReceivableListPage() {
   const shown = (value: number | undefined) =>
     totals.loading ? 'Đang tải…' : totals.error ? '—' : formatMoney(value ?? 0)
   return (
-    <main className="dashboard-content rv-page rv-list-page">
+    <ListPage className="rv-page rv-list-page">
       <PageHeader
         title="Công nợ khách hàng"
         actions={
@@ -116,23 +120,22 @@ export function ReceivableListPage() {
           </strong>
         </article>
       </div>
-      <section className="stock-panel">
-        <h2>Khách đang nợ · {scope.warehouse}</h2>
-        <div className="rv-filters">
-          <label>
+      <ListCard title={'Khách đang nợ · ' + scope.warehouse}>
+        <FilterBar>
+          <FilterField label="Tìm khách hàng" grow>
             <input
               aria-label="Tìm khách hàng"
               {...search}
               placeholder="Tìm tên hoặc số điện thoại khách"
             />
-          </label>
-          <WarehouseFilter
+          </FilterField>
+          <StoreFilter
             owner={scope.owner}
             stores={scope.stores}
             value={scope.storeId}
             onChange={(v) => scope.filter({ storeId: v })}
           />
-          <label>
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={overdue}
@@ -140,13 +143,13 @@ export function ReceivableListPage() {
             />{' '}
             Chỉ có nợ quá hạn
           </label>
-        </div>
+        </FilterBar>
         <InventoryNotice
           loading={resource.loading}
           error={resource.error || scope.storesError}
         />
-        <div className="rv-table">
-          <table>
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 {/* Review C1: quyền mua chịu thành dòng phụ dưới tên khách để bảng vừa khung 1366px. */}
@@ -228,7 +231,7 @@ export function ReceivableListPage() {
             })
           }
         />
-      </section>
+      </ListCard>
       {opening && (
         <OpeningDebtPicker
           onClose={() => setOpening(false)}
@@ -238,7 +241,7 @@ export function ReceivableListPage() {
           }}
         />
       )}
-    </main>
+    </ListPage>
   )
 }
 export function ReceivableDetailPage() {
@@ -362,8 +365,8 @@ export function ReceivableDetailPage() {
           <section className="stock-panel">
             <h2>Các khoản nợ</h2>
             <SegmentTabs
-              className="rv-tabs"
-              label="Lọc khoản nợ"
+              label="Khoản nợ của khách"
+              value={tab}
               tabs={[
                 ['open', 'Còn nợ'],
                 ['overdue', 'Quá hạn'],
@@ -377,8 +380,7 @@ export function ReceivableDetailPage() {
                     (key === 'overdue' ? r.overdue : r.remainingAmount > 0),
                 ).length,
               }))}
-              value={tab}
-              onChange={setTab}
+              onChange={(value) => setTab(value)}
             />
             <div className="rv-table rv-debt-list-table">
               <table>

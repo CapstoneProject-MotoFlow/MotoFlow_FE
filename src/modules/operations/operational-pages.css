@@ -60,7 +60,6 @@
 .sales-workspace .stock-tabs {
   margin-bottom: 0;
 }
-.rv-page .rv-filters label:has(input[type='checkbox']),
 .tf-page .tf-filters label:has(input[type='checkbox']) {
   display: inline-flex;
   align-items: center;
@@ -97,17 +96,6 @@
 .rv-page .rv-overview .rv-stat-icon {
   width: 40px;
   height: 40px;
-}
-.rv-page .rv-filters {
-  padding: 16px 20px;
-  gap: 12px;
-  align-items: center;
-}
-.rv-page .rv-filters input:not([type='checkbox']),
-.rv-page .rv-filters select {
-  height: 38px;
-  padding: 8px 12px;
-  font-size: 13px;
 }
 .rv-page .rv-table td {
   font-size: 14px;
@@ -396,12 +384,6 @@
   line-height: 28px;
   font-weight: 600;
   margin: 0;
-}
-.rv-list-page .rv-filters > .stock-filter > span {
-  display: none;
-}
-.rv-list-page .rv-filters > .stock-filter {
-  gap: 0;
 }
 .owner-overview .owner-metrics {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

@@ -363,6 +363,7 @@ test('staff opening the waiting-stock tab by URL does not get the waiting filter
       '/sales-orders?tab=AWAITING_STOCK',
       rows,
     )
+    assert.match(manager, /aria-pressed="true"[^>]*>Chờ hàng</)
     assert.match(manager, /Đang giữ cọc/)
     assert.match(manager, /Đã cọc 500\.000 đ/)
   })
