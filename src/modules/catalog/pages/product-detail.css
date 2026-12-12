@@ -276,6 +276,9 @@
   margin: 0;
   text-align: right;
 }
+.product-stock-table .mf-row-actions {
+  flex-wrap: nowrap;
+}
 .branch-stock-tools {
   display: flex;
   flex-wrap: wrap;
@@ -337,7 +340,8 @@
 .product-stock-heading {
   flex-wrap: wrap;
 }
-.product-stock-heading > button {
+.product-stock-heading > button,
+.product-stock-heading > .product-stock-link {
   font: inherit;
   font-size: 12px;
   padding: 8px 10px;
@@ -347,6 +351,10 @@
   color: #344054;
   cursor: pointer;
   margin: 10px 0;
+}
+.product-stock-heading > .product-stock-link {
+  text-decoration: none;
+  margin-left: auto;
 }
 /* Mục E (PM 19/11): bấm ảnh chính để xem ảnh nổi, chuyển qua lại giữa các ảnh. */
 .product-main-image-open {

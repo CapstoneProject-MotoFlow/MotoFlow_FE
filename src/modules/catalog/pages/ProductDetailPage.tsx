@@ -397,7 +397,7 @@ export default function ProductDetailPage() {
               <section className="product-detail-panel">
                 <div className="product-stock-heading">
                   <h2>Tồn theo kho</h2>
-                  <Link className="mf-btn mf-btn--secondary" to={movementsPath}>
+                  <Link className="product-stock-link" to={movementsPath}>
                     Lịch sử xuất nhập
                   </Link>
                   <AvailabilityButton
