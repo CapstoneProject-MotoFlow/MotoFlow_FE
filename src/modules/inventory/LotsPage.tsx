@@ -14,36 +14,12 @@ import { useInventoryData, useInventoryScope } from './api'
 import { InventoryNotice } from './components'
 import { ExpiryWarningDialog } from './SettingsDialogs'
 import { date, lotLink, money, sourceNames } from './presentation'
-import type { LotDetail, LotList, Page } from './types'
+import type { LotList, Page } from './types'
+import { lotCostText } from './lotCost'
 import { documentCode } from '../../shared/utils/documentCode'
 import './inventory-screens.css'
 const pageSize = 10
 
-function LotCost({ id, storeId }: { id: number; storeId: number }) {
-  const [revision, setRevision] = useState(0)
-  const result = useInventoryData<LotDetail>(
-    '/inventory/lots/' + id,
-    { storeId },
-    revision,
-  )
-  if (result.loading) return <span role="status">Đang tải…</span>
-  if (result.error)
-    return (
-      <span role="alert">
-        {result.error}{' '}
-        <button type="button" onClick={() => setRevision((value) => value + 1)}>
-          Thử lại
-        </button>
-      </span>
-    )
-  return (
-    <span>
-      {result.data?.purchaseUnitPrice == null
-        ? 'Chưa có giá vốn'
-        : money.format(result.data.purchaseUnitPrice)}
-    </span>
-  )
-}
 export default function LotsPage() {
   const scope = useInventoryScope(),
     p = scope.params
@@ -300,11 +276,7 @@ export default function LotsPage() {
                   </td>
                   {scope.owner && (
                     <td className="mf-num">
-                      <LotCost
-                        key={row.lotId + '-' + row.storeId}
-                        id={row.lotId}
-                        storeId={row.storeId}
-                      />
+                      {lotCostText(row.purchaseUnitPrice, money.format)}
                     </td>
                   )}
                   {tab !== 'DEPLETED' && (

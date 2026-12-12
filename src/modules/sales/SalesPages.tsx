@@ -49,7 +49,12 @@ import {
   type WaitingState,
 } from './salesApi'
 import { depositBadge, depositStatusLabels, todayIso } from './salesDeposit'
-import { shownRecentRange, shownSalesRange } from './listDateRange'
+import {
+  completedRangeNote,
+  salesDateFilter,
+  shownRecentRange,
+  shownSalesRange,
+} from './listDateRange'
 import SalesDepositPanel from './SalesDepositPanel'
 import { viewDate } from './salesDepositDate'
 import SalesSettlementDialog from './SalesSettlementDialog'
@@ -131,15 +136,24 @@ export function SalesOrderListPage({
     drafts = !staff && tab === 'DRAFT'
   const from = p.get('from') ?? '',
     to = p.get('to') ?? ''
-  const invalidDates = !!from && !!to && from > to
+  // Thẻ doanh thu Owner mở tab Hoàn tất theo ngày hoàn tất; khi có thì thay cho lọc ngày tạo.
+  const completedFrom = p.get('completedFrom') ?? '',
+    completedTo = p.get('completedTo') ?? ''
+  const dates = salesDateFilter(tab, from, to, completedFrom, completedTo)
+  const byCompletion = dates.byCompletion
+  const invalidDates = byCompletion
+    ? !!completedFrom && !!completedTo && completedFrom > completedTo
+    : !!from && !!to && from > to
   const page = Math.max(0, Number(p.get('page')) || 0)
   const resource = useSalesList(
     {
       storeId: scope.storeId,
       view: tab === 'PICKED' || awaiting ? 'OPEN' : tab,
       q: p.get('q') ?? '',
-      createdFrom: closed ? from : '',
-      createdTo: closed ? to : '',
+      createdFrom: dates.createdFrom,
+      createdTo: dates.createdTo,
+      completedFrom: dates.completedFrom,
+      completedTo: dates.completedTo,
       depositStatus: awaiting ? p.get('depositStatus') || undefined : undefined,
       page,
       size: 20,
@@ -155,9 +169,10 @@ export function SalesOrderListPage({
     true,
   )
   // Ô ngày chỉ hiện khoảng BE áp dụng khi để trống; yêu cầu vẫn chỉ gửi ngày người dùng nhập.
-  const shownDates = closed
-    ? shownSalesRange(from, to, todayIso())
-    : { from, to }
+  const shownDates =
+    closed && !byCompletion
+      ? shownSalesRange(from, to, todayIso())
+      : { from, to }
   const matches: SalesOrderRow[] = orders.length
     ? orders
     : (resource.data?.items ?? [])
@@ -214,7 +229,13 @@ export function SalesOrderListPage({
           ]
       ).map(([value, label]) => ({ value, label }))}
       onChange={(value) =>
-        scope.filter({ tab: value, status: '', depositStatus: '' })
+        scope.filter({
+          tab: value,
+          status: '',
+          depositStatus: '',
+          completedFrom: undefined,
+          completedTo: undefined,
+        })
       }
     />
   )
@@ -288,7 +309,13 @@ export function SalesOrderListPage({
                   type="date"
                   value={shownDates.from}
                   max={shownDates.to}
-                  onChange={(e) => scope.filter({ from: e.target.value })}
+                  onChange={(e) =>
+                    scope.filter({
+                      from: e.target.value,
+                      completedFrom: undefined,
+                      completedTo: undefined,
+                    })
+                  }
                 />
               </FilterField>
               <FilterField label="Đến ngày">
@@ -296,13 +323,38 @@ export function SalesOrderListPage({
                   type="date"
                   value={shownDates.to}
                   min={shownDates.from}
-                  onChange={(e) => scope.filter({ to: e.target.value })}
+                  onChange={(e) =>
+                    scope.filter({
+                      to: e.target.value,
+                      completedFrom: undefined,
+                      completedTo: undefined,
+                    })
+                  }
                 />
               </FilterField>
             </>
           )}
         </FilterBar>
-        {closed && <p className="mf-list-note">Để trống = hôm nay.</p>}
+        {closed && !byCompletion && (
+          <p className="mf-list-note">Để trống = hôm nay.</p>
+        )}
+        {byCompletion && (
+          <p className="mf-list-note">
+            {completedRangeNote(completedFrom, completedTo)}{' '}
+            <button
+              type="button"
+              className="mf-btn mf-btn--sm mf-btn--secondary"
+              onClick={() =>
+                scope.filter({
+                  completedFrom: undefined,
+                  completedTo: undefined,
+                })
+              }
+            >
+              Bỏ lọc hoàn tất
+            </button>
+          </p>
+        )}
         <InventoryNotice
           error={
             scope.storesError ??

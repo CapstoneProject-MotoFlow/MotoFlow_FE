@@ -74,6 +74,8 @@ export type Replenishment = Omit<
     toPurchaseQty: number
     orderedQty: number
     remainingQty: number
+    /** T3 (12/12): số đã thực xuất qua các phiếu chuyển; chưa xuất thì 0. */
+    dispatchedQty: number
   }[]
   transferOrders: { id: number; sourceStoreName: string; status: string }[]
   purchaseOrders: { id: number; supplierName: string; status: string }[]
@@ -110,6 +112,8 @@ export type Transfer = Omit<
   delivererName?: string | null
   vehiclePlateNo?: string | null
   closedBy: { id: number; fullName: string } | null
+  /** T2 (12/12): còn sai lệch đang mở (thiếu, hỏng hoặc giao sai) khi đang đối soát. */
+  openDiscrepancy: boolean
   /** GVHD 24/11: BM kho nhận đã gửi yêu cầu đối soát (cột cũ "xác nhận xử lý"). */
   discrepancyAcknowledgedBy?: { id: number; fullName: string } | null
   discrepancyAcknowledgedAt?: string | null
@@ -123,6 +127,8 @@ export type Transfer = Omit<
     receiptType: string
     status: string
     arrivedAt: string
+    /** Người đang giữ việc kiểm nhận của phiếu; null khi đã đếm xong hoặc chưa ai giữ. */
+    inspectorId: number | null
   } & ReceiptDocumentInfo)[]
   lots: {
     productId: number

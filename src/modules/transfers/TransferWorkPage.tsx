@@ -6,6 +6,7 @@ import { uploadAttachment } from '../../shared/api/upload'
 import {
   EXCESS_TIP,
   receiptAcceptsResult,
+  staffMayRecordReceipt,
   receiptExcess,
   receiptShortage,
   WRONG_ITEM_TIP,
@@ -373,7 +374,12 @@ function WorkEditor({
         : mode === 'receipt'
           ? ['STAFF', 'BRANCH_MANAGER'].includes(scope.user?.role ?? '') &&
             receiptAcceptsResult(receipt?.status) &&
-            (!bm || assignment?.current?.assigneeId === scope.user?.id)
+            (!bm || assignment?.current?.assigneeId === scope.user?.id) &&
+            (scope.user?.role !== 'STAFF' ||
+              staffMayRecordReceipt(
+                order?.receipts.find((r) => r.id === receipt?.id),
+                scope.user?.id,
+              ))
           : bm && scope.user?.storeId === order?.sourceStoreId
   // BM của kho nhận duyệt kết quả kiểm nhận (trước đây khối "Duyệt kết quả kiểm nhận" ở cuối trang).
   const approver =

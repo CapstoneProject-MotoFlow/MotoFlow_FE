@@ -7,7 +7,7 @@
 import { Children, type ReactNode } from 'react'
 import Icon, { type IconName } from '../../shared/ui/Icon'
 import { Link } from 'react-router-dom'
-import { StatusBadge } from '../../shared/ui/list'
+import { StatusBadge, type StatusTone } from '../../shared/ui/list'
 import {
   statusTone,
   transferStatusTones,
@@ -17,6 +17,7 @@ export default function CardHead({
   title,
   status,
   statusValue,
+  tone,
   children,
 }: {
   title: ReactNode
@@ -26,6 +27,8 @@ export default function CardHead({
    * Không truyền thì nhãn giữ màu xanh mặc định (.tf-badge).
    */
   statusValue?: string
+  /** Màu riêng của nhãn (vd "Chờ đóng lệnh" màu cam); không truyền thì theo statusValue. */
+  tone?: StatusTone
   children?: ReactNode
 }) {
   const actions = Children.toArray(children)
@@ -34,8 +37,10 @@ export default function CardHead({
       <div className="tf-detail-title">
         <h2>{title}</h2>
         {status &&
-          (statusValue ? (
-            <StatusBadge tone={statusTone(transferStatusTones, statusValue)}>
+          (statusValue || tone ? (
+            <StatusBadge
+              tone={tone ?? statusTone(transferStatusTones, statusValue)}
+            >
               {status}
             </StatusBadge>
           ) : (

@@ -23,6 +23,8 @@ import {
   EXCESS_TIP,
   openWrongItems,
   receiptAcceptsResult,
+  staffMayRecordReceipt,
+  detailCloseStatus,
   reconciliationTimeline,
   WRONG_ITEM_TIP,
   wrongParts,
@@ -286,6 +288,7 @@ export default function TransferDetailPage() {
   const ownerOnlyClose =
     !!d?.discrepancyAcknowledgedAt && scope.user?.role !== 'OWNER'
   // Mọi thao tác của lệnh nằm một chỗ ở góc phải tiêu đề thẻ; mỗi vai trò chỉ có một nút chính (nền xanh).
+  const closeStatus = d && detailCloseStatus(d.status, d.openDiscrepancy)
   const actions: HeadAction[] = []
   let closeAction: HeadAction | undefined
   if (d) {
@@ -301,7 +304,8 @@ export default function TransferDetailPage() {
     if (
       scope.user?.role === 'STAFF' &&
       pendingReceipt &&
-      receiptAcceptsResult(pendingReceipt.status)
+      receiptAcceptsResult(pendingReceipt.status) &&
+      staffMayRecordReceipt(pendingReceipt, scope.user?.id)
     )
       actions.push({
         key: 'count',
@@ -441,12 +445,9 @@ export default function TransferDetailPage() {
           <section>
             <CardHead
               title={d.sourceStoreName + ' → ' + d.destStoreName}
-              status={
-                d.status === 'RECONCILING' && !d.hasDiscrepancy
-                  ? 'Chờ đóng lệnh'
-                  : states[d.status]
-              }
+              status={closeStatus?.label ?? states[d.status]}
               statusValue={d.status}
+              tone={closeStatus?.tone}
             >
               {actions.map((act) => (
                 <HeadButton key={act.key} action={act} />

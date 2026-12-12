@@ -22,6 +22,8 @@ import {
 } from '../../shared/labels/statusTones'
 import type { DashboardStore } from '../../shared/types/store'
 import { apiMessage } from '../suppliers/supplierService'
+import { supplierOptionLabel } from '../suppliers/supplierOptions'
+import { useSupplierOptions } from '../suppliers/useSupplierOptions'
 import { dateTime } from '../inventory/presentation'
 import ReceiptActionDialog from './ReceiptActionDialog'
 import { receiptWork, type WorkReceipt } from './receivingRules'
@@ -380,9 +382,7 @@ export default function PurchaseOrdersPage() {
   const shownRange = discrepancyView
     ? { from: createdFrom, to: createdTo }
     : appliedCreatedRange(createdFrom, createdTo)
-  const [suppliers, setSuppliers] = useState<
-    { id: number; supplierName: string }[]
-  >([])
+  const supplierSearch = useSupplierOptions(supplierId, !staff)
   const [work, setWork] = useState<Record<number, RowWork>>({})
   const [action, setAction] = useState<{
     receipt: ReceiptRow
@@ -407,59 +407,6 @@ export default function PurchaseOrdersPage() {
     quietNext.current = true
     setLiveRevision((n) => n + 1)
   })
-
-  useEffect(() => {
-    if (staff) return
-    const controller = new AbortController()
-    async function loadSuppliers() {
-      const items = new Map<number, { id: number; supplierName: string }>()
-      let loaded = 0
-      for (let page = 0; ; page++) {
-        const params = { page, size: 100 }
-        const signal = controller.signal
-        if (manager) {
-          const { data } = await axiosClient.get<Page<Order>>(
-            '/purchase-orders',
-            {
-              params: { ...params, view: 'ALL' },
-              signal,
-            },
-          )
-          for (const row of data.items)
-            items.set(row.supplierId, {
-              id: row.supplierId,
-              supplierName: row.supplierName,
-            })
-          break
-        } else {
-          const { data } = await axiosClient.get<
-            Page<{ id: number; supplierName: string }>
-          >('/suppliers', { params, signal })
-          for (const row of data.items) items.set(row.id, row)
-          loaded += data.items.length
-          if (!data.items.length || loaded >= data.totalItems) break
-        }
-      }
-      return [...items.values()].sort((a, b) =>
-        a.supplierName.localeCompare(b.supplierName, 'vi'),
-      )
-    }
-    void loadSuppliers()
-      .then((items) => {
-        if (!controller.signal.aborted)
-          setSuppliers((previous) => {
-            const known = new Map(previous.map((item) => [item.id, item]))
-            for (const item of items) known.set(item.id, item)
-            return [...known.values()].sort((a, b) =>
-              a.supplierName.localeCompare(b.supplierName, 'vi'),
-            )
-          })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSuppliers([])
-      })
-    return () => controller.abort()
-  }, [staff, manager])
 
   useEffect(() => {
     if (!owner) return
@@ -553,17 +500,6 @@ export default function PurchaseOrdersPage() {
           appliedKey.current = key
           setError('')
           if (manager) {
-            setSuppliers((previous) => {
-              const known = new Map(previous.map((item) => [item.id, item]))
-              for (const row of data.items)
-                known.set(row.supplierId, {
-                  id: row.supplierId,
-                  supplierName: row.supplierName,
-                })
-              return [...known.values()].sort((a, b) =>
-                a.supplierName.localeCompare(b.supplierName, 'vi'),
-              )
-            })
             const queues = await Promise.all([
               loadWorkQueue(
                 { status: 'AWAITING_CONFIRMATION' },
@@ -810,14 +746,17 @@ export default function PurchaseOrdersPage() {
                 <SearchableFilter
                   label="Nhà cung cấp"
                   value={supplierId}
-                  disabled={!suppliers.length}
+                  disabled={staff}
                   options={[
                     { value: '', label: 'Mọi nhà cung cấp' },
-                    ...suppliers.map((supplier) => ({
+                    ...supplierSearch.options.map((supplier) => ({
                       value: String(supplier.id),
-                      label: supplier.supplierName,
+                      label: supplierOptionLabel(supplier),
                     })),
                   ]}
+                  onSearch={supplierSearch.search}
+                  loading={supplierSearch.loading}
+                  error={supplierSearch.error}
                   onChange={(value) => {
                     setSupplierId(value)
                     setPage(0)

@@ -96,6 +96,8 @@ export type LotRow = {
   daysToExpiry: number | null
   remainingQty: number
   receivedDate: string
+  /** Chỉ Owner thấy giá; vai trò khác là null. */
+  purchaseUnitPrice: number | null
 }
 export type LotList = { expiryWarningDays: number | null; page: Page<LotRow> }
 export type LotDetail = Omit<LotRow, 'storeId' | 'storeName'> & {

@@ -20,12 +20,45 @@ export function transferQuantitiesValid(
 export function receiptAcceptsResult(status: string | undefined) {
   return status === 'AWAITING_INSPECTION' || status === 'AWAITING_RECOUNT'
 }
+/** T1: nhân viên chỉ ghi/đếm phiếu nhận mà BE ghi là người đang giữ việc kiểm nhận (inspectorId). */
+export function staffMayRecordReceipt(
+  receipt: { inspectorId: number | null } | undefined,
+  userId: number | undefined,
+) {
+  return receipt?.inspectorId != null && receipt.inspectorId === userId
+}
 /**
  * T2 (Vinh 12/12): nhãn lệnh đang đối soát ở danh sách. hasDiscrepancy chỉ cho biết lệnh đã từng có sai lệch
  * (kể cả khi đã xử lý xong), nên danh sách ghi "Có chênh lệch" thay vì "Đang xử lý chênh lệch".
  */
 export function reconcilingLabel(hasDiscrepancy: boolean) {
   return hasDiscrepancy ? 'Có chênh lệch' : 'Chờ đóng lệnh'
+}
+/** T2 (12/12), chi tiết lệnh: đang đối soát mà không còn sai lệch mở thì là "Chờ đóng lệnh" (cam). */
+export function detailCloseStatus(status: string, openDiscrepancy: boolean) {
+  return status === 'RECONCILING' && !openDiscrepancy
+    ? { label: 'Chờ đóng lệnh', tone: 'warning' as const }
+    : undefined
+}
+/** T2 (12/12), danh sách: nhãn "Chờ đóng lệnh" (cùng điều kiện với reconcilingLabel) tô cam. */
+export function listCloseTone(row: {
+  status: string
+  hasDiscrepancy: boolean
+}) {
+  return row.status === 'RECONCILING' && !row.hasDiscrepancy
+    ? ('warning' as const)
+    : undefined
+}
+/** T3 (12/12): số còn chờ xuất (kế hoạch chưa xuất) và còn chờ nhận (đã xuất, kho chưa nhận đủ). */
+export function replenishmentLineProgress(line: {
+  plannedQty: number
+  dispatchedQty: number
+  fulfilledQty: number
+}) {
+  return {
+    awaitingDispatch: Math.max(0, line.plannedQty - line.dispatchedQty),
+    awaitingReceipt: Math.max(0, line.dispatchedQty - line.fulfilledQty),
+  }
 }
 type Demand = {
   requestedQty: number
