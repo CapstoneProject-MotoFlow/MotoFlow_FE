@@ -1,4 +1,25 @@
-import type { PrintLayout } from '../types'
+import type { PrintLayout, PrintTransport } from '../types'
+
+/** Dòng "Mã địa điểm kinh doanh" in dưới tên cửa hàng; rỗng khi chưa có mã. */
+export function businessLocationLabel(
+  party: { businessLocationCode?: string | null } | null | undefined,
+): string {
+  const code = party?.businessLocationCode?.trim()
+  return code ? `Mã địa điểm kinh doanh: ${code}` : ''
+}
+
+/** Người giao hàng và biển số xe trên phiếu giao chuyển kho; bỏ dòng trống. */
+export function transportRows(
+  transport: PrintTransport | null | undefined,
+): { label: string; value: string }[] {
+  const rows: [string, string | null | undefined][] = [
+    ['Người giao hàng', transport?.delivererName],
+    ['Biển số xe', transport?.vehiclePlateNo],
+  ]
+  return rows.flatMap(([label, value]) =>
+    value?.trim() ? [{ label, value: value.trim() }] : [],
+  )
+}
 
 export const RETAIL_SHOP_NAME = 'Phụ Tùng Nga Minh'
 

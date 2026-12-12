@@ -6,7 +6,11 @@ import {
 } from '../../../shared/utils/format'
 import { Facts, Table } from '../DocumentUi'
 import { printForms } from '../model'
-import { paymentTitle } from './printLayout'
+import {
+  businessLocationLabel,
+  paymentTitle,
+  transportRows,
+} from './printLayout'
 import type { DocumentPrint, PrintParty, PrintPayment } from '../types'
 
 const paymentTypeLabels: Record<PrintPayment['paymentType'], string> = {
@@ -29,6 +33,7 @@ function Party({ title, party }: { title: string; party: PrintParty }) {
       <strong>
         {title} · {party.name}
       </strong>
+      {party.businessLocationCode && <p>{businessLocationLabel(party)}</p>}
       <p>{party.address}</p>
       {party.phone && <p>Điện thoại {party.phone}</p>}
       {party.taxCode && <p>Mã số thuế {party.taxCode}</p>}
@@ -52,6 +57,11 @@ export default function PrintSheetStandard({ data }: { data: DocumentPrint }) {
     ['Tổng tiền', totals?.total],
     ['Đã thu', totals?.paid],
     ['Ghi nợ', totals?.credit],
+    ['Tiền cọc', totals?.deposit && totals.deposit > 0 ? totals.deposit : null],
+    [
+      'Còn phải trả',
+      totals?.amountDue && totals.amountDue > 0 ? totals.amountDue : null,
+    ],
   ]
   const heading =
     data.form === 'PAYMENT_RECEIPT'
@@ -118,6 +128,14 @@ export default function PrintSheetStandard({ data }: { data: DocumentPrint }) {
           items={amounts.map(([label, value]) => [
             label,
             value != null ? formatMoney(value) : null,
+          ])}
+        />
+      )}
+      {!!transportRows(data.transport).length && (
+        <Facts
+          items={transportRows(data.transport).map((row) => [
+            row.label,
+            row.value,
           ])}
         />
       )}

@@ -4,6 +4,7 @@ import type { DocumentPrint } from '../types'
 import {
   RETAIL_SHOP_NAME,
   amountAfterDeposit,
+  businessLocationLabel,
   retailBranchLabel,
   retailContactPhone,
   settlementRows,
@@ -44,6 +45,15 @@ export default function PrintSheetSmall({ data }: { data: DocumentPrint }) {
       </p>
       {branch && <p className="print-center">{branch}</p>}
       {contactPhone && <p className="print-center">MS.Nga: {contactPhone}</p>}
+      {data.store.address && (
+        <p className="print-center">{data.store.address}</p>
+      )}
+      {data.store.taxCode && (
+        <p className="print-center">Mã số thuế: {data.store.taxCode}</p>
+      )}
+      {data.store.businessLocationCode && (
+        <p className="print-center">{businessLocationLabel(data.store)}</p>
+      )}
       <p className="print-center">{data.title ?? 'Phiếu bán hàng'}</p>
       <p className="print-center">{data.number}</p>
       <p className="print-center">{formatDateTime(data.documentDate)}</p>

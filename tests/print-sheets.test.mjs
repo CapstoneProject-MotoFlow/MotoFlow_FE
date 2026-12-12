@@ -224,6 +224,139 @@ test('retail slip prints total minus deposit as the amount due when the backend 
   assert.match(html, /Khách phải trả<\/span><span>650\.000(?!\d)/)
 })
 
+test('retail slip prints brand, branch, address, tax code and business location code when set', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetSmall.tsx',
+    {
+      data: {
+        ...retailSmall,
+        store: {
+          ...store,
+          name: 'Nga Minh Cầu Giấy',
+          address: '88 Trần Thái Tông, Cầu Giấy',
+          taxCode: '0101234567',
+          businessLocationCode: '00002',
+        },
+      },
+    },
+  )
+  assert.match(html, /Phụ Tùng Nga Minh/)
+  assert.match(html, /Chi nhánh Cầu Giấy/)
+  assert.match(html, /88 Trần Thái Tông, Cầu Giấy/)
+  assert.match(html, /Mã số thuế: 0101234567/)
+  assert.match(html, /Mã địa điểm kinh doanh: 00002/)
+  const title = html.indexOf('Phiếu bán hàng')
+  assert.ok(html.indexOf('Mã địa điểm kinh doanh') < title)
+})
+
+test('retail slip leaves out address, tax code and location lines when they are null', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetSmall.tsx',
+    { data: retailSmall },
+  )
+  assert.doesNotMatch(html, /Mã số thuế|Mã địa điểm kinh doanh/)
+  assert.match(html, /1 Lê Lợi, Quận 1/)
+})
+
+test('wholesale A5 sheet prints the store business location code under its name', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetLarge.tsx',
+    {
+      data: {
+        ...wholesaleLarge,
+        store: { ...wholesaleLarge.store, businessLocationCode: '00001' },
+      },
+    },
+  )
+  assert.match(html, /Đơn vị bán hàng: Công ty ABC/)
+  assert.match(html, /Mã địa điểm kinh doanh: 00001/)
+})
+
+test('standard sheet prints deposit and amount still due when set', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetStandard.tsx',
+    {
+      data: {
+        ...wholesaleLarge,
+        layout: null,
+        form: 'SALES_INVOICE',
+        totals: {
+          ...wholesaleLarge.totals,
+          deposit: 300000,
+          paid: 0,
+          credit: 1000000,
+          amountDue: 600000,
+        },
+      },
+    },
+  )
+  assert.match(html, /Tiền cọc<\/dt><dd>300\.000/)
+  assert.match(html, /Còn phải trả<\/dt><dd>600\.000/)
+})
+
+test('standard sheet hides deposit and amount still due when they are empty or zero', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetStandard.tsx',
+    {
+      data: {
+        ...wholesaleLarge,
+        layout: null,
+        form: 'SALES_INVOICE',
+        totals: {
+          ...wholesaleLarge.totals,
+          deposit: 0,
+          paid: 1900000,
+          credit: 0,
+          amountDue: 0,
+        },
+      },
+    },
+  )
+  assert.doesNotMatch(html, /Tiền cọc/)
+  assert.doesNotMatch(html, /Còn phải trả/)
+})
+
+test('standard sheet prints the business location code of both stores on a transfer', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetStandard.tsx',
+    {
+      data: {
+        ...wholesaleLarge,
+        documentType: 'TRANSFER_ORDER',
+        form: 'STOCK_ISSUE_NOTE',
+        layout: null,
+        totals: null,
+        payment: null,
+        store: {
+          ...store,
+          name: 'Nga Minh Cầu Giấy',
+          businessLocationCode: '00002',
+        },
+        counterpart: {
+          ...store,
+          name: 'Kho tổng Nga Minh',
+          businessLocationCode: '00001',
+        },
+        transport: { delivererName: 'Lê Văn C', vehiclePlateNo: '29C1-123.45' },
+      },
+    },
+  )
+  assert.match(html, /Mã địa điểm kinh doanh: 00002/)
+  assert.match(html, /Mã địa điểm kinh doanh: 00001/)
+  assert.match(html, /Người giao hàng<\/dt><dd>Lê Văn C/)
+  assert.match(html, /Biển số xe<\/dt><dd>29C1-123\.45/)
+})
+
+test('standard sheet prints no transport rows when the backend sends none', async () => {
+  const html = await render(
+    '/src/modules/documents/print/PrintSheetStandard.tsx',
+    {
+      data: { ...wholesaleLarge, layout: null, transport: null },
+    },
+  )
+  assert.doesNotMatch(html, /Người giao hàng|Biển số xe/)
+})
+
 test('wholesale A5 sheet shows both tax codes, amount in words and signatures', async () => {
   const html = await render(
     '/src/modules/documents/print/PrintSheetLarge.tsx',

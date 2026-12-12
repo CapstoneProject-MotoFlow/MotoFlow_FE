@@ -49,6 +49,7 @@ import {
   type WaitingState,
 } from './salesApi'
 import { depositBadge, depositStatusLabels, todayIso } from './salesDeposit'
+import { shownRecentRange, shownSalesRange } from './listDateRange'
 import SalesDepositPanel from './SalesDepositPanel'
 import { viewDate } from './salesDepositDate'
 import SalesSettlementDialog from './SalesSettlementDialog'
@@ -152,6 +153,10 @@ export function SalesOrderListPage({
     !drafts && (!closed || !invalidDates),
     true,
   )
+  // Ô ngày chỉ hiện khoảng BE áp dụng khi để trống; yêu cầu vẫn chỉ gửi ngày người dùng nhập.
+  const shownDates = closed
+    ? shownSalesRange(from, to, todayIso())
+    : { from, to }
   const matches: SalesOrderRow[] = orders.length
     ? orders
     : (resource.data?.items ?? [])
@@ -280,22 +285,23 @@ export function SalesOrderListPage({
               <FilterField label="Từ ngày">
                 <input
                   type="date"
-                  value={from}
-                  max={to || undefined}
+                  value={shownDates.from}
+                  max={shownDates.to}
                   onChange={(e) => scope.filter({ from: e.target.value })}
                 />
               </FilterField>
               <FilterField label="Đến ngày">
                 <input
                   type="date"
-                  value={to}
-                  min={from || undefined}
+                  value={shownDates.to}
+                  min={shownDates.from}
                   onChange={(e) => scope.filter({ to: e.target.value })}
                 />
               </FilterField>
             </>
           )}
         </FilterBar>
+        {closed && <p className="mf-list-note">Để trống = hôm nay.</p>}
         <InventoryNotice
           error={
             scope.storesError ??
@@ -1754,7 +1760,13 @@ export function UnmetDemandPage() {
     p = scope.params,
     page = Math.max(0, Number(p.get('page')) || 0),
     tab = p.get('state') ?? '',
-    active = tab === '' || tab === 'READY' || tab === 'WAITING'
+    active = tab === '' || tab === 'READY' || tab === 'WAITING',
+    // BE: tab Đã lấy hàng và Đã hủy để trống ngày thì lấy 30 ngày gần nhất.
+    recentTab = tab === 'RELEASED' || tab === 'CANCELLED'
+  // Ô ngày hiện khoảng BE áp dụng khi để trống (30 ngày gần nhất ở tab Đã lấy hàng, Đã hủy).
+  const shownDates = recentTab
+    ? shownRecentRange(p.get('from') ?? '', p.get('to') ?? '', 30, todayIso())
+    : { from: p.get('from') ?? '', to: p.get('to') ?? '' }
   const search = useSearchBox(p.get('q') ?? '', (value) =>
     scope.filter({ q: value }, true),
   )
@@ -1876,20 +1888,21 @@ export function UnmetDemandPage() {
           <FilterField label="Từ ngày">
             <input
               type="date"
-              value={p.get('from') ?? ''}
-              max={p.get('to') ?? undefined}
+              value={shownDates.from}
+              max={shownDates.to}
               onChange={(e) => scope.filter({ from: e.target.value })}
             />
           </FilterField>
           <FilterField label="Đến ngày">
             <input
               type="date"
-              value={p.get('to') ?? ''}
-              min={p.get('from') ?? undefined}
+              value={shownDates.to}
+              min={shownDates.from}
               onChange={(e) => scope.filter({ to: e.target.value })}
             />
           </FilterField>
         </FilterBar>
+        {recentTab && <p className="mf-list-note">Để trống = 30 ngày gần nhất.</p>}
         <InventoryNotice
           loading={data.loading}
           error={
@@ -1907,7 +1920,8 @@ export function UnmetDemandPage() {
         <p className="sales-unmet-description">
           Chỉ gồm đơn khách đồng ý chờ hàng. Hàng về được chia cho đơn chờ
           theo thứ tự tạo đơn, đơn cũ trước; đơn đủ hàng cho mọi dòng hiện
-          "Đã đủ hàng". Đơn đã lấy hàng và đã hủy mặc định 30 ngày gần nhất.
+          "Đã đủ hàng".{' '}
+          {recentTab && 'Đơn đã lấy hàng và đã hủy mặc định 30 ngày gần nhất.'}
         </p>
         <div className="mf-table-scroll">
           <table className="mf-table">

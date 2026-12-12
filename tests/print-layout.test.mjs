@@ -23,6 +23,8 @@ const {
   amountAfterDeposit,
   retailBranchLabel,
   retailContactPhone,
+  businessLocationLabel,
+  transportRows,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -124,6 +126,35 @@ test('formats retail branch label and contact phone for 80 mm receipts', () => {
     '0243 7934 112',
   )
   assert.equal(retailContactPhone({ store: { phone: null } }), '')
+})
+
+test('labels the business location code only when it is set', () => {
+  assert.equal(
+    businessLocationLabel({ businessLocationCode: ' 00002 ' }),
+    'Mã địa điểm kinh doanh: 00002',
+  )
+  assert.equal(businessLocationLabel({ businessLocationCode: null }), '')
+  assert.equal(businessLocationLabel({ businessLocationCode: '  ' }), '')
+  assert.equal(businessLocationLabel({}), '')
+  assert.equal(businessLocationLabel(null), '')
+})
+
+test('lists transport rows that have a value, trimmed', () => {
+  assert.deepEqual(
+    transportRows({
+      delivererName: ' Lê Văn C ',
+      vehiclePlateNo: '29C1-123.45',
+    }),
+    [
+      { label: 'Người giao hàng', value: 'Lê Văn C' },
+      { label: 'Biển số xe', value: '29C1-123.45' },
+    ],
+  )
+  assert.deepEqual(
+    transportRows({ delivererName: null, vehiclePlateNo: '  ' }),
+    [],
+  )
+  assert.deepEqual(transportRows(null), [])
 })
 
 test('parses only known layouts', () => {
