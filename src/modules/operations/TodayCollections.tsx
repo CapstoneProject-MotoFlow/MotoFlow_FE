@@ -1,17 +1,8 @@
 import { formatMoney } from '../../shared/utils/format'
 import { useInventoryData } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
+import type { SalesSummary } from './salesSummary'
 import './today-collections.css'
-
-type SalesSummary = {
-  from: string
-  to: string
-  stores: {
-    storeId: number
-    storeName: string
-    figures: { totalCollected: number; confirmedCollected?: number }
-  }[]
-}
 
 function localToday() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -32,8 +23,8 @@ export default function TodayCollections() {
         <div>
           <h2 id="today-collections-title">Tiền thu hôm nay</h2>
           <p>
-            Tiền bán, tiền cọc và thu nợ đã xác nhận hôm nay. Chưa tách tiền mặt
-            và chuyển khoản.
+            Tất cả tiền đã xác nhận hôm nay: thanh toán đơn bán, tiền cọc và thu
+            nợ. Chưa tách tiền mặt và chuyển khoản.
           </p>
         </div>
         <time dateTime={today}>{today.split('-').reverse().join('/')}</time>

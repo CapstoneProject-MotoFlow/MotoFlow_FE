@@ -3,7 +3,6 @@ import axiosClient from '../../shared/api/axiosClient'
 import { inventoryError } from '../inventory/api'
 import type { Page } from '../inventory/types'
 import type { Debtor } from '../receivables/types'
-import { mapConcurrent } from '../../shared/utils/mapConcurrent'
 
 async function readPages<T>(url: string, signal: AbortSignal) {
   const items: T[] = []
@@ -86,77 +85,4 @@ export function useOwnerDebtTotals(
   const scope =
     storeId === undefined || storeId === '' ? '' : `?storeId=${storeId}`
   return useTotals('/receivables/customers' + scope, debtTotals, revision)
-}
-
-type SaleRow = { id: number; storeId: number; total: number | null }
-type SaleMoney = {
-  money: {
-    netCollected: number
-    credit: { amount: number | null } | null
-  } | null
-}
-export type SalesPeriodTotals = {
-  /** Doanh thu: tổng tiền các đơn hoàn tất tạo trong kỳ. */
-  revenue: number
-  /** Số đơn bán được (đơn hoàn tất). */
-  orders: number
-  /** Tiền đã thu: tiền khách đã trả (đã xác nhận, trừ tiền hoàn) của các đơn đó. */
-  collected: number | null
-  /** Bán chịu: phần ghi nợ của các đơn đó. */
-  credit: number | null
-  stores: Map<number, { revenue: number; orders: number }>
-}
-/** Số đơn tối đa đọc chi tiết để tính tiền đã thu; quá số này thì hiện "—" thay vì gọi quá nhiều API. */
-export const COLLECTED_DETAIL_LIMIT = 150
-
-async function salesPeriod(url: string, signal: AbortSignal) {
-  const orders = await readPages<SaleRow>(url, signal)
-  const stores = new Map<number, { revenue: number; orders: number }>()
-  let revenue = 0
-  for (const order of orders) {
-    const total = order.total ?? 0
-    revenue += total
-    const store = stores.get(order.storeId) ?? { revenue: 0, orders: 0 }
-    stores.set(order.storeId, {
-      revenue: store.revenue + total,
-      orders: store.orders + 1,
-    })
-  }
-  let collected: number | null = null
-  let credit: number | null = null
-  if (orders.length <= COLLECTED_DETAIL_LIMIT) {
-    // BE chưa có API tổng hợp tiền thu: đọc chi tiết từng đơn hoàn tất (giới hạn 4 request song song).
-    const details = await mapConcurrent(
-      orders,
-      4,
-      (order) =>
-        axiosClient
-          .get<SaleMoney>('/sales-orders/' + order.id, { signal })
-          .then(({ data }) => data),
-      () => !signal.aborted,
-    )
-    collected = details.reduce(
-      (sum, detail) => sum + (detail?.money?.netCollected ?? 0),
-      0,
-    )
-    credit = details.reduce(
-      (sum, detail) => sum + (detail?.money?.credit?.amount ?? 0),
-      0,
-    )
-  }
-  return {
-    revenue,
-    orders: orders.length,
-    collected,
-    credit,
-    stores,
-  } satisfies SalesPeriodTotals
-}
-
-/** useOwnerSalesPeriod: Doanh thu, số đơn bán được, tiền đã thu và bán chịu trong khoảng ngày (theo ngày tạo đơn). */
-export function useOwnerSalesPeriod(from: string, to: string) {
-  return useTotals(
-    `/sales-orders?view=COMPLETED&createdFrom=${from}&createdTo=${to}`,
-    salesPeriod,
-  )
 }

@@ -25,7 +25,10 @@ import {
   useDeliveryDocuments,
 } from './useDeliveryDocuments'
 import { inventoryError } from '../inventory/api'
-import { purchaseOrderFormError } from './receivingRules'
+import {
+  purchaseDraftFormError,
+  purchaseOrderFormError,
+} from './receivingRules'
 import { refreshNotifications } from '../notifications/notificationService'
 import { documentCode } from '../../shared/utils/documentCode'
 import { useFormValidation } from '../../shared/hooks/useFormValidation'
@@ -335,23 +338,34 @@ function OrderFormLayout({
   )
   /**
    * Lưu nháp lên server (PM 17/11): POST /purchase-orders/drafts, hoặc PUT …/drafts/{id} khi đang mở nháp.
-   * Ô chưa nhập gửi null; BE kiểm nội dung nháp (việc D1). Lưu xong về tab "Nháp" của danh sách.
+   * Ô chưa nhập gửi null. BE vẫn cần NCC, kho và ≥1 dòng cho nháp (D2), nên kiểm trước khi gửi.
+   * Lưu xong về tab "Nháp" của danh sách.
    */
   async function saveDraft() {
     if (!owner || saving || !formRef.current) return
     const fields = new FormData(formRef.current)
+    const supplierId = Number(fields.get('supplierId')) || null
+    const storeId = Number(fields.get('storeId')) || null
+    const draftLines = draft.lines.filter((line) => line.productId)
+    const missing = purchaseDraftFormError({
+      supplier: !!supplierId,
+      store: !!storeId,
+      lineCount: draftLines.length,
+    })
+    if (missing) {
+      setSaveError(missing)
+      return
+    }
     const payload = {
-      supplierId: Number(fields.get('supplierId')) || null,
-      storeId: Number(fields.get('storeId')) || null,
+      supplierId,
+      storeId,
       expectedArrival: fields.get('expectedArrival') || null,
       note: String(fields.get('note') ?? '').trim() || null,
-      lines: draft.lines
-        .filter((line) => line.productId)
-        .map((line) => ({
-          productId: Number(line.productId),
-          quantity: line.quantity === '' ? null : Number(line.quantity),
-          purchasePrice: line.price === '' ? null : Number(line.price),
-        })),
+      lines: draftLines.map((line) => ({
+        productId: Number(line.productId),
+        quantity: line.quantity === '' ? null : Number(line.quantity),
+        purchasePrice: line.price === '' ? null : Number(line.price),
+      })),
     }
     setSaveError('')
     setSaving(true)

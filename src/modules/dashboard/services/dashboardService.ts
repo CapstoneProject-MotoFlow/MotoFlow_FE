@@ -22,21 +22,35 @@ type ProductPage = {
 
 export async function loadDashboard(role: string): Promise<DashboardData> {
   if (role === 'ADMIN') return loadAdminDashboard()
+  // Owner: tổng quan không dùng số liệu này; ô tìm phụ tùng gọi API khi gõ (searchOwnerProducts).
+  if (role === 'OWNER')
+    return {
+      accounts: [],
+      stores: [],
+      products: [],
+      productCount: 0,
+      permissionHistory: [],
+    }
 
-  const [productsResponse, storesResponse] = await Promise.all([
-    axiosClient.get<ProductPage>('/products', { params: { page: 0, size: 8 } }),
-    role === 'OWNER'
-      ? axiosClient.get<DashboardStore[]>('/stores')
-      : Promise.resolve({ data: [] as DashboardStore[] }),
-  ])
+  const productsResponse = await axiosClient.get<ProductPage>('/products', {
+    params: { page: 0, size: 8 },
+  })
 
   return {
     accounts: [],
-    stores: storesResponse.data,
+    stores: [],
     products: productsResponse.data.items,
     productCount: productsResponse.data.totalItems,
     permissionHistory: [],
   }
+}
+
+export async function searchOwnerProducts(q: string, signal: AbortSignal) {
+  const { data } = await axiosClient.get<ProductPage>('/products', {
+    params: { q, size: 10 },
+    signal,
+  })
+  return data.items
 }
 
 async function loadAdminDashboard(): Promise<DashboardData> {

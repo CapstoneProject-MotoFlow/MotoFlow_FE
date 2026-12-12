@@ -10,8 +10,11 @@ import OwnerOverview from '../../owner/pages/OwnerOverview'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../../shared/hooks/useAuth'
-import { loadDashboard } from '../services/dashboardService'
-import type { DashboardData } from '../types/dashboardTypes'
+import {
+  loadDashboard,
+  searchOwnerProducts,
+} from '../services/dashboardService'
+import type { DashboardData, DashboardProduct } from '../types/dashboardTypes'
 import AdminDashboardOverview from '../components/AdminDashboardOverview'
 import BusinessOverview from '../components/BusinessOverview'
 import { roleLabel } from '../../../shared/utils/roles'
@@ -25,6 +28,34 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [selectedAccount, setSelectedAccount] = useState<number | null>(null)
   const [error, setError] = useState('')
+  const [productQuery, setProductQuery] = useState('')
+  const [productHits, setProductHits] = useState<{
+    q: string
+    items: DashboardProduct[]
+  }>()
+  const trimmedQuery = productQuery.trim()
+  useEffect(() => {
+    if (role !== 'OWNER' || !trimmedQuery) return
+    const controller = new AbortController()
+    // Debounce 300 ms; kết quả của lần gõ cũ bị hủy để không ghi đè.
+    const timer = setTimeout(() => {
+      searchOwnerProducts(trimmedQuery, controller.signal)
+        .then((items) => {
+          if (!controller.signal.aborted)
+            setProductHits({ q: trimmedQuery, items })
+        })
+        .catch(() => {
+          if (!controller.signal.aborted)
+            setProductHits({ q: trimmedQuery, items: [] })
+        })
+    }, 300)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [role, trimmedQuery])
+  const ownerSearching = !!trimmedQuery && productHits?.q !== trimmedQuery
+  const ownerProducts = productHits?.q === trimmedQuery ? productHits.items : []
   useEffect(() => {
     let mounted = true
     setLoading(true)
@@ -60,20 +91,22 @@ export default function DashboardPage() {
             )
           },
         }))
-      : (data?.products || []).map((item) => ({
-          id: item.id,
-          label: item.partName,
-          meta: item.sku,
-          select: () => {
-            if (role === 'OWNER') {
-              navigate('/owner/products?sku=' + encodeURIComponent(item.sku))
-              return
-            }
-            const row = document.getElementById(`product-${item.id}`)
-            row?.scrollIntoView({ block: 'center' })
-            row?.focus()
-          },
-        }))
+      : (role === 'OWNER' ? ownerProducts : data?.products || []).map(
+          (item) => ({
+            id: item.id,
+            label: item.partName,
+            meta: item.sku,
+            select: () => {
+              if (role === 'OWNER') {
+                navigate('/owner/products?sku=' + encodeURIComponent(item.sku))
+                return
+              }
+              const row = document.getElementById(`product-${item.id}`)
+              row?.scrollIntoView({ block: 'center' })
+              row?.focus()
+            },
+          }),
+        )
   const greetingName = (user?.fullName || user?.username || '')
     .trim()
     .split(/\s+/)
@@ -81,7 +114,8 @@ export default function DashboardPage() {
   return (
     <>
       <HeaderSearch
-        loading={loading}
+        loading={role === 'OWNER' ? ownerSearching : loading}
+        onQueryChange={role === 'OWNER' ? setProductQuery : undefined}
         placeholder={
           role === 'ADMIN'
             ? 'Tìm tài khoản theo tên đăng nhập, họ tên…'

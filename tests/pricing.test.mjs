@@ -14,7 +14,13 @@ const { outputText } = ts.transpileModule(
     },
   },
 )
-const { canEditPrice, priceValid, percentValid } = await import(
+const {
+  canEditPrice,
+  priceValid,
+  percentValid,
+  initialRounding,
+  markupPayload,
+} = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
 test('retail editing requires Owner or explicit BM retail price permission', () => {
@@ -42,4 +48,18 @@ test('prices reject unsafe integers, fractions and zero while percentage policie
     assert.equal(percentValid(v), false)
   assert.equal(percentValid('999.99', 999.99), true)
   assert.equal(percentValid('1000', 999.99), false)
+})
+test('saving markup rules keeps the configured rounding rule unless the user changes it', () => {
+  assert.equal(initialRounding({ roundingRule: 'UP_1000' }), 'UP_1000')
+  assert.equal(initialRounding({ roundingRule: null }), 'NONE')
+  assert.equal(initialRounding(null), 'NONE')
+  const payload = markupPayload(
+    initialRounding({ roundingRule: 'UP_1000' }),
+    { 3: '12.5', 4: '' },
+    [{ id: 9, rate: '5' }],
+  )
+  assert.equal(payload.roundingRule, 'UP_1000')
+  assert.deepEqual(payload.categories, [{ categoryId: 3, markupRate: 12.5 }])
+  assert.deepEqual(payload.products, [{ productId: 9, markupRate: 5 }])
+  assert.equal(markupPayload('UP_500', {}, []).roundingRule, 'UP_500')
 })

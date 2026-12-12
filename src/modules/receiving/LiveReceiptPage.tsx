@@ -8,6 +8,7 @@ import ReceiptActionDialog from './ReceiptActionDialog'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import {
   excessDecisionBody,
+  excessUndecidedCount,
   inspectionCountFields,
   inspectionResult,
   inspectionResultFields,
@@ -273,6 +274,9 @@ function ReceiptForm({
   const rows = reviewing
     ? receipt.lines.filter((line) => line.excessDecision === 'AWAITING_OWNER')
     : receipt.lines
+  const undecidedExcess = reviewing
+    ? excessUndecidedCount(rows, excessDecisions)
+    : 0
 
   function countValue(line: Line, field: CountField) {
     return (
@@ -850,11 +854,16 @@ function ReceiptForm({
                 Trả về kiểm lại
               </button>
             ))}
+          {undecidedExcess > 0 && (
+            <p className="receiving-replacement-hint" role="status">
+              Còn dòng chưa chọn cách xử lý
+            </p>
+          )}
           {(editing || reviewing || (confirming && !showRecount)) && (
             <button
               type="submit"
               className="receiving-layout-primary"
-              disabled={saving}
+              disabled={saving || undecidedExcess > 0}
             >
               {saving
                 ? 'Đang lưu…'
