@@ -4,7 +4,7 @@ import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { inventoryError, useInventoryData } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
 import type { Page } from '../inventory/types'
-import { ListCard } from '../../shared/ui/list'
+import { FilterBar, FilterField, ListCard } from '../../shared/ui/list'
 import {
   date,
   money,
@@ -151,12 +151,9 @@ export default function SuggestionRules({
       }}
     >
       <fieldset className="pricing-suggestion-left" disabled={busy}>
-        <section className="pricing-card">
-          <div className="pricing-heading">
-            <h2>
-              <label htmlFor="suggestion-rounding">Làm tròn giá gợi ý</label>
-            </h2>
-            <div className="pricing-filter-choice">
+        <ListCard title="Làm tròn giá gợi ý">
+          <FilterBar>
+            <FilterField label="Cách làm tròn">
               <select
                 id="suggestion-rounding"
                 value={rounding}
@@ -168,21 +165,9 @@ export default function SuggestionRules({
                   </option>
                 ))}
               </select>
-            </div>
-          </div>
-        </section>
-        <section className="pricing-card">
-          <div className="pricing-heading">
-            <h2>Tỷ lệ cộng thêm theo nhóm hàng</h2>
-            <span
-              title="Phụ tùng ưu tiên tỷ lệ riêng, sau đó đến nhóm và nhóm cha gần nhất có tỷ lệ."
-              className="pricing-help"
-            >
-              ⓘ
-            </span>
-          </div>
-          <div className="pricing-table">
-            <table>
+            </FilterField>
+          </FilterBar>
+        </ListCard>
         <ListCard
           title={
             <>
