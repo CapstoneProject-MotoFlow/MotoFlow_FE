@@ -23,16 +23,18 @@ export function Pagination({
   onPage,
   className,
 }: PaginationProps) {
+  // ?page= vượt trang cuối (vd page 3 khi chỉ có 15 dòng): khoảng hiển thị kẹp về trang cuối, không ra "61–15".
+  const shown = total ? Math.min(page, Math.ceil(total / size) - 1) : 0
   return (
     <footer className={'mf-pagination' + (className ? ' ' + className : '')}>
       <span>
         {loading
           ? 'Đang tải…'
           : total
-            ? page * size +
+            ? shown * size +
               1 +
               '–' +
-              Math.min((page + 1) * size, total) +
+              Math.min((shown + 1) * size, total) +
               ' trên ' +
               total
             : 'Không có kết quả'}

@@ -147,7 +147,7 @@ function ReplenishmentProgress({
     <section>
       <CardHead
         title={request.storeName}
-        statusClass={'tf-status-' + request.status}
+        statusValue={request.status}
         status={
           request.status === 'IN_PROGRESS'
             ? 'Đang thực hiện'

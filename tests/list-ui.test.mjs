@@ -86,6 +86,19 @@ test('shared list components render the agreed markup', async () => {
       }),
     )
     assert.match(last, /41–57 trên 57/)
+
+    // ?page= past the last page: the range is clamped to the last page.
+    assert.match(
+      renderToStaticMarkup(
+        h(list.Pagination, {
+          total: 15,
+          page: 3,
+          loading: false,
+          onPage: () => {},
+        }),
+      ),
+      /1–15 trên 15/,
+    )
     assert.match(last, /aria-label="Trang sau" disabled=""/)
     assert.match(
       renderToStaticMarkup(
