@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import axiosClient from '../../shared/api/axiosClient'
+import { ListCard, StatusBadge } from '../../shared/ui/list'
+import { ruleStateTones, statusTone } from '../../shared/labels/statusTones'
 import { inventoryError } from '../inventory/api'
 import { date, percentValid, stateNames, today, type Limit } from './model'
 export default function SalesLimitCard({
@@ -22,19 +24,23 @@ export default function SalesLimitCard({
   const valid = percentValid(rate) && effective >= today(),
     margin = type === 'MINIMUM_MARGIN'
   return (
-    <section className="pricing-card pricing-limit-card">
-      <div className="pricing-heading">
-        <h2>{title}</h2>
-        {margin && (
-          <span
-            className="pricing-help"
-            title="Lãi tối thiểu (%) so với giá vốn bình quân."
-            aria-label="Lãi tối thiểu (%) so với giá vốn bình quân."
-          >
-            ⓘ
-          </span>
-        )}
-      </div>
+    <ListCard
+      title={
+        <>
+          {title}
+          {margin && (
+            <span
+              className="pricing-help"
+              title="Lãi tối thiểu (%) so với giá vốn bình quân."
+              aria-label="Lãi tối thiểu (%) so với giá vốn bình quân."
+            >
+              ⓘ
+            </span>
+          )}
+        </>
+      }
+      className="pricing-limit-card"
+    >
       <div className="pricing-limit-body">
         <div className="pricing-current-limit">
           <strong>{limit.current ? limit.current.rate + '%' : '—'}</strong>
@@ -44,9 +50,9 @@ export default function SalesLimitCard({
               : 'Chưa thiết lập'}
           </span>
           {limit.scheduled && (
-            <span className="pricing-badge">
+            <StatusBadge tone="info">
               {limit.scheduled.rate}% từ {date(limit.scheduled.effectiveFrom)}
-            </span>
+            </StatusBadge>
           )}
         </div>
         <form
@@ -118,13 +124,13 @@ export default function SalesLimitCard({
                 đó.
               </p>
             )}
-          <button className="pricing-primary" disabled={!valid || busy}>
+          <button className="mf-btn mf-btn--primary" disabled={!valid || busy}>
             {busy ? 'Đang lưu…' : margin ? 'Lưu lãi tối thiểu' : 'Lưu ngưỡng'}
           </button>
         </form>
       </div>
-      <div className="pricing-table">
-        <table>
+      <div className="mf-table-scroll">
+        <table className="mf-table mf-table--fit">
           <thead>
             <tr>
               <th>Mức</th>
@@ -139,20 +145,17 @@ export default function SalesLimitCard({
                   <strong>{v.rate}%</strong>
                 </td>
                 <td>
-                  {date(v.effectiveFrom)}
-                  {v.effectiveTo && <> – {date(v.effectiveTo)}</>}
-                  {v.state !== 'SUPERSEDED' && (
-                    <span
-                      className={
-                        'pricing-history-state ' +
-                        (v.state === 'ACTIVE' ? 'pricing-history-active' : '')
-                      }
-                    >
-                      {v.state === 'SCHEDULED'
-                        ? 'Sắp áp dụng'
-                        : (stateNames[v.state] ?? v.state)}
-                    </span>
-                  )}
+                  <div className="mf-badges">
+                    {date(v.effectiveFrom)}
+                    {v.effectiveTo && <> – {date(v.effectiveTo)}</>}
+                    {v.state !== 'SUPERSEDED' && (
+                      <StatusBadge tone={statusTone(ruleStateTones, v.state)}>
+                        {v.state === 'SCHEDULED'
+                          ? 'Sắp áp dụng'
+                          : (stateNames[v.state] ?? v.state)}
+                      </StatusBadge>
+                    )}
+                  </div>
                 </td>
                 <td>
                   {v.setByName}
@@ -162,21 +165,29 @@ export default function SalesLimitCard({
                 </td>
               </tr>
             ))}
+            {!limit.history.length && (
+              <tr>
+                <td colSpan={3} className="mf-table-empty">
+                  Chưa có lịch sử thay đổi.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
-        {!limit.history.length && (
-          <p className="pricing-empty">Chưa có lịch sử thay đổi.</p>
-        )}
       </div>
       {limit.history.length > 3 && (
         <div className="pricing-history-footer">
-          <button onClick={() => setAll((v) => !v)}>
+          <button
+            type="button"
+            className="mf-btn mf-btn--link"
+            onClick={() => setAll((v) => !v)}
+          >
             {all
               ? 'Thu gọn'
               : 'Xem tất cả ' + limit.history.length + ' lần thay đổi'}
           </button>
         </div>
       )}
-    </section>
+    </ListCard>
   )
 }

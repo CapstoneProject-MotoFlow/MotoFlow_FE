@@ -10,7 +10,6 @@ import HeaderSearch from '../../../shared/ui/HeaderSearch'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { Link } from 'react-router-dom'
-import { default as DashboardIcon } from '../../../shared/ui/Icon'
 import type { DashboardStore } from '../../../shared/types/store'
 import {
   listStores,
@@ -19,6 +18,15 @@ import {
 } from '../services/storeService'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import { roleNames, roleLabel } from '../../../shared/utils/roles'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../../shared/ui/list'
+import { statusTone, storeStatusTones } from '../../../shared/labels/statusTones'
 import '../stores.css'
 
 type StoreEmployee = {
@@ -224,10 +232,7 @@ export default function StoresPage() {
   }
 
   const pageSize = 6
-  const pageCount = Math.max(1, Math.ceil(stores.length / pageSize))
   const visibleStores = stores.slice((page - 1) * pageSize, page * pageSize)
-  const firstResult = stores.length ? (page - 1) * pageSize + 1 : 0
-  const lastResult = Math.min(page * pageSize, stores.length)
 
   function openCreateForm() {
     setEditingStore(null)
@@ -321,31 +326,30 @@ export default function StoresPage() {
           },
         }))}
       />
-      <main className="stores-page dashboard-content">
-
-        <section className="dashboard-panel stores-table-panel">
-          <div className="stores-panel-heading">
-            <h2>Danh sách cửa hàng</h2>
-            <div className="stores-heading-actions">
+      <ListPage className="stores-page">
+        <ListCard
+          title="Danh sách cửa hàng"
+          actions={
+            <>
               <button
-                className="edit-store-button copy-store-button"
+                className="mf-btn mf-btn--secondary"
                 type="button"
                 onClick={() => void openCopyForm()}
               >
                 <span aria-hidden="true">▢</span> Tạo theo cửa hàng có sẵn
               </button>
               <button
-                className="add-store-button"
+                className="mf-btn mf-btn--primary"
                 type="button"
                 onClick={openCreateForm}
               >
                 <span aria-hidden="true">＋</span> Thêm cửa hàng
               </button>
-            </div>
-          </div>
-          <div className="stores-toolbar">
-            <label className="store-filter-search">
-              <DashboardIcon name="search" />
+            </>
+          }
+        >
+          <FilterBar>
+            <FilterField label="Tìm kiếm" grow>
               <input
                 value={query}
                 onChange={(event) => {
@@ -355,33 +359,37 @@ export default function StoresPage() {
                 placeholder="Tìm theo tên hoặc địa chỉ"
                 aria-label="Tìm theo tên hoặc địa chỉ"
               />
-            </label>
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value)
-                setPage(1)
-              }}
-              aria-label="Lọc trạng thái"
-            >
-              <option value="">Tất cả trạng thái</option>
-              <option value="ACTIVE">Đang hoạt động</option>
-              <option value="PLANNED">Đang chuẩn bị</option>
-              <option value="INACTIVE">Ngừng hoạt động</option>
-            </select>
-            <select
-              value={warehouseFilter}
-              onChange={(event) => {
-                setWarehouseFilter(event.target.value)
-                setPage(1)
-              }}
-              aria-label="Lọc loại kho"
-            >
-              <option value="">Tất cả loại kho</option>
-              <option value="central">Kho tổng</option>
-              <option value="branch">Kho cửa hàng</option>
-            </select>
-          </div>
+            </FilterField>
+            <FilterField label="Trạng thái">
+              <select
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value)
+                  setPage(1)
+                }}
+                aria-label="Lọc trạng thái"
+              >
+                <option value="">Tất cả trạng thái</option>
+                <option value="ACTIVE">Đang hoạt động</option>
+                <option value="PLANNED">Đang chuẩn bị</option>
+                <option value="INACTIVE">Ngừng hoạt động</option>
+              </select>
+            </FilterField>
+            <FilterField label="Loại kho">
+              <select
+                value={warehouseFilter}
+                onChange={(event) => {
+                  setWarehouseFilter(event.target.value)
+                  setPage(1)
+                }}
+                aria-label="Lọc loại kho"
+              >
+                <option value="">Tất cả loại kho</option>
+                <option value="central">Kho tổng</option>
+                <option value="branch">Kho cửa hàng</option>
+              </select>
+            </FilterField>
+          </FilterBar>
 
           {success && (
             <p className="stores-success" role="status">
@@ -396,7 +404,7 @@ export default function StoresPage() {
               {error}
             </div>
           )}
-          <div className="table-scroll">
+          <div className="table-scroll mf-table-scroll">
             <table className="stores-table">
               <thead>
                 <tr>
@@ -439,20 +447,18 @@ export default function StoresPage() {
                       </td>
                       <td data-label="Điện thoại">{store.phone || '—'}</td>
                       <td data-label="Loại kho">
-                        <span
-                          className={
-                            store.central ? 'change-badge tone-blue' : ''
-                          }
-                        >
-                          {store.central ? 'Kho tổng' : 'Kho cửa hàng'}
-                        </span>
+                        {store.central ? (
+                          <StatusBadge tone="info">Kho tổng</StatusBadge>
+                        ) : (
+                          'Kho cửa hàng'
+                        )}
                       </td>
                       <td data-label="Trạng thái">
-                        <span
-                          className={`status-badge store-${store.status.toLowerCase()}`}
+                        <StatusBadge
+                          tone={statusTone(storeStatusTones, store.status)}
                         >
                           {formatStatus(store.status)}
-                        </span>
+                        </StatusBadge>
                       </td>
                       <td data-label="Thao tác" className="store-cell-actions">
                         <div className="mf-row-actions store-row-actions">
@@ -498,34 +504,15 @@ export default function StoresPage() {
             </table>
           </div>
 
-          <div className="stores-table-footer">
-            <span>
-              Hiển thị {firstResult}–{lastResult} trên {stores.length} cửa hàng
-            </span>
-            <div className="pagination-controls">
-              <button
-                type="button"
-                aria-label="Trang trước"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-              >
-                ‹
-              </button>
-              <span>{page}</span>
-              <button
-                type="button"
-                aria-label="Trang sau"
-                disabled={page >= pageCount}
-                onClick={() =>
-                  setPage((current) => Math.min(pageCount, current + 1))
-                }
-              >
-                ›
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
+          <Pagination
+            total={stores.length}
+            page={page - 1}
+            size={pageSize}
+            loading={false}
+            onPage={(next) => setPage(next + 1)}
+          />
+        </ListCard>
+      </ListPage>
 
       {personnelStore && (
         <dialog

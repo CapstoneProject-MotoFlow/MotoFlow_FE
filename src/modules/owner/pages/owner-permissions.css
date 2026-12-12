@@ -10,85 +10,6 @@
   padding: 24px 32px 48px;
   color: #142c49;
 }
-.owner-permissions-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-.owner-permissions-heading h1 {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0;
-}
-.owner-permissions-heading nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #526681;
-  font-size: 12px;
-}
-.owner-permissions-heading a {
-  color: inherit;
-  text-decoration: none;
-}
-.owner-permissions-heading nav > span:nth-child(even) {
-  color: #a7b3c4;
-}
-.owner-permissions-filter {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-.owner-permissions-filter select {
-  border: 1px solid #dfe5ed;
-  border-radius: 7px;
-  padding: 7px 10px;
-  background: #fff;
-  color: #526681;
-  font: inherit;
-  font-size: 12px;
-}
-.owner-permissions-panel {
-  border: 1px solid #dfe5ed;
-  border-radius: 12px;
-  background: white;
-  overflow: hidden;
-}
-.owner-permissions-panel h2 {
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-  padding: 18px 20px;
-  border-bottom: 1px solid #edf0f4;
-}
-.owner-permissions-table {
-  overflow-x: auto;
-}
-.owner-permissions-table table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  table-layout: fixed;
-  min-width: 760px;
-  font-size: 13px;
-}
-.owner-permissions-table th {
-  background: #f8fafc;
-  padding: 12px 20px;
-  color: #526681;
-  font-size: 12px;
-  font-weight: 500;
-}
-.owner-permissions-table td {
-  padding: 16px 20px;
-  border-bottom: 1px solid #edf0f4;
-  vertical-align: middle;
-}
-.owner-permissions-table tr:last-child td {
-  border-bottom: 0;
-}
 .permission-account {
   display: flex;
   align-items: center;
@@ -117,13 +38,12 @@
   font-size: 11px;
 }
 .permission-central {
-  display: table;
-  color: #505cff;
-  background: #edf2ff;
-  border-radius: 5px;
-  padding: 2px 7px;
   margin-top: 5px;
-  font-size: 11px;
+}
+/* Lỗi tải cửa hàng hoặc quản lý: thẳng lề với hàng lọc trong khung. */
+.owner-permissions-page .mf-list-card > p[role='alert'] {
+  margin: 0 20px 16px;
+  color: var(--mf-danger);
 }
 .permission-control {
   display: inline-flex;
@@ -173,7 +93,6 @@
 }
 .permission-history {
   width: calc(50% - 10px);
-  margin-top: 20px;
 }
 .permission-history ol {
   list-style: none;
@@ -258,14 +177,6 @@
 @media (max-width: 850px) {
   .owner-permissions-page {
     padding: 20px 16px;
-  }
-  .owner-permissions-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .owner-permissions-heading nav {
-    flex-wrap: wrap;
   }
   .permission-history {
     width: 100%;

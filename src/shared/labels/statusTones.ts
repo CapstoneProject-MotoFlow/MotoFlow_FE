@@ -137,6 +137,42 @@ export const paymentStatusTones: Record<string, StatusTone> = {
   REJECTED: 'danger',
 }
 
+/** Phụ tùng, nhóm phụ tùng, dòng xe: đang dùng / ngừng dùng. */
+export const activeStatusTones: Record<string, StatusTone> = {
+  ACTIVE: 'success',
+  INACTIVE: 'muted',
+}
+
+/** Cửa hàng: đang hoạt động xanh lá, đang chuẩn bị xanh dương, ngừng hoạt động đỏ (như nhãn ở trang Tổng quan). */
+export const storeStatusTones: Record<string, StatusTone> = {
+  ACTIVE: 'success',
+  PLANNED: 'info',
+  INACTIVE: 'danger',
+}
+
+/** Tài khoản: hoạt động xanh lá, đã khóa đỏ, tạm khóa vàng. */
+export const accountStateTones: Record<string, StatusTone> = {
+  ACTIVE: 'success',
+  LOCKED: 'danger',
+  TEMPORARILY_LOCKED: 'warning',
+}
+
+/** Lịch sử phân quyền: cấp quyền xanh lá, thu quyền đỏ, còn lại xanh dương. */
+export const permissionChangeTones: Record<string, StatusTone> = {
+  ACCOUNT_CREATED: 'info',
+  ROLE_CHANGED: 'info',
+  STORE_CHANGED: 'info',
+  PERMISSION_GRANTED: 'success',
+  PERMISSION_REVOKED: 'danger',
+}
+
+/** Phiên bản quy tắc giá, quy tắc thuế: đang áp dụng / sắp áp dụng / đã thay. */
+export const ruleStateTones: Record<string, StatusTone> = {
+  ACTIVE: 'success',
+  SCHEDULED: 'info',
+  SUPERSEDED: 'muted',
+}
+
 /** Màu của một trạng thái; mã lạ (BE thêm trạng thái mới) thì xám. */
 export function statusTone(
   tones: Record<string, StatusTone>,

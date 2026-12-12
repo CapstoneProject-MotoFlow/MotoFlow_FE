@@ -11,6 +11,15 @@ import { useInventoryData, useInventoryScope } from '../inventory/api'
 import type { Page } from '../inventory/types'
 import type { DocumentRow } from '../documents/types'
 import PageHeader from '../../shared/ui/PageHeader'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import { formatMoney, formatDateTime } from '../../shared/utils/format'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { inventoryError } from '../inventory/api'
@@ -22,7 +31,6 @@ import {
   type Category,
 } from '../catalog/api/searchProducts'
 import { defaultTo, monthStart, useLoad } from './reportData'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './reports.css'
 
 const amount = (n: number | null | undefined) =>
@@ -56,13 +64,13 @@ function ReportFrame({
   className?: string
 }) {
   return (
-    <main className={`reports-page ${className ?? ''}`}>
+    <ListPage className={`reports-page ${className ?? ''}`}>
       <PageHeader
         title={title}
         subtitle={subtitle}
       />
       {children}
-    </main>
+    </ListPage>
   )
 }
 function Panel({
@@ -75,13 +83,9 @@ function Panel({
   actions?: React.ReactNode
 }) {
   return (
-    <section className="report-panel">
-      <header>
-        <h2>{title}</h2>
-        {actions}
-      </header>
+    <ListCard title={title} actions={actions}>
       {children}
-    </section>
+    </ListCard>
   )
 }
 function LoadState({
@@ -365,9 +369,8 @@ export function InventoryReportPage() {
       title="Báo cáo kho"
       subtitle="Tồn đầu kỳ, nhập, xuất và tồn cuối kỳ theo từng phụ tùng."
     >
-      <div className="inventory-report-controls">
-        <label className="inventory-period-select">
-          <span>Kỳ báo cáo</span>
+      <FilterBar>
+        <FilterField label="Kỳ báo cáo" as="div">
           <SearchableFilter
             label="Kỳ báo cáo"
             value={month}
@@ -378,10 +381,9 @@ export function InventoryReportPage() {
               setPage(0)
             }}
           />
-        </label>
+        </FilterField>
         {scope.owner ? (
-          <label className="inventory-store-select">
-            <span>Cửa hàng</span>
+          <FilterField label="Cửa hàng" as="div">
             <SearchableFilter
               label="Cửa hàng"
               value={scope.storeId}
@@ -395,12 +397,11 @@ export function InventoryReportPage() {
                 setPage(0)
               }}
             />
-          </label>
+          </FilterField>
         ) : (
-          <div className="inventory-store-select">
-            <span>Cửa hàng</span>
+          <FilterField label="Cửa hàng" as="div">
             <strong>{scope.warehouse}</strong>
-          </div>
+          </FilterField>
         )}
         {data && (
           <span className="inventory-period-range">
@@ -413,14 +414,14 @@ export function InventoryReportPage() {
           </span>
         )}
         {data?.provisional && (
-          <span
-            className="inventory-provisional"
+          <StatusBadge
+            tone="warning"
             title="Kỳ chưa khóa nên số liệu có thể còn thay đổi."
           >
             Tạm tính
-          </span>
+          </StatusBadge>
         )}
-      </div>
+      </FilterBar>
       {data?.withValues && data.totals && (
         <section className="margin-report-cards">
           <article>
@@ -457,7 +458,7 @@ export function InventoryReportPage() {
         title={`Nhập, xuất, tồn · ${scopeLabel} · ${monthName(month)}`}
         actions={
           <button
-            className="report-panel-action"
+            className="mf-btn mf-btn--secondary"
             type="button"
             disabled={exporting || !total}
             onClick={() => void exportCsv()}
@@ -466,16 +467,26 @@ export function InventoryReportPage() {
           </button>
         }
       >
-        <div className="inventory-report-table-area">
-          <div className="inventory-report-table-tools">
-            <label className="inventory-search">
-              <span>⌕</span>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Tìm tên hoặc SKU"
-              />
-            </label>
+        {data?.withValues && (
+          <SegmentTabs
+            label="Kiểu hiển thị"
+            value={display}
+            tabs={[
+              { value: 'quantity', label: 'Số lượng' },
+              { value: 'value', label: 'Giá trị' },
+            ]}
+            onChange={setDisplay}
+          />
+        )}
+        <FilterBar>
+          <FilterField label="Tìm tên hoặc SKU" grow>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Tìm tên hoặc SKU"
+            />
+          </FilterField>
+          <FilterField label="Nhóm phụ tùng" as="div">
             <SearchableFilter
               label="Nhóm phụ tùng"
               value={categoryId}
@@ -489,6 +500,8 @@ export function InventoryReportPage() {
                 setPage(0)
               }}
             />
+          </FilterField>
+          <FilterField label="Nguồn nhập, xuất" as="div">
             <SearchableFilter
               label="Nguồn nhập, xuất"
               value={source}
@@ -499,133 +512,99 @@ export function InventoryReportPage() {
               searchPlaceholder="Tìm nguồn..."
               onChange={(value) => setSource(value as StockSource | '')}
             />
-            {data?.withValues && (
-              <div
-                className="inventory-view-toggle"
-                role="group"
-                aria-label="Kiểu hiển thị"
-              >
-                <button
-                  type="button"
-                  aria-pressed={display === 'quantity'}
-                  onClick={() => setDisplay('quantity')}
-                >
-                  Số lượng
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={display === 'value'}
-                  onClick={() => setDisplay('value')}
-                >
-                  Giá trị
-                </button>
-              </div>
-            )}
+          </FilterField>
+        </FilterBar>
+        {exportError && (
+          <div className="report-error" role="alert">
+            Không xuất được Excel. {exportError}
           </div>
-          {exportError && (
-            <div className="report-error" role="alert">
-              Không xuất được Excel. {exportError}
-            </div>
-          )}
-          {data ? (
-            <>
-              <div className="report-table-wrap inventory-report-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Phụ tùng</th>
-                      <th>Tồn đầu kỳ</th>
-                      <th>{sourceLabel ? `Nhập · ${sourceLabel}` : 'Nhập trong kỳ'}</th>
-                      <th>{sourceLabel ? `Xuất · ${sourceLabel}` : 'Xuất trong kỳ'}</th>
-                      <th>Tồn cuối kỳ</th>
-                      <th>Đang đi đường</th>
-                      <th>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => {
-                      const flow = flowOf(row)
-                      return (
-                        <tr key={`${row.storeId}:${row.productId}`}>
-                          <td>
-                            <strong>{row.partName}</strong>
-                            <small>
-                              {row.sku}
-                              {scope.owner && !scope.storeId
-                                ? ` · ${row.storeName}`
-                                : ''}
-                            </small>
-                          </td>
-                          {valueMode ? (
-                            <>
-                              <td>{amount(row.openingValue)}</td>
-                              <td>{amount(flow.inValue)}</td>
-                              <td>{amount(flow.outValue)}</td>
-                              <td>{amount(row.closingValue)}</td>
-                              <td>{amount(row.inTransitValue)}</td>
-                            </>
-                          ) : (
-                            <>
-                              <td>{quantity(row.openingQty, row.baseUnit)}</td>
-                              <td>{quantity(flow.inQty, row.baseUnit)}</td>
-                              <td>{quantity(flow.outQty, row.baseUnit)}</td>
-                              <td>{quantity(row.closingQty, row.baseUnit)}</td>
-                              <td>{quantity(row.inTransitQty, row.baseUnit)}</td>
-                            </>
-                          )}
-                          <td>
+        )}
+        {data ? (
+          <>
+            <div className="mf-table-scroll">
+              <table className="mf-table">
+                <thead>
+                  <tr>
+                    <th>Phụ tùng</th>
+                    <th className="mf-num">Tồn đầu kỳ</th>
+                    <th className="mf-num">{sourceLabel ? `Nhập · ${sourceLabel}` : 'Nhập trong kỳ'}</th>
+                    <th className="mf-num">{sourceLabel ? `Xuất · ${sourceLabel}` : 'Xuất trong kỳ'}</th>
+                    <th className="mf-num">Tồn cuối kỳ</th>
+                    <th className="mf-num">Đang đi đường</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => {
+                    const flow = flowOf(row)
+                    return (
+                      <tr key={`${row.storeId}:${row.productId}`}>
+                        <td>
+                          <strong>{row.partName}</strong>
+                          <small>
+                            {row.sku}
+                            {scope.owner && !scope.storeId
+                              ? ` · ${row.storeName}`
+                              : ''}
+                          </small>
+                        </td>
+                        {valueMode ? (
+                          <>
+                            <td className="mf-num">{amount(row.openingValue)}</td>
+                            <td className="mf-num">{amount(flow.inValue)}</td>
+                            <td className="mf-num">{amount(flow.outValue)}</td>
+                            <td className="mf-num">{amount(row.closingValue)}</td>
+                            <td className="mf-num">{amount(row.inTransitValue)}</td>
+                          </>
+                        ) : (
+                          <>
+                            <td className="mf-num">{quantity(row.openingQty, row.baseUnit)}</td>
+                            <td className="mf-num">{quantity(flow.inQty, row.baseUnit)}</td>
+                            <td className="mf-num">{quantity(flow.outQty, row.baseUnit)}</td>
+                            <td className="mf-num">{quantity(row.closingQty, row.baseUnit)}</td>
+                            <td className="mf-num">{quantity(row.inTransitQty, row.baseUnit)}</td>
+                          </>
+                        )}
+                        <td>
+                          <div className="mf-row-actions">
                             <Link
-                              className="inventory-row-history"
+                              className="mf-btn mf-btn--sm mf-btn--secondary"
                               to={movementLink(row.productId, row.storeId)}
                             >
                               Lịch sử
                             </Link>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                    {!rows.length && (
-                      <tr>
-                        <td colSpan={7} className="report-state">
-                          Không có dữ liệu kho phù hợp với bộ lọc.
+                          </div>
                         </td>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              {total > inventoryPageSize && (
-                <footer className="report-pagination">
-                  <span>
-                    {`Hiển thị ${page * inventoryPageSize + 1}–${Math.min((page + 1) * inventoryPageSize, total)} trên ${total} dòng`}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Trang trước"
-                    disabled={page === 0}
-                    onClick={() => setPage(page - 1)}
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Trang sau"
-                    disabled={(page + 1) * inventoryPageSize >= total}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    ›
-                  </button>
-                </footer>
-              )}
-            </>
-          ) : (
-            <LoadState
-              loading={report.loading}
-              error={report.error}
-              reload={report.reload}
-            />
-          )}
-        </div>
+                    )
+                  })}
+                  {!rows.length && (
+                    <tr>
+                      <td colSpan={7} className="mf-table-empty">
+                        Không có dữ liệu kho phù hợp với bộ lọc.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {total > inventoryPageSize && (
+              <Pagination
+                total={total}
+                page={page}
+                size={inventoryPageSize}
+                loading={false}
+                onPage={setPage}
+              />
+            )}
+          </>
+        ) : (
+          <LoadState
+            loading={report.loading}
+            error={report.error}
+            reload={report.reload}
+          />
+        )}
       </Panel>
     </ReportFrame>
   )
@@ -735,10 +714,10 @@ function MarginChange({ row }: { row: MarginCompareRow }) {
 function MarginCells({ figures }: { figures: MarginFigures | null }) {
   return (
     <>
-      <td>{amount(figures?.revenue ?? 0)}</td>
-      <td>{amount(figures?.cost ?? 0)}</td>
-      <td>{amount(figures?.grossMargin ?? 0)}</td>
-      <td>{percent(figures?.marginRate)}</td>
+      <td className="mf-num">{amount(figures?.revenue ?? 0)}</td>
+      <td className="mf-num">{amount(figures?.cost ?? 0)}</td>
+      <td className="mf-num">{amount(figures?.grossMargin ?? 0)}</td>
+      <td className="mf-num">{percent(figures?.marginRate)}</td>
     </>
   )
 }
@@ -789,7 +768,7 @@ function MarginProducts({
   if (!products.data.length)
     return (
       <tr className="margin-product-row">
-        <td colSpan={7} className="report-state">
+        <td colSpan={7} className="mf-table-empty">
           Nhóm này không có phụ tùng bán trong hai kỳ.
         </td>
       </tr>
@@ -807,7 +786,7 @@ function MarginProducts({
             </small>
           </td>
           <MarginCells figures={product.current} />
-          <td>
+          <td className="mf-num">
             <MarginChange row={product} />
           </td>
           <td />
@@ -872,22 +851,18 @@ export function GrossMarginReportPage() {
 
   return (
     <ReportFrame title="Lợi nhuận">
-      <div className="margin-report-filters">
-        <SegmentTabs
-          className="margin-period-tabs"
-          label="Chọn kỳ báo cáo"
-          tabs={[thisMonth, lastMonth].map((value) => ({
-            value,
-            label: monthName(value),
-          }))}
-          value={month}
-          onChange={(value) => {
-            setMonth(value)
-            setExpanded(new Set())
-          }}
-        />
+      <SegmentTabs
+        label="Chọn kỳ báo cáo"
+        value={month}
+        tabs={[thisMonth, lastMonth].map((value) => ({ value, label: monthName(value) }))}
+        onChange={(value) => {
+          setMonth(value)
+          setExpanded(new Set())
+        }}
+      />
+      <FilterBar>
         {scope.owner ? (
-          <label className="margin-store-filter">
+          <FilterField label="Cửa hàng" as="div">
             <SearchableFilter
               label="Cửa hàng"
               value={scope.storeId}
@@ -901,11 +876,13 @@ export function GrossMarginReportPage() {
                 setExpanded(new Set())
               }}
             />
-          </label>
+          </FilterField>
         ) : (
-          <span className="margin-current-store">{scope.warehouse}</span>
+          <FilterField label="Cửa hàng" as="div">
+            <span className="margin-current-store">{scope.warehouse}</span>
+          </FilterField>
         )}
-        <label className="margin-category-filter">
+        <FilterField label="Nhóm phụ tùng" as="div">
           <SearchableFilter
             label="Nhóm phụ tùng"
             value={categoryId}
@@ -919,20 +896,20 @@ export function GrossMarginReportPage() {
               setExpanded(new Set())
             }}
           />
-        </label>
+        </FilterField>
         <span className="margin-period-range">
           {scopeLabel} · {dmy(range.from)} – {dmy(range.to)} · so với{' '}
           {monthName(comparisonMonth)}
         </span>
         {month === thisMonth && (
-          <span
-            className="inventory-provisional"
+          <StatusBadge
+            tone="warning"
             title="Tháng đang chạy nên số liệu còn thay đổi."
           >
             Tạm tính
-          </span>
+          </StatusBadge>
         )}
-      </div>
+      </FilterBar>
       {data && total ? (
         <>
           <section className="margin-report-cards">
@@ -979,16 +956,16 @@ export function GrossMarginReportPage() {
           )}
           {scope.owner && !scope.storeId && (
             <Panel title="Theo cửa hàng">
-              <div className="report-table-wrap">
-                <table>
+              <div className="mf-table-scroll">
+                <table className="mf-table">
                   <thead>
                     <tr>
                       <th>Cửa hàng</th>
-                      <th>Doanh thu</th>
-                      <th>Giá vốn</th>
-                      <th>Lợi nhuận</th>
-                      <th>Tỷ lệ</th>
-                      <th>So kỳ trước</th>
+                      <th className="mf-num">Doanh thu</th>
+                      <th className="mf-num">Giá vốn</th>
+                      <th className="mf-num">Lợi nhuận</th>
+                      <th className="mf-num">Tỷ lệ</th>
+                      <th className="mf-num">So kỳ trước</th>
                       <th>Thao tác</th>
                     </tr>
                   </thead>
@@ -1002,25 +979,27 @@ export function GrossMarginReportPage() {
                           {store.name}
                         </td>
                         <MarginCells figures={store.current} />
-                        <td>
+                        <td className="mf-num">
                           <MarginChange row={store} />
                         </td>
                         <td>
-                          <button
-                            className="report-panel-action"
-                            type="button"
-                            onClick={() =>
-                              scope.filter({ storeId: String(store.id) })
-                            }
-                          >
-                            Xem riêng
-                          </button>
+                          <div className="mf-row-actions">
+                            <button
+                              className="mf-btn mf-btn--sm mf-btn--secondary"
+                              type="button"
+                              onClick={() =>
+                                scope.filter({ storeId: String(store.id) })
+                              }
+                            >
+                              Xem riêng
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
                     {!data.stores.length && (
                       <tr>
-                        <td colSpan={7} className="report-state">
+                        <td colSpan={7} className="mf-table-empty">
                           Không có đơn hoàn tất trong hai kỳ.
                         </td>
                       </tr>
@@ -1035,14 +1014,14 @@ export function GrossMarginReportPage() {
             actions={
               <div className="margin-panel-actions">
                 <button
-                  className="report-panel-action"
+                  className="mf-btn mf-btn--secondary"
                   type="button"
                   onClick={() => setShowChart((value) => !value)}
                 >
                   {showChart ? 'Ẩn biểu đồ' : 'Xem biểu đồ'}
                 </button>
                 <button
-                  className="report-panel-action"
+                  className="mf-btn mf-btn--secondary"
                   type="button"
                   onClick={() =>
                     downloadExcel(`BaoCaoLoiNhuan_${range.from}_${range.to}.xlsx`, 'Loi nhuan', [
@@ -1095,16 +1074,16 @@ export function GrossMarginReportPage() {
                   ))}
               </div>
             )}
-            <div className="report-table-wrap">
-              <table>
+            <div className="mf-table-scroll">
+              <table className="mf-table">
                 <thead>
                   <tr>
                     <th>Nhóm phụ tùng</th>
-                    <th>Doanh thu</th>
-                    <th>Giá vốn</th>
-                    <th>Lợi nhuận</th>
-                    <th>Tỷ lệ</th>
-                    <th>So kỳ trước</th>
+                    <th className="mf-num">Doanh thu</th>
+                    <th className="mf-num">Giá vốn</th>
+                    <th className="mf-num">Lợi nhuận</th>
+                    <th className="mf-num">Tỷ lệ</th>
+                    <th className="mf-num">So kỳ trước</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
@@ -1118,24 +1097,26 @@ export function GrossMarginReportPage() {
                             <strong>{row.name}</strong>
                           </td>
                           <MarginCells figures={row.current} />
-                          <td>
+                          <td className="mf-num">
                             <MarginChange row={row} />
                           </td>
                           <td>
-                            <button
-                              className="report-panel-action"
-                              type="button"
-                              onClick={() =>
-                                setExpanded((current) => {
-                                  const next = new Set(current)
-                                  if (isOpen) next.delete(row.id)
-                                  else next.add(row.id)
-                                  return next
-                                })
-                              }
-                            >
-                              {isOpen ? 'Thu gọn' : 'Xem phụ tùng'}
-                            </button>
+                            <div className="mf-row-actions">
+                              <button
+                                className="mf-btn mf-btn--sm mf-btn--secondary"
+                                type="button"
+                                onClick={() =>
+                                  setExpanded((current) => {
+                                    const next = new Set(current)
+                                    if (isOpen) next.delete(row.id)
+                                    else next.add(row.id)
+                                    return next
+                                  })
+                                }
+                              >
+                                {isOpen ? 'Thu gọn' : 'Xem phụ tùng'}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {isOpen && (
@@ -1151,7 +1132,7 @@ export function GrossMarginReportPage() {
                   })}
                   {!data.categories.length && (
                     <tr>
-                      <td colSpan={7} className="report-state">
+                      <td colSpan={7} className="mf-table-empty">
                         Không có phụ tùng bán trong hai kỳ.
                       </td>
                     </tr>
@@ -1367,11 +1348,8 @@ export function AccountingExportPage() {
       className="accounting-export-page"
     >
       <Panel title="Chọn dữ liệu">
-        <div className="accounting-export-filters">
-          <label>
-            <span>
-              Kỳ kho <b>*</b>
-            </span>
+        <FilterBar>
+          <FilterField label={<>Kỳ kho <b>*</b></>} as="div">
             <SearchableFilter
               label="Kỳ kho"
               value={month}
@@ -1385,10 +1363,9 @@ export function AccountingExportPage() {
               searchPlaceholder="Tìm kỳ kho..."
               onChange={setMonth}
             />
-          </label>
+          </FilterField>
           {scope.owner ? (
-            <label>
-              <span>Cửa hàng</span>
+            <FilterField label="Cửa hàng" as="div">
               <SearchableFilter
                 label="Cửa hàng"
                 value={scope.storeId}
@@ -1399,14 +1376,13 @@ export function AccountingExportPage() {
                 searchPlaceholder="Tìm cửa hàng..."
                 onChange={(storeId) => scope.filter({ storeId })}
               />
-            </label>
+            </FilterField>
           ) : (
-            <label>
-              <span>Cửa hàng</span>
+            <FilterField label="Cửa hàng" as="div">
               <strong>{scope.warehouse}</strong>
-            </label>
+            </FilterField>
           )}
-        </div>
+        </FilterBar>
         <section className="report-export-sets">
           <header>
             <strong>Bộ dữ liệu</strong>

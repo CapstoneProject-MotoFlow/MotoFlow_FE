@@ -33,23 +33,6 @@
   color: #25344c;
   font-weight: 500;
 }
-.stores-table-panel {
-  border-radius: 13px;
-}
-.stores-panel-heading {
-  display: flex;
-  min-height: 57px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 17px;
-  border-bottom: 1px solid #e9edf3;
-}
-.stores-panel-heading h2 {
-  margin: 0;
-  color: #25344c;
-  font: 700 1.125rem var(--font-sans);
-}
 .add-store-button {
   display: inline-flex;
   min-height: 36px;
@@ -77,39 +60,6 @@
   font-size: 1.375rem;
   font-weight: 400;
 }
-.stores-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 17px;
-  border-bottom: 1px solid #edf0f4;
-}
-.store-filter-search {
-  display: flex;
-  width: min(284px, 100%);
-  align-items: center;
-  gap: 9px;
-  padding: 0 10px;
-  border: 1px solid #d8dfeb;
-  border-radius: 7px;
-  color: #586780;
-  background: #fff;
-}
-.store-filter-search svg {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 auto;
-}
-.store-filter-search input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  color: #26354d;
-  background: transparent;
-  font-size: 0.9375rem;
-}
-.stores-toolbar select,
 .store-form select {
   height: 37px;
   padding: 0 30px 0 11px;
@@ -169,17 +119,6 @@
 }
 .edit-store-button:hover {
   background: #f6f8fc;
-}
-.stores-table-footer {
-  display: flex;
-  min-height: 55px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 17px;
-  border-top: 1px solid #edf0f4;
-  color: #64718a;
-  font-size: 0.9375rem;
 }
 .modal-backdrop {
   position: fixed;
@@ -293,30 +232,9 @@
     flex-direction: column;
     gap: 7px;
   }
-  .stores-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .store-filter-search {
-    width: 100%;
-  }
-  .stores-toolbar select {
-    width: 100%;
-  }
   .stores-table {
     min-width: 760px;
   }
-}
-.stores-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.copy-store-button {
-  min-height: 36px;
-}
-.copy-store-button span {
-  margin-right: 7px;
 }
 .stores-success {
   margin: 12px 17px;
@@ -408,16 +326,6 @@
   width: calc(100% - 56px);
   max-width: none;
 }
-.owner-dashboard .stores-panel-heading {
-  min-height: 76px;
-  padding: 16px 22px;
-}
-.owner-dashboard .stores-panel-heading h2 {
-  font-size: 1.375rem;
-}
-.owner-dashboard .stores-toolbar {
-  padding: 16px 22px;
-}
 .owner-dashboard .stores-table td {
   padding-top: 18px;
   padding-bottom: 18px;
@@ -429,19 +337,7 @@
 .owner-dashboard .stores-table td strong {
   font-size: 1rem;
 }
-.owner-dashboard .stores-table-footer {
-  min-height: 64px;
-}
 @media (max-width: 760px) {
-  .stores-panel-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-  .stores-heading-actions {
-    flex-wrap: wrap;
-  }
   .owner-dashboard .stores-page {
     width: calc(100% - 28px);
   }
@@ -497,14 +393,6 @@
     padding: 12px;
   }
 }
-.stores-page .stores-heading-actions {
-  flex-wrap: wrap;
-}
-.stores-page .stores-panel-heading {
-  flex-wrap: wrap;
-  padding-top: 14px;
-  padding-bottom: 14px;
-}
 .stores-page .stores-table {
   min-width: 1160px;
 }
@@ -518,17 +406,6 @@
 }
 .store-copy-modal .store-copy-row {
   gap: 16px;
-}
-.store-filter-search {
-  height: 46px;
-}
-.store-filter-search input {
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-}
-.stores-toolbar select {
-  height: 46px;
 }
 
 .stores-page .stores-table th:nth-child(6) {
@@ -601,14 +478,14 @@
 .stores-page .stores-table th:nth-child(5) { width: 11%; }
 .stores-page .stores-table th:nth-child(6) { width: 13%; }
 .stores-page .stores-table th:nth-child(7) { width: 13%; }
-.stores-page .stores-table th, .stores-page .stores-table td { padding: 12px 10px; font-size: 0.875rem; white-space: normal; overflow-wrap: anywhere; }
+.stores-page .stores-table th, .stores-page .stores-table td { padding: 12px 16px; font-size: 0.875rem; white-space: normal; overflow-wrap: anywhere; }
+/* Cùng số đo với bảng danh sách dùng chung (.mf-table). Bảng này giữ class riêng vì ở màn hẹp chuyển thành thẻ
+   (@media 760px bên dưới), điều .mf-table không làm. */
+.stores-page .stores-table th { border-bottom: 1px solid var(--mf-border-soft); background: #f9fafb; text-align: left; }
+.stores-page .stores-table td { border-bottom: 1px solid #f2f4f7; }
 .stores-page .stores-table td strong { font-size: 0.875rem; }
 .stores-page .store-row-actions { flex-direction: column; align-items: stretch; gap: 6px; }
 .stores-page .stores-table .status-badge { white-space: nowrap; text-align: center; }
-.store-filter-search:focus-within {
-  outline: 2px solid #4b5eff;
-  outline-offset: 1px;
-}
 @media (max-width: 760px) {
   .owner-dashboard .stores-page {
     width: calc(100% - 24px);

@@ -18,6 +18,10 @@
   color: var(--mf-text);
   font-size: var(--mf-fs-body);
 }
+/* Tiêu đề trang (trang báo cáo, trang cài đặt giữ PageHeader, D5): khoảng cách do gap của lưới lo. */
+.mf-list-page > .mf-page-header {
+  margin: 0;
+}
 .mf-list-page a:not(.mf-btn) {
   color: var(--mf-primary);
   text-decoration: none;
@@ -63,6 +67,10 @@
   color: var(--mf-muted);
   font-size: 13px;
   line-height: 1.6;
+}
+/* Hàng lọc đặt thẳng trong trang, ngoài khung (trang báo cáo, dưới tiêu đề trang): không đệm. */
+.mf-list-page > .mf-filters {
+  padding: 0;
 }
 /* Dòng mô tả đặt sau hàng lọc, ngay trên bảng (ví dụ Tồn cuối ngày): sát hàng lọc, cách bảng 12px. */
 .mf-filters + .mf-list-note {

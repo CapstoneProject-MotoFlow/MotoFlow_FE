@@ -3,11 +3,6 @@
  * Loại: ĐỊNH DẠNG CSS — không phải màn hình.
  * Công dụng: CSS danh sách và các form Admin.
  */
-.accounts-content {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding-top: 17px;
-}
 .accounts-page-heading {
   display: flex;
   align-items: center;
@@ -17,25 +12,6 @@
 .accounts-page-heading h1 {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 650;
-}
-.accounts-panel {
-  overflow: hidden;
-  border: 1px solid #dfe5ed;
-  border-radius: 13px;
-  background: #fff;
-}
-.accounts-panel-heading {
-  display: flex;
-  min-height: 70px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  border-bottom: 1px solid #e7ebf1;
-}
-.accounts-panel-heading h2 {
-  margin: 0;
-  font-size: 1.1875rem;
   font-weight: 650;
 }
 .accounts-primary-button {
@@ -62,125 +38,8 @@
   font-size: 1.3125rem;
   vertical-align: -1px;
 }
-.accounts-toolbar {
-  display: grid;
-  gap: 13px;
-  padding: 14px 20px 12px;
-  border-bottom: 1px solid #e7ebf1;
-}
-.accounts-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  align-items: center;
-}
-.accounts-filter-search {
-  display: flex;
-  width: min(385px, 100%);
-  align-items: center;
-  gap: 9px;
-  padding: 0 11px;
-  border: 1px solid #cfd7e4;
-  border-radius: 7px;
-  color: #52627c;
-  height: 46px;
-  min-height: 46px;
-  min-width: 0;
-}
-.accounts-filter-search svg {
-  width: 15px;
-  height: 15px;
-}
-.accounts-filter-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  color: #25344b;
-  font: inherit;
-  font-size: 1rem;
-}
-.accounts-filter-search input::placeholder {
-  color: #7b8798;
-}
-.accounts-filters select {
-  min-width: 145px;
-  height: 38px;
-  padding: 0 30px 0 11px;
-  border: 1px solid #cfd7e4;
-  border-radius: 7px;
-  color: #34445d;
-  background: #fff;
-  font: inherit;
-  font-size: 1rem;
-}
-.accounts-table-wrap {
-  max-height: calc(100vh - 370px);
-  min-height: 210px;
-}
-.accounts-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 1rem;
-}
-.accounts-table thead {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  background: #f8f9fb;
-}
-.accounts-table th {
-  padding: 11px 14px;
-  color: #35445c;
-  font-size: 0.9375rem;
-  font-weight: 550;
-  white-space: nowrap;
-}
-.accounts-table th:first-child,
-.accounts-table td:first-child {
-  padding-left: 20px;
-}
-.accounts-table td {
-  height: 63px;
-  padding: 9px 14px;
-  border-top: 1px solid #edf0f4;
-  color: #34445c;
-  vertical-align: middle;
-}
-.accounts-table.account-list-table {
-  --account-meta-width: 6rem;
-  --account-actions-width: 16.25rem;
-  --account-data-width: calc(
-    100% - 2 * var(--account-meta-width) - var(--account-actions-width)
-  );
-  width: max(100%, 58rem);
-  table-layout: fixed;
-}
-.account-list-table th,
-.account-list-table td {
-  padding-left: 10px;
-  padding-right: 10px;
-}
-.account-list-table th:first-child,
-.account-list-table td:first-child {
-  padding-left: 16px;
-}
-.account-list-table th:nth-child(1) {
-  width: calc(var(--account-data-width) * 0.25);
-}
-.account-list-table th:nth-child(2) {
-  width: calc(var(--account-data-width) * 0.18);
-}
-.account-list-table th:nth-child(3) {
-  width: calc(var(--account-data-width) * 0.23);
-}
-.account-list-table th:nth-child(5),
-.account-list-table th:nth-child(6) {
-  width: var(--account-meta-width);
-}
+/* Bảng tài khoản dùng .mf-table (ô 12px 16px, tự giãn cột); cột thao tác chứa lưới 2 nút nên tiêu đề canh giữa. */
 .account-list-table .account-actions-heading {
-  width: var(--account-actions-width);
   text-align: center;
 }
 .account-list-table td {
@@ -193,19 +52,8 @@
   padding: 0 9px;
   font-size: 12.5px;
 }
-.accounts-table td strong {
-  display: block;
-  color: #17243b;
-  font-size: 1rem;
-  font-weight: 550;
-}
-.accounts-table td small {
-  display: block;
-  margin-top: 4px;
-  color: #586982;
-  font-size: 0.875rem;
-}
-.accounts-table td small em {
+/* Nhãn "Bạn" cạnh tên đăng nhập của chính người đang xem. */
+.account-list-table td small em {
   display: inline-block;
   margin-left: 7px;
   padding: 2px 7px;
@@ -214,27 +62,6 @@
   background: #f0f2f6;
   font-size: 13px;
   font-style: normal;
-}
-.accounts-content .status-badge {
-  display: inline-flex;
-  min-height: 21px;
-  align-items: center;
-  padding: 0 9px;
-  border-radius: 12px;
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-.account-state-active {
-  color: #00965d;
-  background: #e9fbf2;
-}
-.account-state-locked {
-  color: #d94848;
-  background: #fff0f0;
-}
-.account-state-temporarily-locked {
-  color: #b56d00;
-  background: #fff6e5;
 }
 .permission-switch {
   position: relative;
@@ -273,51 +100,6 @@
 .mf-row-actions.account-row-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.accounts-empty {
-  height: 120px !important;
-  color: #718097 !important;
-  text-align: center;
-}
-.accounts-pagination {
-  display: flex;
-  min-height: 58px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  border-top: 1px solid #e7ebf1;
-  color: #637189;
-  font-size: 0.9375rem;
-}
-.accounts-pagination div {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.accounts-pagination button,
-.accounts-pagination strong {
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 6px;
-  color: #54627a;
-  background: #fff;
-  font: inherit;
-  font-size: 1.3125rem;
-  width: 40px;
-  height: 40px;
-}
-.accounts-pagination button {
-  cursor: pointer;
-}
-.accounts-pagination button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.accounts-pagination strong {
-  color: #fff;
-  background: #4c5bff;
-  font-size: 1rem;
 }
 .account-modal-backdrop {
   position: fixed;
@@ -668,25 +450,6 @@
 .account-confirm-backdrop {
   z-index: 70;
 }
-.history-content {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding-top: 17px;
-}
-.history-page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 22px;
-}
-.history-page-heading h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 650;
-}
-.history-page-panel .accounts-panel-heading {
-  min-height: 68px;
-}
 .history-export {
   display: inline-flex;
   align-items: center;
@@ -695,56 +458,6 @@
 }
 .history-export span {
   font-size: 1.1875rem;
-}
-.history-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px;
-  padding: 13px 20px;
-  border-bottom: 1px solid #e7ebf1;
-}
-.history-filters .accounts-filter-search {
-  width: min(285px, 100%);
-}
-.history-filters select {
-  min-width: 145px;
-  height: 38px;
-  padding: 0 30px 0 11px;
-  border: 1px solid #cfd7e4;
-  border-radius: 7px;
-  color: #34445d;
-  background: #fff;
-  font: inherit;
-  font-size: 1rem;
-}
-.history-date-field input {
-  width: 140px;
-  height: 38px;
-  padding: 0 9px;
-  border: 1px solid #cfd7e4;
-  border-radius: 7px;
-  color: #34445d;
-  background: #fff;
-  font: inherit;
-  font-size: 1rem;
-}
-.history-date-to {
-  color: #65738a;
-  font-size: 1rem;
-}
-.history-table-wrap {
-  max-height: calc(100vh - 335px);
-}
-.history-table {
-  min-width: 920px;
-}
-.history-table th {
-  padding-top: 11px;
-  padding-bottom: 11px;
-}
-.history-table td {
-  height: 64px;
 }
 .history-date-cell {
   min-width: 145px;
@@ -762,106 +475,16 @@
   min-width: 190px;
   max-width: 300px;
 }
-.history-page-panel .change-badge {
-  display: inline-flex;
-  min-height: 20px;
-  align-items: center;
-  padding: 0 9px;
-  border-radius: 11px;
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-.history-page-panel .change-badge.tone-blue {
-  color: #4056ff;
-  background: #eef1ff;
-}
-.history-page-panel .change-badge.tone-green {
-  color: #00965d;
-  background: #e9fbf2;
-}
-.history-page-panel .change-badge.tone-red {
-  color: #dc4444;
-  background: #fff0f0;
-}
-.history-page-panel .change-badge.tone-cyan {
-  color: #0078bd;
-  background: #edf8ff;
-}
 .history-table td small {
   font-size: 0.875rem;
 }
 @media (max-width: 900px) {
-  .history-content {
-    padding: 14px;
-  }
-  .history-page-heading {
-    align-items: flex-start;
-  }
-  .history-page-heading .breadcrumb {
-    display: none;
-  }
-  .history-table-wrap {
-    max-height: none;
-  }
-}
-@media (max-width: 640px) {
-  .history-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 12px;
-  }
-  .history-filters .accounts-filter-search {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-  .history-filters select {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-  .history-date-field input {
-    width: 100%;
-  }
-  .history-date-field {
-    min-width: 0;
-  }
-}
-@media (max-width: 900px) {
-  .accounts-content {
-    padding: 14px;
-  }
-  .accounts-table-wrap {
-    max-height: none;
-  }
   .accounts-page-heading {
     align-items: flex-start;
     gap: 10px;
   }
 }
 @media (max-width: 640px) {
-  .accounts-panel-heading {
-    padding: 0 12px;
-  }
-  .accounts-toolbar {
-    padding: 12px;
-  }
-  .accounts-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .accounts-filter-search {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-  .accounts-filters select {
-    min-width: 0;
-    width: 100%;
-  }
-  .accounts-table-wrap {
-    overflow-x: auto;
-  }
-  .history-table {
-    min-width: 900px;
-  }
   .account-modal {
     padding: 22px 17px 18px;
   }
@@ -870,24 +493,10 @@
   }
 }
 /* Inputs fit within their search shell; switches retain their own proportions. */
-.accounts-filter-search > input {
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-  padding: 0;
-  line-height: 1.4;
-}
-.accounts-filter-search > svg {
-  flex-shrink: 0;
-}
-.accounts-filters > select {
-  height: 46px;
-}
 .history-table th:last-child {
   width: 120px;
 }
-.accounts-primary-button,
-.accounts-panel-heading .secondary-button {
+.accounts-primary-button {
   min-height: 44px;
 }
 .account-toast {

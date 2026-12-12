@@ -3,6 +3,9 @@ import axiosClient from '../../shared/api/axiosClient'
 import FormDialog from '../../shared/ui/FormDialog'
 import { useInventoryData, inventoryError } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
+import PageHeader from '../../shared/ui/PageHeader'
+import { ListPage } from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import {
   today,
   date,
@@ -13,7 +16,6 @@ import {
 } from './model'
 import SalesLimitCard from './SalesLimitCard'
 import SuggestionRules from './SuggestionRules'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './pricing.css'
 export default function PricingRulesPage() {
   const [revision, setRevision] = useState(0),
@@ -42,18 +44,18 @@ export default function PricingRulesPage() {
     setNotice('Đã lưu cấu hình giá.')
   }
   return (
-    <main className="dashboard-content pricing-page pricing-rules-page">
-      <header>
-        <h1>Quy tắc giá</h1>
-      </header>
+    <ListPage className="pricing-rules-page">
+      <PageHeader title="Quy tắc giá" />
       <SegmentTabs
-        className="pricing-tabs"
         label="Quy tắc giá"
+        value={tab}
         tabs={[
-          { value: 'limits', label: 'Ngưỡng chiết khấu và lãi tối thiểu' },
+          {
+            value: 'limits',
+            label: 'Ngưỡng chiết khấu và lãi tối thiểu',
+          },
           { value: 'suggestions', label: 'Giá bán lẻ gợi ý' },
         ]}
-        value={tab}
         onChange={(value) => {
           setTab(value)
           setNotice('')
@@ -101,7 +103,7 @@ export default function PricingRulesPage() {
           />
         </div>
       )}
-    </main>
+    </ListPage>
   )
 }
 export function LimitEditor({

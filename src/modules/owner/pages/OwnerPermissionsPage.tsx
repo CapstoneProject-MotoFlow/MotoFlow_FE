@@ -17,6 +17,14 @@ import { useAuth } from '../../../shared/hooks/useAuth'
 import { useEffect, useState } from 'react'
 import axiosClient from '../../../shared/api/axiosClient'
 import FormDialog from '../../../shared/ui/FormDialog'
+import PageHeader from '../../../shared/ui/PageHeader'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  StatusBadge,
+} from '../../../shared/ui/list'
 import { apiMessage } from '../../suppliers/supplierService'
 import './owner-permissions.css'
 import { formatDateTime } from '../../../shared/utils/format'
@@ -90,38 +98,45 @@ export default function OwnerPermissionsPage() {
     }
   }, [storeId, revision])
   return (
-    <main className="dashboard-content owner-permissions-page">
-      <header className="owner-permissions-heading">
-        <h1>Quyền danh mục và giá</h1>
-      </header>
-      <div className="owner-permissions-filter">
-        <select
-          aria-label="Cửa hàng"
-          value={storeId}
-          onChange={(e) => setStoreId(e.target.value)}
-        >
-          <option value="">Tất cả cửa hàng</option>
-          {stores.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.storeName}
-            </option>
-          ))}
-        </select>
-      </div>
-      {storeError && <p role="alert">{storeError}</p>}
-      {error && (
-        <p role="alert">
-          {error}
-          <button onClick={() => setRevision((x) => x + 1)}>Thử lại</button>
-        </p>
-      )}
-      {loading ? (
-        <p role="status">Đang tải…</p>
-      ) : !error ? (
-        <section className="owner-permissions-panel">
-          <h2>Quản lý cửa hàng</h2>
-          <div className="owner-permissions-table">
-            <table>
+    <ListPage className="owner-permissions-page">
+      <PageHeader title="Quyền danh mục và giá" />
+      <ListCard title="Quản lý cửa hàng">
+        <FilterBar>
+          <FilterField label="Cửa hàng">
+            <select
+              aria-label="Cửa hàng"
+              value={storeId}
+              onChange={(e) => setStoreId(e.target.value)}
+            >
+              <option value="">Tất cả cửa hàng</option>
+              {stores.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.storeName}
+                </option>
+              ))}
+            </select>
+          </FilterField>
+        </FilterBar>
+        {storeError && <p role="alert">{storeError}</p>}
+        {error && (
+          <p role="alert">
+            {error}
+            <button
+              type="button"
+              className="mf-btn mf-btn--link"
+              onClick={() => setRevision((x) => x + 1)}
+            >
+              Thử lại
+            </button>
+          </p>
+        )}
+        {loading ? (
+          <p role="status" className="mf-list-note">
+            Đang tải…
+          </p>
+        ) : !error ? (
+          <div className="mf-table-scroll">
+            <table className="mf-table">
               <thead>
                 <tr>
                   <th>Tài khoản</th>
@@ -154,7 +169,9 @@ export default function OwnerPermissionsPage() {
                       {row.storeName || 'Chưa phân cửa hàng'}
                       {stores.find((store) => store.id === row.storeId)
                         ?.central && (
-                        <small className="permission-central">Kho tổng</small>
+                        <div className="mf-badges permission-central">
+                          <StatusBadge tone="info">Kho tổng</StatusBadge>
+                        </div>
                       )}
                     </td>
                     {managerPermissionCodes.map((permission) => (
@@ -188,14 +205,19 @@ export default function OwnerPermissionsPage() {
                     ))}
                   </tr>
                 ))}
+                {!rows.length && (
+                  <tr>
+                    <td colSpan={4} className="mf-table-empty">
+                      Không có quản lý chi nhánh.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-        </section>
-      ) : null}
-      {!loading && !error && !rows.length && <p>Không có quản lý chi nhánh.</p>}
-      <section className="owner-permissions-panel permission-history">
-        <h2>Thay đổi gần đây</h2>
+        ) : null}
+      </ListCard>
+      <ListCard title="Thay đổi gần đây" className="permission-history">
         {history.length ? (
           <ol>
             {history.map((event, index) => (
@@ -230,7 +252,7 @@ export default function OwnerPermissionsPage() {
         <p className="permission-history-note">
           Hiển thị thay đổi trong phiên này.
         </p>
-      </section>
+      </ListCard>
       {pending && (
         <FormDialog
           busy={busy}
@@ -299,6 +321,6 @@ export default function OwnerPermissionsPage() {
           </form>
         </FormDialog>
       )}
-    </main>
+    </ListPage>
   )
 }

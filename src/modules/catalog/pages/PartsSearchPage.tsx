@@ -14,6 +14,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { damagedVariantBaseSku } from '../../../shared/utils/damagedVariant'
 import axiosClient from '../../../shared/api/axiosClient'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
+import {
+  ListPage,
+  ListCard,
+  FilterBar,
+  FilterField,
+  Pagination,
+} from '../../../shared/ui/list'
 import Icon from '../../../shared/ui/Icon'
 import type { DashboardProduct } from '../../dashboard/types/dashboardTypes'
 import './parts-search.css'
@@ -141,19 +148,19 @@ export default function PartsSearchPage() {
         }))}
         onClear={() => search('')}
       />
-      <main className="dashboard-content bm-products">
-        <section className="bm-products-panel">
-          <div className="bm-products-panel-heading">
-            <h2>Tìm phụ tùng</h2>
-            {canCreate && (
-              <Link className="bm-product-create" to={`${base}/new`}>
+      <ListPage>
+        <ListCard
+          title="Tìm phụ tùng"
+          actions={
+            canCreate && (
+              <Link className="mf-btn mf-btn--primary" to={`${base}/new`}>
                 + Thêm phụ tùng
               </Link>
-            )}
-          </div>
-          <div className="bm-products-search">
-            <label className="bm-product-query">
-              <Icon name="search" />
+            )
+          }
+        >
+          <FilterBar>
+            <FilterField label="Tìm phụ tùng" grow>
               <input
                 type="search"
                 aria-label="Tìm phụ tùng"
@@ -161,17 +168,15 @@ export default function PartsSearchPage() {
                 value={q}
                 onChange={(e) => search(e.target.value)}
               />
-            </label>
+            </FilterField>
             <button
-              className="bm-filter-toggle"
+              className="mf-btn mf-btn--secondary"
               aria-expanded={expanded}
-              aria-controls="bm-product-filters"
               onClick={() => setExpanded((value) => !value)}
             >
               <Icon name="sliders" />
               {expanded ? 'Thu gọn bộ lọc' : 'Mở bộ lọc'}
             </button>
-
             <span className="bm-product-count" aria-live="polite">
               {loading
                 ? 'Đang tìm…'
@@ -181,9 +186,9 @@ export default function PartsSearchPage() {
                     ? 'Chọn một gợi ý trong danh sách để lọc'
                     : `Tìm thấy ${data.totalItems.toLocaleString('vi-VN')} phụ tùng`}
             </span>
-          </div>
+          </FilterBar>
           {expanded && (
-            <div id="bm-product-filters" className="bm-product-filters">
+            <FilterBar>
               <ProductFacetFilters
                 categories={categories}
                 models={models}
@@ -204,22 +209,26 @@ export default function PartsSearchPage() {
                   setPage(0)
                 }}
               />
-              <input
-                aria-label="Nhà sản xuất"
-                placeholder="Nhà sản xuất"
-                value={filters.brand}
-                onChange={(e) => filter('brand', e.target.value)}
-              />
-              <select
-                aria-label="Trạng thái"
-                value={filters.status}
-                onChange={(e) => filter('status', e.target.value)}
-              >
-                <option value="">Tất cả trạng thái</option>
-                <option value="ACTIVE">Đang kinh doanh</option>
-                <option value="DISCONTINUED">Ngừng kinh doanh</option>
-              </select>
-            </div>
+              <FilterField label="Nhà sản xuất">
+                <input
+                  aria-label="Nhà sản xuất"
+                  placeholder="Nhà sản xuất"
+                  value={filters.brand}
+                  onChange={(e) => filter('brand', e.target.value)}
+                />
+              </FilterField>
+              <FilterField label="Trạng thái">
+                <select
+                  aria-label="Trạng thái"
+                  value={filters.status}
+                  onChange={(e) => filter('status', e.target.value)}
+                >
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="ACTIVE">Đang kinh doanh</option>
+                  <option value="DISCONTINUED">Ngừng kinh doanh</option>
+                </select>
+              </FilterField>
+            </FilterBar>
           )}
           {filterError && (
             <p className="bm-products-message" role="alert">
@@ -237,14 +246,14 @@ export default function PartsSearchPage() {
             </p>
           ) : (
             <>
-              <div className="bm-products-table">
-                <table>
+              <div className="mf-table-scroll">
+                <table className="mf-table">
                   <thead>
                     <tr>
                       <th>Phụ tùng</th>
                       <th>Nhóm</th>
                       <th>Nhà sản xuất</th>
-                      <th>Giá lẻ chuẩn</th>
+                      <th className="mf-num">Giá lẻ chuẩn</th>
                       <th>Vị trí (khu – kệ)</th>
                       {canCreate && <th>Thao tác</th>}
                     </tr>
@@ -266,7 +275,7 @@ export default function PartsSearchPage() {
                         </td>
                         <td>{item.categoryName || '—'}</td>
                         <td>{item.brand || '—'}</td>
-                        <td>
+                        <td className="mf-num">
                           {item.retailPrice == null
                             ? '—'
                             : item.retailPrice.toLocaleString('vi-VN') + ' ₫'}
@@ -292,38 +301,29 @@ export default function PartsSearchPage() {
                         )}
                       </tr>
                     ))}
+                    {!data.items.length && (
+                      <tr>
+                        <td colSpan={canCreate ? 6 : 5} className="mf-table-empty">
+                          {data.filterPending
+                            ? 'Chọn một gợi ý trong danh sách để lọc'
+                            : 'Không tìm thấy phụ tùng phù hợp.'}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
-              {!data.items.length && (
-                <p className="bm-products-message">
-                  {data.filterPending
-                    ? 'Chọn một gợi ý trong danh sách để lọc'
-                    : 'Không tìm thấy phụ tùng phù hợp.'}
-                </p>
-              )}
-              <footer>
-                <button
-                  disabled={page === 0}
-                  onClick={() => setPage((x) => x - 1)}
-                >
-                  Trang trước
-                </button>
-                <span>
-                  Trang {page + 1} /{' '}
-                  {Math.max(1, Math.ceil(data.totalItems / 20))}
-                </span>
-                <button
-                  disabled={(page + 1) * 20 >= data.totalItems}
-                  onClick={() => setPage((x) => x + 1)}
-                >
-                  Trang sau
-                </button>
-              </footer>
+              <Pagination
+                total={data.totalItems}
+                page={page}
+                size={20}
+                loading={loading}
+                onPage={setPage}
+              />
             </>
           )}
-        </section>
-      </main>
+        </ListCard>
+      </ListPage>
     </>
   )
 }

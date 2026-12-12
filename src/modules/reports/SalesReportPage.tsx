@@ -12,12 +12,19 @@ import Icon, { type IconName } from '../../shared/ui/Icon'
 import InfoTip from '../../shared/ui/InfoTip'
 import PageHeader from '../../shared/ui/PageHeader'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
 import { mapConcurrent } from '../../shared/utils/mapConcurrent'
 import { createXlsx, downloadBlob } from '../../shared/utils/xlsx'
 import { useInventoryScope } from '../inventory/api'
 import { EInvoiceReportPanel } from './EInvoiceReportPanel'
 import { day, defaultTo, useLoad } from './reportData'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './reports.css'
 import './sales-report.css'
 
@@ -519,7 +526,7 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
   )
 
   return (
-    <main className="reports-page sales-report-page">
+    <ListPage className="reports-page sales-report-page">
       <PageHeader
         title="Báo cáo bán hàng và thu tiền"
         actions={
@@ -546,9 +553,8 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
         }
       />
       {tabs}
-      <section className="sr-filters" aria-label="Bộ lọc báo cáo">
-        <label className="sr-field">
-          <span>Kỳ báo cáo</span>
+      <FilterBar label="Bộ lọc báo cáo">
+        <FilterField label="Kỳ báo cáo">
           <select
             value={preset}
             onChange={(event) => choosePreset(event.target.value as Preset)}
@@ -559,9 +565,8 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
             <option value="lastMonth">Tháng trước</option>
             <option value="custom">Tùy chọn</option>
           </select>
-        </label>
-        <div className="sr-field">
-          <span>Từ ngày – đến ngày</span>
+        </FilterField>
+        <FilterField as="div" label="Từ ngày – đến ngày">
           <div className="sr-range">
             <input
               type="date"
@@ -580,9 +585,8 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
               onChange={(event) => changeDate('to', event.target.value)}
             />
           </div>
-        </div>
-        <div className="sr-field sr-store-field">
-          <span>Cửa hàng</span>
+        </FilterField>
+        <FilterField as="div" label="Cửa hàng" className="sr-store-field">
           {scope.owner ? (
             <SearchableFilter
               label="Cửa hàng"
@@ -600,27 +604,19 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
           ) : (
             <strong className="sr-store-name">{scope.warehouse}</strong>
           )}
-        </div>
-        <div className="sr-field">
-          <span>Xem theo</span>
-          <div className="sr-toggle" role="group" aria-label="Xem theo">
-            <button
-              type="button"
-              aria-pressed={grouping === 'DAY'}
-              onClick={() => setGrouping('DAY')}
-            >
-              Ngày
-            </button>
-            <button
-              type="button"
-              aria-pressed={grouping === 'MONTH'}
-              onClick={() => setGrouping('MONTH')}
-            >
-              Tháng
-            </button>
-          </div>
-        </div>
-      </section>
+        </FilterField>
+        <FilterField as="div" label="Xem theo">
+          <SegmentTabs
+            label="Xem theo"
+            value={grouping}
+            tabs={[
+              { value: 'DAY', label: 'Ngày' },
+              { value: 'MONTH', label: 'Tháng' },
+            ]}
+            onChange={setGrouping}
+          />
+        </FilterField>
+      </FilterBar>
       {invalid ? (
         <div className="report-error" role="alert">
           {invalid}
@@ -652,7 +648,7 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
           )}
           {provisional && (
             <span className="sr-provisional">
-              <span className="sr-badge">Tạm tính</span>
+              <StatusBadge tone="warning">Tạm tính</StatusBadge>
               <InfoTip text="Kỳ chưa kết thúc nên số liệu còn thay đổi." />
             </span>
           )}
@@ -702,12 +698,13 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
             />
           </section>
           <div className="sr-main-row">
-            <section className="sr-panel">
-              <header>
-                <h2>
+            <ListCard
+              title={
+                <>
                   Doanh số theo {periodWord} · {scopeLabel}
-                </h2>
-              </header>
+                </>
+              }
+            >
               <div className="sr-panel-body">
                 <SalesChart
                   series={data.series}
@@ -723,12 +720,16 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
                   </p>
                 )}
               </div>
-            </section>
-            <section className="sr-panel sr-recon">
-              <header>
-                <h2>Đối chiếu công nợ phải thu</h2>
-                <InfoTip text="Phải thu cuối kỳ = phải thu đầu kỳ + bán chịu − thu nợ ± điều chỉnh công nợ. Đầu kỳ và cuối kỳ lấy theo sổ công nợ ở cuối ngày." />
-              </header>
+            </ListCard>
+            <ListCard
+              className="sr-recon"
+              title={
+                <>
+                  Đối chiếu công nợ phải thu
+                  <InfoTip text="Phải thu cuối kỳ = phải thu đầu kỳ + bán chịu − thu nợ ± điều chỉnh công nợ. Đầu kỳ và cuối kỳ lấy theo sổ công nợ ở cuối ngày." />
+                </>
+              }
+            >
               <dl>
                 <div>
                   <dt>Phải thu đầu kỳ (cuối ngày {dmy(shift(from, -1))})</dt>
@@ -763,25 +764,22 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
               <Link className="sr-link" to="/receivables">
                 Mở công nợ →
               </Link>
-            </section>
+            </ListCard>
           </div>
           {showStores && (
-            <section className="sr-panel">
-              <header>
-                <h2>Theo cửa hàng</h2>
-              </header>
-              <div className="sr-table-wrap">
-                <table className="sr-table">
+            <ListCard title="Theo cửa hàng">
+              <div className="mf-table-scroll">
+                <table className="mf-table sr-table">
                   <thead>
                     <tr>
                       <th>Cửa hàng</th>
-                      <th>Số đơn</th>
-                      <th>Doanh số</th>
-                      <th>Tỷ trọng</th>
-                      <th>Bán chịu</th>
-                      <th>Tổng thu</th>
-                      <th>Phải thu cuối kỳ</th>
-                      <th>So kỳ trước</th>
+                      <th className="mf-num">Số đơn</th>
+                      <th className="mf-num">Doanh số</th>
+                      <th className="mf-num">Tỷ trọng</th>
+                      <th className="mf-num">Bán chịu</th>
+                      <th className="mf-num">Tổng thu</th>
+                      <th className="mf-num">Phải thu cuối kỳ</th>
+                      <th className="mf-num">So kỳ trước</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -801,17 +799,25 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
                             <span aria-hidden="true">›</span>
                           </button>
                         </td>
-                        <td>{num(store.figures.completedOrders)}</td>
-                        <td>{num(store.figures.revenue)}</td>
-                        <td>
+                        <td className="mf-num">
+                          {num(store.figures.completedOrders)}
+                        </td>
+                        <td className="mf-num">{num(store.figures.revenue)}</td>
+                        <td className="mf-num">
                           {total.revenue
                             ? `${oneDecimal((store.figures.revenue / total.revenue) * 100)}%`
                             : '—'}
                         </td>
-                        <td>{num(store.figures.creditSales)}</td>
-                        <td>{num(store.figures.totalCollected)}</td>
-                        <td>{num(store.figures.receivableAtEnd)}</td>
-                        <td>
+                        <td className="mf-num">
+                          {num(store.figures.creditSales)}
+                        </td>
+                        <td className="mf-num">
+                          {num(store.figures.totalCollected)}
+                        </td>
+                        <td className="mf-num">
+                          {num(store.figures.receivableAtEnd)}
+                        </td>
+                        <td className="mf-num">
                           <Change
                             current={store.figures.revenue}
                             previous={
@@ -827,13 +833,15 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
                   <tfoot>
                     <tr>
                       <th>Tổng cộng</th>
-                      <td>{num(total.completedOrders)}</td>
-                      <td>{num(total.revenue)}</td>
-                      <td>{total.revenue ? '100,0%' : '—'}</td>
-                      <td>{num(total.creditSales)}</td>
-                      <td>{num(total.totalCollected)}</td>
-                      <td>{num(closing)}</td>
-                      <td>
+                      <td className="mf-num">{num(total.completedOrders)}</td>
+                      <td className="mf-num">{num(total.revenue)}</td>
+                      <td className="mf-num">
+                        {total.revenue ? '100,0%' : '—'}
+                      </td>
+                      <td className="mf-num">{num(total.creditSales)}</td>
+                      <td className="mf-num">{num(total.totalCollected)}</td>
+                      <td className="mf-num">{num(closing)}</td>
+                      <td className="mf-num">
                         <Change
                           current={total.revenue}
                           previous={prev.revenue}
@@ -843,17 +851,18 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
                   </tfoot>
                 </table>
               </div>
-            </section>
+            </ListCard>
           )}
-          <section className="sr-panel">
-            <header>
-              <h2>
+          <ListCard
+            title={
+              <>
                 Chi tiết theo {periodWord} · {scopeLabel}
-              </h2>
-              <InfoTip text="Số gốc của đơn và phiếu thu giữ nguyên; điều chỉnh áp dụng trong kỳ hiện riêng ở nhóm Điều chỉnh trong kỳ, vào ngày áp dụng." />
-            </header>
-            <div className="sr-table-wrap">
-              <table className="sr-table sr-detail-table">
+                <InfoTip text="Số gốc của đơn và phiếu thu giữ nguyên; điều chỉnh áp dụng trong kỳ hiện riêng ở nhóm Điều chỉnh trong kỳ, vào ngày áp dụng." />
+              </>
+            }
+          >
+            <div className="mf-table-scroll">
+              <table className="mf-table sr-table sr-detail-table">
                 <thead>
                   <tr>
                     <th rowSpan={2}>{grouping === 'DAY' ? 'Ngày' : 'Tháng'}</th>
@@ -868,17 +877,17 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
                     </th>
                   </tr>
                   <tr>
-                    <th>Số đơn</th>
-                    <th>Doanh số</th>
-                    <th>Bán chịu</th>
-                    <th>Tiền mặt</th>
-                    <th>Chuyển khoản</th>
-                    <th>
+                    <th className="mf-num">Số đơn</th>
+                    <th className="mf-num">Doanh số</th>
+                    <th className="mf-num">Bán chịu</th>
+                    <th className="mf-num">Tiền mặt</th>
+                    <th className="mf-num">Chuyển khoản</th>
+                    <th className="mf-num">
                       Tổng thu{' '}
                       <InfoTip text="Tiền mặt + chuyển khoản (đã trừ hoàn tiền và gồm thu nợ)." />
                     </th>
-                    <th>Doanh số</th>
-                    <th>Tiền thu</th>
+                    <th className="mf-num">Doanh số</th>
+                    <th className="mf-num">Tiền thu</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -905,19 +914,21 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
                 <tfoot>
                   <tr>
                     <th>Tổng cộng</th>
-                    <td>{num(total.completedOrders)}</td>
-                    <td>{num(total.revenue)}</td>
-                    <td>{num(total.creditSales)}</td>
-                    <td>{num(total.cashCollected)}</td>
-                    <td>{num(total.transferCollected)}</td>
-                    <td>{num(total.totalCollected)}</td>
-                    <td>{num(total.revenueCorrections)}</td>
-                    <td>{num(total.collectionCorrections)}</td>
+                    <td className="mf-num">{num(total.completedOrders)}</td>
+                    <td className="mf-num">{num(total.revenue)}</td>
+                    <td className="mf-num">{num(total.creditSales)}</td>
+                    <td className="mf-num">{num(total.cashCollected)}</td>
+                    <td className="mf-num">{num(total.transferCollected)}</td>
+                    <td className="mf-num">{num(total.totalCollected)}</td>
+                    <td className="mf-num">{num(total.revenueCorrections)}</td>
+                    <td className="mf-num">
+                      {num(total.collectionCorrections)}
+                    </td>
                   </tr>
                 </tfoot>
               </table>
             </div>
-          </section>
+          </ListCard>
         </>
       ) : invalid ? null : state.error ? (
         <div className="report-error" role="alert">
@@ -929,7 +940,7 @@ function SalesCollectionReport({ tabs }: { tabs: ReactNode }) {
       ) : (
         <div className="report-state">Đang tải dữ liệu…</div>
       )}
-    </main>
+    </ListPage>
   )
 }
 
@@ -941,17 +952,16 @@ export function SalesReportPage() {
   const einvoice = params.get('tab') === 'einvoice'
   const tabs = (
     <SegmentTabs
-      className="report-inventory-tabs sr-report-tabs"
       label="Loại báo cáo"
+      value={einvoice ? 'einvoice' : 'sales'}
       tabs={[
         { value: 'sales', label: 'Bán hàng và thu tiền' },
         { value: 'einvoice', label: 'HĐĐT theo ngày' },
       ]}
-      value={einvoice ? 'einvoice' : 'sales'}
-      onChange={(value) =>
+      onChange={(key) =>
         setParams((previous) => {
           const next = new URLSearchParams(previous)
-          if (value === 'einvoice') next.set('tab', 'einvoice')
+          if (key === 'einvoice') next.set('tab', 'einvoice')
           else next.delete('tab')
           return next
         })
@@ -960,17 +970,17 @@ export function SalesReportPage() {
   )
   if (!einvoice) return <SalesCollectionReport tabs={tabs} />
   return (
-    <main className="reports-page sales-report-page">
+    <ListPage className="reports-page sales-report-page">
       <PageHeader title={salesReportTitle} />
       {tabs}
       <EInvoiceReportPanel />
-    </main>
+    </ListPage>
   )
 }
 
 function Cell({ value, strong }: { value: number; strong?: boolean }) {
   return (
-    <td className={value ? undefined : 'is-zero'}>
+    <td className={value ? 'mf-num' : 'mf-num is-zero'}>
       {strong && value ? <strong>{num(value)}</strong> : num(value)}
     </td>
   )
