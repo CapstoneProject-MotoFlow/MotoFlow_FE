@@ -8,6 +8,15 @@ import '../supplier-redesign.css'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SupplierForm from '../components/SupplierForm'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../../shared/ui/list'
+import { statusTone, supplierStatusTones } from '../../../shared/labels/statusTones'
 import type { Supplier } from '../types'
 import { supplierService, apiMessage } from '../supplierService'
 import '../suppliers.css'
@@ -69,39 +78,44 @@ export default function SuppliersPage() {
     }
   }, [query, status, page, revision])
   return (
-    <main className="dashboard-content suppliers-page supplier-redesign">
-      <section className="suppliers-panel">
-        <header className="suppliers-panel-heading">
-          <h2>Nhà cung cấp</h2>
+    <ListPage className="suppliers-page supplier-redesign">
+      <ListCard
+        title="Nhà cung cấp"
+        actions={
           <button
-            className="suppliers-primary"
+            className="mf-btn mf-btn--primary"
             onClick={() => setEditing(null)}
           >
             ＋ Thêm nhà cung cấp
           </button>
-        </header>
-        <div className="suppliers-toolbar">
-          <input
-            aria-label="Tìm nhà cung cấp"
-            placeholder="Tìm theo tên hoặc số điện thoại"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value)
-              setPage(0)
-            }}
-          />
-          <select
-            aria-label="Trạng thái"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value)
-              setPage(0)
-            }}
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="ACTIVE">Đang giao dịch</option>
-            <option value="INACTIVE">Ngừng giao dịch</option>
-          </select>
+        }
+      >
+        <FilterBar>
+          <FilterField label="Tìm nhà cung cấp" grow>
+            <input
+              aria-label="Tìm nhà cung cấp"
+              placeholder="Tìm theo tên hoặc số điện thoại"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setPage(0)
+              }}
+            />
+          </FilterField>
+          <FilterField label="Trạng thái">
+            <select
+              aria-label="Trạng thái"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value)
+                setPage(0)
+              }}
+            >
+              <option value="">Tất cả trạng thái</option>
+              <option value="ACTIVE">Đang giao dịch</option>
+              <option value="INACTIVE">Ngừng giao dịch</option>
+            </select>
+          </FilterField>
           {status === 'ACTIVE' && hiddenCount !== null && hiddenCount > 0 && (
             <span className="supplier-hidden-notice">
               {hiddenCount} nhà cung cấp ngừng giao dịch đang ẩn ·{' '}
@@ -116,7 +130,7 @@ export default function SuppliersPage() {
               </button>
             </span>
           )}
-        </div>
+        </FilterBar>
         {error && (
           <p role="alert">
             {error}
@@ -126,10 +140,10 @@ export default function SuppliersPage() {
         {loading ? (
           <p className="suppliers-empty">Đang tải…</p>
         ) : (
-          <div className="table-scroll">
+          <div className="mf-table-scroll">
             <table
               className={
-                'suppliers-table supplier-list-table ' +
+                'mf-table supplier-list-table ' +
                 (status === 'ACTIVE' ? 'active-only' : 'with-status')
               }
             >
@@ -157,13 +171,13 @@ export default function SuppliersPage() {
                     <td>{s.phone || '—'}</td>
                     {status !== 'ACTIVE' && (
                       <td>
-                        <span
-                          className={'supplier-state ' + s.status.toLowerCase()}
+                        <StatusBadge
+                          tone={statusTone(supplierStatusTones, s.status)}
                         >
                           {s.status === 'ACTIVE'
                             ? 'Đang giao dịch'
                             : 'Ngừng giao dịch'}
-                        </span>
+                        </StatusBadge>
                       </td>
                     )}
                     <td>
@@ -188,23 +202,14 @@ export default function SuppliersPage() {
             )}
           </div>
         )}
-        <footer className="suppliers-footer">
-          <span>{data.totalItems} nhà cung cấp</span>
-          <button
-            disabled={!page || loading}
-            onClick={() => setPage((x) => x - 1)}
-          >
-            Trang trước
-          </button>
-          <span>Trang {page + 1}</span>
-          <button
-            disabled={(page + 1) * 20 >= data.totalItems || loading}
-            onClick={() => setPage((x) => x + 1)}
-          >
-            Trang sau
-          </button>
-        </footer>
-      </section>
+        <Pagination
+          total={data.totalItems}
+          page={page}
+          size={20}
+          loading={loading}
+          onPage={setPage}
+        />
+      </ListCard>
       {editing !== undefined && (
         <SupplierForm
           supplier={editing || undefined}
@@ -215,6 +220,6 @@ export default function SuppliersPage() {
           }}
         />
       )}
-    </main>
+    </ListPage>
   )
 }

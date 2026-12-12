@@ -3,6 +3,13 @@ import { Link } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
 import { useLiveReload } from '../../../shared/live/useLiveReload'
 import EmptyState from '../../../shared/ui/EmptyState'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  Pagination,
+  StatusBadge,
+} from '../../../shared/ui/list'
 import { documentCode } from '../../../shared/utils/documentCode'
 import { formatDateTime } from '../../../shared/utils/format'
 import { useInventoryScope } from '../../inventory/api'
@@ -185,25 +192,22 @@ export default function CaseListView({
   const pages = Math.ceil(total / pageSize)
 
   return (
-    <>
-      <header className="sd-head">
-        <div className="sd-head-title">
-          <h1>Sai lệch nhà cung cấp</h1>
-          {filtered && (
-            <button type="button" className="mf-btn mf-btn--sm mf-btn--secondary" onClick={reset}>
-              Xóa bộ lọc
-            </button>
-          )}
-        </div>
-        <p className="sd-lead">
-          Xem gộp theo đơn nhập tại{' '}
-          <Link to="/purchase-orders?tab=DISCREPANCY_OPEN">Đơn nhập hàng → Sai lệch</Link>.
-        </p>
-      </header>
-
-      <section className="sd-filters" aria-label="Bộ lọc">
-        <label className="sd-field">
-          <span>Trạng thái</span>
+    <ListCard
+      title="Sai lệch nhà cung cấp"
+      actions={
+        filtered && (
+          <button type="button" className="mf-btn mf-btn--sm mf-btn--secondary" onClick={reset}>
+            Xóa bộ lọc
+          </button>
+        )
+      }
+    >
+      <p className="mf-list-note sd-lead">
+        Xem gộp theo đơn nhập tại{' '}
+        <Link to="/purchase-orders?tab=DISCREPANCY_OPEN">Đơn nhập hàng → Sai lệch</Link>.
+      </p>
+      <FilterBar label="Bộ lọc">
+        <FilterField label="Trạng thái">
           <select
             value={status}
             onChange={(event) => {
@@ -215,9 +219,8 @@ export default function CaseListView({
             <option value="CLOSED">Đã đóng</option>
             <option value="">Tất cả</option>
           </select>
-        </label>
-        <label className="sd-field">
-          <span>Hướng xử lý</span>
+        </FilterField>
+        <FilterField label="Hướng xử lý">
           <select
             value={decisionStatus}
             onChange={(event) => {
@@ -230,10 +233,9 @@ export default function CaseListView({
             <option value="AWAITING_OWNER">{decisionStatusLabels.AWAITING_OWNER}</option>
             <option value="DECIDED">{decisionStatusLabels.DECIDED}</option>
           </select>
-        </label>
+        </FilterField>
         {scope.owner && (
-          <label className="sd-field">
-            <span>Cửa hàng</span>
+          <FilterField label="Cửa hàng">
             <select
               value={scope.storeId}
               onChange={(event) => {
@@ -248,7 +250,7 @@ export default function CaseListView({
                 </option>
               ))}
             </select>
-          </label>
+          </FilterField>
         )}
         <button
           type="button"
@@ -259,82 +261,77 @@ export default function CaseListView({
           {moreFiltersOpen ? 'Thu gọn bộ lọc' : 'Bộ lọc nâng cao'}
         </button>
         <div className={'sd-more-fields' + (moreFiltersOpen ? ' is-open' : '')}>
-        <label className="sd-field">
-          <span>Nhà cung cấp</span>
-          <select
-            value={supplierId}
-            onChange={(event) => {
-              setSupplierId(event.target.value)
-              setPage(0)
-            }}
-          >
-            <option value="">Mọi nhà cung cấp</option>
-            {suppliers.map((supplier) => (
-              <option key={supplier.id} value={supplier.id}>
-                {supplier.supplierName}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="sd-field">
-          <span>Phụ tùng</span>
-          <input
-            value={productQuery}
-            placeholder="Tên hoặc SKU"
-            onChange={(event) => {
-              setProductQuery(event.target.value)
-              setPage(0)
-            }}
-          />
-        </label>
-        <label className="sd-field">
-          <span>Mã đơn nhập</span>
-          <input
-            value={purchaseOrderQuery}
-            placeholder="Ví dụ DNH-0001"
-            aria-invalid={invalidOrder}
-            onChange={(event) => {
-              setPurchaseOrderQuery(event.target.value)
-              setPage(0)
-            }}
-          />
-          {invalidOrder && <small className="sd-error">Mã đơn nhập không hợp lệ.</small>}
-        </label>
-        <label className="sd-field">
-          <span>Giao từ ngày</span>
-          <input
-            type="date"
-            value={fromDate}
-            max={toDate || undefined}
-            onChange={(event) => {
-              setFromDate(event.target.value)
-              setPage(0)
-            }}
-          />
-        </label>
-        <label className="sd-field">
-          <span>Đến ngày</span>
-          <input
-            type="date"
-            value={toDate}
-            min={fromDate || undefined}
-            aria-invalid={dateRangeError}
-            onChange={(event) => {
-              setToDate(event.target.value)
-              setPage(0)
-            }}
-          />
-          {dateRangeError && (
-            <small className="sd-error">Phải từ ngày bắt đầu trở đi.</small>
-          )}
-        </label>
+          <FilterField label="Nhà cung cấp">
+            <select
+              value={supplierId}
+              onChange={(event) => {
+                setSupplierId(event.target.value)
+                setPage(0)
+              }}
+            >
+              <option value="">Mọi nhà cung cấp</option>
+              {suppliers.map((supplier) => (
+                <option key={supplier.id} value={supplier.id}>
+                  {supplier.supplierName}
+                </option>
+              ))}
+            </select>
+          </FilterField>
+          <FilterField label="Phụ tùng">
+            <input
+              value={productQuery}
+              placeholder="Tên hoặc SKU"
+              onChange={(event) => {
+                setProductQuery(event.target.value)
+                setPage(0)
+              }}
+            />
+          </FilterField>
+          <FilterField label="Mã đơn nhập">
+            <input
+              value={purchaseOrderQuery}
+              placeholder="Ví dụ DNH-0001"
+              aria-invalid={invalidOrder}
+              onChange={(event) => {
+                setPurchaseOrderQuery(event.target.value)
+                setPage(0)
+              }}
+            />
+            {invalidOrder && <small className="sd-error">Mã đơn nhập không hợp lệ.</small>}
+          </FilterField>
+          <FilterField label="Giao từ ngày">
+            <input
+              type="date"
+              value={fromDate}
+              max={toDate || undefined}
+              onChange={(event) => {
+                setFromDate(event.target.value)
+                setPage(0)
+              }}
+            />
+          </FilterField>
+          <FilterField label="Đến ngày">
+            <input
+              type="date"
+              value={toDate}
+              min={fromDate || undefined}
+              aria-invalid={dateRangeError}
+              onChange={(event) => {
+                setToDate(event.target.value)
+                setPage(0)
+              }}
+            />
+            {dateRangeError && (
+              <small className="sd-error">Phải từ ngày bắt đầu trở đi.</small>
+            )}
+          </FilterField>
         </div>
-        {scope.storesError && (
-          <p role="alert" className="sd-error">
-            {scope.storesError}
-          </p>
-        )}
-      </section>
+      </FilterBar>
+      {scope.storesError && (
+        <p role="alert" className="sd-error">
+          {scope.storesError}
+        </p>
+      )}
 
       {error && (
         <p className="sd-alert" role="alert">
@@ -342,168 +339,149 @@ export default function CaseListView({
         </p>
       )}
 
-      <section className="sd-panel">
-        {loading && !rows.length ? (
-          <div className="sd-skeleton" role="status" aria-label="Đang tải">
-            <span />
-            <span />
-            <span />
-          </div>
-        ) : !rows.length ? (
-          !error && (
-            <EmptyState
-              message={
-                filtered
-                  ? 'Không có hồ sơ khớp bộ lọc.'
-                  : 'Không có hồ sơ sai lệch nào đang mở.'
-              }
-              action={
-                filtered && (
-                  <button type="button" className="mf-btn mf-btn--secondary" onClick={reset}>
-                    Xóa bộ lọc
-                  </button>
-                )
-              }
-            />
-          )
-        ) : (
-          <div className="sd-table-scroll" aria-busy={loading}>
-            <table className="sd-table">
-              <thead>
-                <tr>
-                  <th>Phụ tùng</th>
-                  <th>Chứng từ</th>
-                  <th>{scope.owner ? 'Nhà cung cấp · Cửa hàng' : 'Nhà cung cấp'}</th>
-                  <th>Sai lệch</th>
-                  <th>Tình trạng</th>
-                  <th>Mở lúc</th>
-                  <th>
-                    <span className="sd-visually-hidden">Thao tác</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => {
-                  const open = row.status === 'OPEN'
-                  const kinds = (
-                    [
-                      ['Thiếu', row.shortQty],
-                      ['Sai', row.wrongItemQty],
-                      ['Hỏng', row.damagedQty],
-                      ['Thừa', row.rejectedExcessQty],
-                    ] as const
-                  ).filter(([, quantity]) => quantity > 0)
-                  const left = (
-                    [
-                      ['Trả NCC', row.outstandingReturnQty],
-                      ['Giao bù', row.outstandingReplacementQty],
-                      ['Đang giữ', row.heldUndecidedQty ?? 0],
-                    ] as const
-                  ).filter(([, quantity]) => quantity > 0)
-                  const to = '/supplier-discrepancies?receipt=' + row.goodsReceiptNoteId
-                  return (
-                    <tr key={row.id}>
-                      <td data-label="Phụ tùng" className="sd-cell-main">
-                        <Link to={to} className="sd-part-link">
-                          <b>{row.sku}</b>
-                          <small>{row.partName}</small>
-                        </Link>
-                      </td>
-                      <td data-label="Chứng từ" className="mf-nowrap">
-                        {documentCode('PN', row.goodsReceiptNoteId)}
-                        {row.purchaseOrderId && (
-                          <small>
-                            <Link to={'/purchase-orders/' + row.purchaseOrderId}>
-                              {documentCode('DNH', row.purchaseOrderId)}
-                            </Link>
-                          </small>
-                        )}
-                      </td>
-                      <td data-label="Nhà cung cấp" className="sd-supplier-cell">
-                        {row.supplierName ?? '—'}
-                        {scope.owner && row.storeName && <small>{row.storeName}</small>}
-                      </td>
-                      <td data-label="Sai lệch">
-                        <span className="sd-chips">
-                          {kinds.map(([label, quantity]) => (
-                            <span key={label} className="mf-badge mf-badge--muted">
+      {loading && !rows.length ? (
+        <div className="sd-skeleton" role="status" aria-label="Đang tải">
+          <span />
+          <span />
+          <span />
+        </div>
+      ) : !rows.length ? (
+        !error && (
+          <EmptyState
+            message={
+              filtered
+                ? 'Không có hồ sơ khớp bộ lọc.'
+                : 'Không có hồ sơ sai lệch nào đang mở.'
+            }
+            action={
+              filtered && (
+                <button type="button" className="mf-btn mf-btn--secondary" onClick={reset}>
+                  Xóa bộ lọc
+                </button>
+              )
+            }
+          />
+        )
+      ) : (
+        <div className="sd-table-scroll" aria-busy={loading}>
+          <table className="sd-table">
+            <thead>
+              <tr>
+                <th>Phụ tùng</th>
+                <th>Chứng từ</th>
+                <th>{scope.owner ? 'Nhà cung cấp · Cửa hàng' : 'Nhà cung cấp'}</th>
+                <th>Sai lệch</th>
+                <th>Tình trạng</th>
+                <th>Mở lúc</th>
+                <th>
+                  <span className="sd-visually-hidden">Thao tác</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const open = row.status === 'OPEN'
+                const kinds = (
+                  [
+                    ['Thiếu', row.shortQty],
+                    ['Sai', row.wrongItemQty],
+                    ['Hỏng', row.damagedQty],
+                    ['Thừa', row.rejectedExcessQty],
+                  ] as const
+                ).filter(([, quantity]) => quantity > 0)
+                const left = (
+                  [
+                    ['Trả NCC', row.outstandingReturnQty],
+                    ['Giao bù', row.outstandingReplacementQty],
+                    ['Đang giữ', row.heldUndecidedQty ?? 0],
+                  ] as const
+                ).filter(([, quantity]) => quantity > 0)
+                const to = '/supplier-discrepancies?receipt=' + row.goodsReceiptNoteId
+                return (
+                  <tr key={row.id}>
+                    <td data-label="Phụ tùng" className="sd-cell-main">
+                      <Link to={to} className="sd-part-link">
+                        <b>{row.sku}</b>
+                        <small>{row.partName}</small>
+                      </Link>
+                    </td>
+                    <td data-label="Chứng từ" className="mf-nowrap">
+                      {documentCode('PN', row.goodsReceiptNoteId)}
+                      {row.purchaseOrderId && (
+                        <small>
+                          <Link to={'/purchase-orders/' + row.purchaseOrderId}>
+                            {documentCode('DNH', row.purchaseOrderId)}
+                          </Link>
+                        </small>
+                      )}
+                    </td>
+                    <td data-label="Nhà cung cấp" className="sd-supplier-cell">
+                      {row.supplierName ?? '—'}
+                      {scope.owner && row.storeName && <small>{row.storeName}</small>}
+                    </td>
+                    <td data-label="Sai lệch">
+                      <span className="sd-chips">
+                        {kinds.map(([label, quantity]) => (
+                          <StatusBadge key={label} tone="muted">
+                            {label} {quantity}
+                          </StatusBadge>
+                        ))}
+                      </span>
+                    </td>
+                    <td data-label="Tình trạng">
+                      <span className="sd-chips">
+                        {!open ? (
+                          <StatusBadge tone="success">Đã đóng</StatusBadge>
+                        ) : left.length ? (
+                          left.map(([label, quantity]) => (
+                            <StatusBadge key={label} tone="warning">
                               {label} {quantity}
-                            </span>
-                          ))}
-                        </span>
-                      </td>
-                      <td data-label="Tình trạng">
-                        <span className="sd-chips">
-                          {!open ? (
-                            <span className="mf-badge mf-badge--success">Đã đóng</span>
-                          ) : left.length ? (
-                            left.map(([label, quantity]) => (
-                              <span key={label} className="mf-badge mf-badge--warning">
-                                {label} {quantity}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="mf-badge mf-badge--info">Đang mở</span>
-                          )}
-                          {open && row.decisionStatus && row.decisionStatus !== 'DECIDED' && (
-                            <span
-                              className={
-                                'mf-badge ' +
-                                (row.decisionStatus === 'AWAITING_OWNER'
-                                  ? 'mf-badge--info'
-                                  : 'mf-badge--warning')
-                              }
-                            >
-                              {decisionStatusLabels[row.decisionStatus]}
-                            </span>
-                          )}
-                        </span>
-                      </td>
-                      <td data-label="Mở lúc" className="mf-nowrap">
-                        {row.openedAt ? formatDateTime(row.openedAt) : '—'}
-                      </td>
-                      <td data-label="Thao tác" className="sd-cell-action">
-                        <Link
-                          className={
-                            'mf-btn mf-btn--sm ' +
-                            (open && row.canHandle ? 'mf-btn--primary' : 'mf-btn--secondary')
-                          }
-                          to={to}
-                        >
-                          {open ? 'Xử lý' : 'Xem'}
-                        </Link>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {pages > 1 && (
-          <nav className="sd-pagination" aria-label="Phân trang">
-            <span>
-              {total} hồ sơ · Trang {page + 1} / {pages}
-            </span>
-            <button
-              type="button"
-              className="mf-btn mf-btn--sm mf-btn--secondary"
-              disabled={page === 0 || loading}
-              onClick={() => setPage(page - 1)}
-            >
-              Trang trước
-            </button>
-            <button
-              type="button"
-              className="mf-btn mf-btn--sm mf-btn--secondary"
-              disabled={page + 1 >= pages || loading}
-              onClick={() => setPage(page + 1)}
-            >
-              Trang sau
-            </button>
-          </nav>
-        )}
-      </section>
-    </>
+                            </StatusBadge>
+                          ))
+                        ) : (
+                          <StatusBadge tone="info">Đang mở</StatusBadge>
+                        )}
+                        {open && row.decisionStatus && row.decisionStatus !== 'DECIDED' && (
+                          <StatusBadge
+                            tone={
+                              row.decisionStatus === 'AWAITING_OWNER' ? 'info' : 'warning'
+                            }
+                          >
+                            {decisionStatusLabels[row.decisionStatus]}
+                          </StatusBadge>
+                        )}
+                      </span>
+                    </td>
+                    <td data-label="Mở lúc" className="mf-nowrap">
+                      {row.openedAt ? formatDateTime(row.openedAt) : '—'}
+                    </td>
+                    <td data-label="Thao tác" className="sd-cell-action">
+                      <Link
+                        className={
+                          'mf-btn mf-btn--sm ' +
+                          (open && row.canHandle ? 'mf-btn--primary' : 'mf-btn--secondary')
+                        }
+                        to={to}
+                      >
+                        {open ? 'Xử lý' : 'Xem'}
+                      </Link>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {pages > 1 && (
+        <Pagination
+          total={total}
+          page={page}
+          size={pageSize}
+          loading={loading}
+          onPage={setPage}
+        />
+      )}
+    </ListCard>
   )
 }

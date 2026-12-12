@@ -235,43 +235,6 @@
 .supplier-redesign .suppliers-table td:last-child .mf-row-actions {
   justify-content: flex-end;
 }
-.supplier-redesign .suppliers-toolbar > input {
-  width: 340px;
-  max-width: 100%;
-  min-width: 0;
-  height: 42px;
-  padding: 10px 14px;
-  border: 1px solid #cfd7e4;
-  border-radius: 7px;
-  background: #fff;
-  color: #34445e;
-  font: inherit;
-  font-size: 14px;
-}
-.supplier-redesign .suppliers-toolbar select {
-  min-width: 160px;
-  height: 42px;
-  font-size: 14px;
-}
-.supplier-redesign .suppliers-footer {
-  justify-content: flex-end;
-  gap: 12px;
-}
-.supplier-redesign .suppliers-footer > span:first-child {
-  margin-right: auto;
-}
-.supplier-redesign .suppliers-footer button {
-  border: 1px solid #d0d8e5;
-  border-radius: 6px;
-  background: white;
-  color: inherit;
-  padding: 8px 12px;
-  font: inherit;
-  font-size: 13px;
-}
-.supplier-redesign .suppliers-footer button:disabled {
-  opacity: 0.4;
-}
 .supplier-transactions .suppliers-table {
   min-width: 900px;
 }

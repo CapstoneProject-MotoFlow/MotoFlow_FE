@@ -2,14 +2,26 @@ import { useOpenTransfers } from './useOpenTransfers'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
-import { InventoryNotice, Pagination } from '../inventory/components'
+import { InventoryNotice } from '../inventory/components'
 import type { Page } from '../inventory/types'
 import { canCoordinateTransfers } from '../../shared/utils/roles'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  statusTone,
+  transferStatusTones,
+} from '../../shared/labels/statusTones'
 import { states, type TransferRow } from './types'
 import ReceivingAssignment from '../operations/ReceivingAssignment'
 import TransferWrongItemPendingSection from './TransferWrongItemPendingSection'
 import { documentCode as code } from '../../shared/utils/documentCode'
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './transfers.css'
 import { matchesSearch } from '../../shared/utils/searchText'
 export default function ManagerTransferListPage() {
@@ -63,53 +75,56 @@ export default function ManagerTransferListPage() {
       ),
     ) ?? []
   return (
-    <main className="dashboard-content tf-page tf-manager-list">
+    <ListPage className="tf-manager-list">
       {/* GVHD 24/11: BM kho gửi xác nhận hoặc từ chối phiếu nhận hàng giao sai của lệnh kho mình gửi. */}
       {/* Review 25/11: BM chưa gán kho thì BE trả 403, nên không hiện. */}
       {scope.user?.role === 'BRANCH_MANAGER' && scope.user.storeId != null && (
         <TransferWrongItemPendingSection canAct />
       )}
-      <section>
-        <div className="tf-list-heading">
-          <h2>Lệnh điều chuyển giữa các kho</h2>
-          {coordinator && (
-            <Link className="tf-primary" to="/transfer-orders/new">
+      <ListCard
+        title="Lệnh điều chuyển giữa các kho"
+        actions={
+          coordinator && (
+            <Link className="mf-btn mf-btn--primary" to="/transfer-orders/new">
               ＋ Tạo lệnh điều chuyển
             </Link>
-          )}
-        </div>
-        <div className="tf-list-controls">
-          <SegmentTabs
-            className="tf-status-tabs"
-            label="Trạng thái lệnh"
-            tabs={[
-              { value: 'OPEN', label: 'Đang mở' },
-              { value: 'CLOSED', label: 'Đã đóng' },
-              { value: '', label: 'Tất cả' },
-            ].map((tab) => ({
-              ...tab,
-              count: status === tab.value && r.data ? r.data.totalItems : null,
-            }))}
-            value={status}
-            onChange={(value) => {
-              setSearch('')
-              scope.setParams((previous) => {
-                const next = new URLSearchParams(previous)
-                next.set('status', value)
-                next.delete('page')
-                return next
-              })
-            }}
-          />
-          <div className="tf-list-search">
+          )
+        }
+      >
+        <SegmentTabs
+          label="Trạng thái lệnh"
+          value={status}
+          tabs={[
+            ['OPEN', 'Đang mở'],
+            ['CLOSED', 'Đã đóng'],
+            ['', 'Tất cả'],
+          ].map(([value, label]) => ({
+            value,
+            label,
+            count: status === value && r.data ? r.data.totalItems : undefined,
+          }))}
+          onChange={(value) => {
+            setSearch('')
+            scope.setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.set('status', value)
+              next.delete('page')
+              return next
+            })
+          }}
+        />
+        <FilterBar>
+          <FilterField label="Tìm trong trang" grow>
             <input
               aria-label="Tìm trong trang"
               value={search}
               placeholder="Tìm mã lệnh, mã yêu cầu trong trang"
               onChange={(e) => setSearch(e.target.value)}
             />
-            {scope.owner && (
-              <>
+          </FilterField>
+          {scope.owner && (
+            <>
+              <FilterField label="Kho nguồn">
                 <select
                   aria-label="Kho nguồn"
                   value={scope.params.get('sourceStoreId') ?? ''}
@@ -124,6 +139,8 @@ export default function ManagerTransferListPage() {
                     </option>
                   ))}
                 </select>
+              </FilterField>
+              <FilterField label="Kho đích">
                 <select
                   aria-label="Kho đích"
                   value={scope.params.get('destStoreId') ?? ''}
@@ -138,10 +155,10 @@ export default function ManagerTransferListPage() {
                     </option>
                   ))}
                 </select>
-              </>
-            )}
-          </div>
-        </div>
+              </FilterField>
+            </>
+          )}
+        </FilterBar>
         <InventoryNotice
           loading={r.loading}
           error={r.error || scope.storesError}
@@ -151,8 +168,8 @@ export default function ManagerTransferListPage() {
             {success}
           </p>
         )}
-        <div className="tf-table">
-          <table>
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 <th>Lệnh</th>
@@ -199,8 +216,8 @@ export default function ManagerTransferListPage() {
                     {row.lineCount} mã · {row.totalPlannedQty} phụ tùng
                   </td>
                   <td>
-                    <span
-                      className={'tf-badge tf-status-' + row.status}
+                    <StatusBadge
+                      tone={statusTone(transferStatusTones, row.status)}
                       title={
                         row.awaitingReceiptConfirmation
                           ? 'Nhân viên đã gửi kết quả kiểm nhận; đang chờ quản lý xác nhận.'
@@ -216,7 +233,7 @@ export default function ManagerTransferListPage() {
                           : row.status === 'RECONCILING' && !row.hasDiscrepancy
                             ? 'Chờ đóng lệnh'
                             : states[row.status]}
-                    </span>
+                    </StatusBadge>
                   </td>
                   <td>
                     <div className="mf-row-actions">
@@ -259,8 +276,8 @@ export default function ManagerTransferListPage() {
             })
           }}
         />
-      </section>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }
 /**
