@@ -144,7 +144,7 @@
   border-bottom: 0;
 }
 .profile-info-list dt {
-  color: #65748c;
+  color: #5b6b82;
 }
 .profile-info-list dd {
   margin: 0;
@@ -191,7 +191,7 @@
 }
 .profile-info-hint {
   margin: 8px 0 0;
-  color: #748198;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .profile-security {
@@ -207,7 +207,7 @@
 }
 .profile-security p {
   margin: 0;
-  color: #65748c;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .profile-password-link {
@@ -233,7 +233,7 @@
 }
 .profile-sessions-heading p {
   margin: 0;
-  color: #65748c;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .profile-sessions-heading .mf-btn {
@@ -245,7 +245,7 @@
 .profile-sessions-empty {
   margin: 0;
   padding: 18px 22px;
-  color: #65748c;
+  color: #5b6b82;
 }
 @media (max-width: 600px) {
   .profile-sessions-heading {

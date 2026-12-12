@@ -37,7 +37,7 @@ export function Pagination({
               Math.min((shown + 1) * size, total) +
               ' trên ' +
               total
-            : 'Không có kết quả'}
+            : ''}
       </span>
       <button
         type="button"

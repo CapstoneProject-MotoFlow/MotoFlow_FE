@@ -41,11 +41,17 @@ export function splitDepositTotal(d: Pick<SplitDepositInput, 'cash' | 'transfer'
   return (parseMoney(d.cash) ?? 0) + (parseMoney(d.transfer) ?? 0)
 }
 
-/** Kiểm tra phía giao diện, mirror BE recordSplitDeposit (MSG333, MSG154); BE vẫn là nơi quyết định. */
+/** Kiểm tra phía giao diện, mirror BE recordSplitDeposit (MSG333, MSG154, MSG390); BE vẫn là nơi quyết định. */
 export function validateSplitDeposit(
   d: SplitDepositInput,
   today: string,
-  opts: { requireExpiry: boolean },
+  opts: {
+    requireExpiry: boolean
+    /** deposit.remaining + deposit.unverified của đơn (chưa cộng khoản đang nhập). */
+    depositHeld?: number
+    /** Tổng tiền đơn (order.total), giống BE so sánh — không phải số còn phải trả. */
+    orderTotal?: number
+  },
 ): string | null {
   const cash = parseMoney(d.cash) ?? 0
   const transfer = parseMoney(d.transfer) ?? 0
@@ -55,6 +61,17 @@ export function validateSplitDeposit(
     return 'Mỗi khoản cọc không được vượt 100.000.000.000 đ.'
   if (transfer > 0 && !d.reference.trim())
     return 'Vui lòng nhập mã giao dịch chuyển khoản.'
+  // MSG390: tổng cọc (đã xác minh + chờ xác minh + lần này) phải nhỏ hơn tổng tiền đơn.
+  if (
+    opts.depositHeld != null &&
+    opts.orderTotal != null &&
+    opts.depositHeld + cash + transfer >= opts.orderTotal
+  )
+    return (
+      'Tiền cọc phải nhỏ hơn tổng tiền đơn (' +
+      opts.orderTotal.toLocaleString('vi-VN') +
+      ' ₫).'
+    )
   if (opts.requireExpiry) {
     if (!d.expiresOn) return 'Vui lòng chọn hạn cọc.'
     if (d.expiresOn <= today) return 'Hạn cọc phải sau hôm nay.'

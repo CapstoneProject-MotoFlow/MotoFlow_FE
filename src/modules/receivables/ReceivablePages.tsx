@@ -147,6 +147,10 @@ export function ReceivableListPage() {
         <InventoryNotice
           loading={resource.loading}
           error={resource.error || scope.storesError}
+          onRetry={() => {
+            resource.retry()
+            scope.retryStores()
+          }}
         />
         <div className="mf-table-scroll">
           <table className="mf-table">
@@ -296,6 +300,10 @@ export function ReceivableDetailPage() {
       <InventoryNotice
         loading={resource.loading}
         error={resource.error || scope.storesError}
+        onRetry={() => {
+          resource.retry()
+          scope.retryStores()
+        }}
       />
       {d && (
         <>

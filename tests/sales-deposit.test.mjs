@@ -215,6 +215,25 @@ test('validateSplitDeposit requires an expiry after today only when asked to', (
   )
 })
 
+test('validateSplitDeposit blocks a deposit that would reach or pass the order total (MSG390)', () => {
+  const opts = { ...notRequired, depositHeld: 400000, orderTotal: 1000000 }
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, cash: '600000' }, TODAY, opts),
+    'Tiền cọc phải nhỏ hơn tổng tiền đơn (1.000.000 ₫).',
+  )
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, cash: '599999' }, TODAY, opts),
+    null,
+  )
+})
+
+test('validateSplitDeposit skips the order-total check when the figures are not given', () => {
+  assert.equal(
+    validateSplitDeposit({ ...splitBase, cash: '999999999' }, TODAY, notRequired),
+    null,
+  )
+})
+
 test('validateSplitDeposit accepts cash only, transfer only, or both', () => {
   assert.equal(
     validateSplitDeposit(

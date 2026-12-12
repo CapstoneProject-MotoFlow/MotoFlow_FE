@@ -15,9 +15,10 @@ const { outputText } = ts.transpileModule(
     },
   },
 )
-const { creditKeptPrepaymentNotice } = await import(
-  'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
-)
+const { creditKeptPrepaymentNotice, plusDays, minCreditDueDate, creditDueDateMessage } =
+  await import(
+    'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
+  )
 
 test('MSG171 after a prepayment was kept reports the prepayment and the blocked credit', () => {
   assert.equal(
@@ -37,4 +38,20 @@ test('MSG171 without a prepayment keeps the old behaviour', () => {
 test('other error codes keep the old behaviour, even with a prepayment', () => {
   assert.equal(creditKeptPrepaymentNotice('MSG190', 200000, 'Lệch'), null)
   assert.equal(creditKeptPrepaymentNotice(undefined, 200000, 'Lỗi'), null)
+})
+
+test('plusDays adds plain calendar days, rolling over month/year', () => {
+  assert.equal(plusDays('2026-12-25', 7), '2027-01-01')
+  assert.equal(plusDays('2026-01-01', 7), '2026-01-08')
+})
+
+test('minCreditDueDate is today plus one week', () => {
+  assert.equal(minCreditDueDate('2026-12-12'), '2026-12-19')
+})
+
+test('creditDueDateMessage states the minimum date and the one-week rule', () => {
+  assert.equal(
+    creditDueDateMessage('2026-12-19'),
+    'Hạn trả phải từ 19/12/2026 trở đi (ít nhất 1 tuần).',
+  )
 })

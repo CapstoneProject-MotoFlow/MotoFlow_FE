@@ -1,5 +1,5 @@
 .stock-screen {
-  font-size: 13px;
+  font-size: 14px;
 }
 .stock-screen .stock-summary-card {
   background: #fff;
@@ -40,11 +40,11 @@
   background: #f2f4f7;
 }
 .stock-screen .stock-metrics button:nth-child(4) > svg {
-  color: #d92d20;
+  color: #c33440;
   background: #fef3f2;
 }
 .stock-screen .stock-metrics button > span {
-  font-size: 13px;
+  font-size: 14px;
   align-self: end;
 }
 .stock-screen .stock-metrics strong {
@@ -68,7 +68,7 @@
   gap: 4px;
   padding: 12px 16px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .stock-screen .stock-value-tiles button[aria-pressed='true'] {
   box-shadow: inset 0 0 0 1px #c7d7fe;
@@ -113,11 +113,11 @@
 }
 .stock-screen .stock-product-name a:hover,
 .stock-screen .stock-product-link:hover {
-  color: #465fff;
+  color: #3f51f2;
 }
 .stock-screen .stock-product-name small,
 .stock-screen .stock-overview-table > tbody > tr > td > small {
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 3px;
 }
 .stock-screen .stock-tree-toggle {
@@ -213,7 +213,7 @@
     font-size: 24px;
   }
   .stock-screen .stock-metrics button > span {
-    font-size: 11px;
+    font-size: 14px;
   }
   .stock-screen .stock-value-tiles {
     grid-template-columns: 1fr 1fr;
@@ -223,10 +223,10 @@
     padding: 10px;
   }
   .stock-screen .stock-value-tiles span {
-    font-size: 11px;
+    font-size: 14px;
   }
   .stock-screen .stock-value-tiles strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   .stock-screen .stock-value-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -260,7 +260,7 @@
   background: #fff;
   color: #344054;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -291,7 +291,7 @@
 .stock-screen .stock-pick-bar > span small {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--mf-muted, #5b6b82);
 }
 .stock-screen .stock-pick-cell {
@@ -318,7 +318,7 @@
 .stock-screen .stock-row-actions > .mf-btn.mf-btn {
   min-height: 30px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .stock-screen .stock-row-actions > .mf-btn[aria-expanded='true'] {
   border-color: var(--mf-primary);
@@ -330,7 +330,7 @@
 .stock-variant-label,
 .stock-defective-note {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--mf-text-2);
 }
 .stock-defective-note {

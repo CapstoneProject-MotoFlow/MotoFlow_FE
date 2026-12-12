@@ -2,7 +2,7 @@
 .sales-release-short-note {
   display: block;
   color: #b42318;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -35,14 +35,14 @@
 }
 
 .sales-release-deposit .sales-release-hint {
-  color: #465fff;
-  font-size: 13px;
+  color: #3f51f2;
+  font-size: 14px;
 }
 
 .sales-release-deposit-field {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 

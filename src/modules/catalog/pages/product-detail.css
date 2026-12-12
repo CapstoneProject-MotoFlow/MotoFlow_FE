@@ -18,7 +18,7 @@
   margin: 0;
 }
 .product-detail nav {
-  font-size: 13px;
+  font-size: 14px;
   color: #526681;
 }
 .product-detail a {
@@ -57,7 +57,7 @@
   background: #f8fafc;
   border: 1px solid #dfe5ed;
   border-radius: 9px;
-  color: #94a3b8;
+  color: #5b6b82;
   font-size: 14px;
 }
 .product-main-image img {
@@ -99,14 +99,14 @@
   padding: 6px 0 0;
 }
 .product-state {
-  font-size: 11px;
+  font-size: 14px;
   border-radius: 15px;
   background: #f1f3f7;
   padding: 3px 8px;
 }
 .product-state.active {
   background: #ecfcf3;
-  color: #008263;
+  color: #157a4f;
 }
 .product-info-grid {
   display: grid;
@@ -116,8 +116,8 @@
   padding: 22px 20px;
 }
 .product-info-grid dt {
-  font-size: 12px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
   margin-bottom: 7px;
 }
 .product-info-grid dd {
@@ -136,10 +136,10 @@
   background: white;
   padding: 9px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 .product-danger {
-  color: #e22;
+  color: #c33440;
   border-color: #ffbcbc;
   cursor: pointer;
 }
@@ -159,12 +159,12 @@
   border: 1px solid #dfe5ed;
   border-radius: 6px;
   padding: 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .product-models small {
   display: block;
-  color: #64748b;
-  font-size: 11px;
+  color: #5b6b82;
+  font-size: 14px;
   margin-top: 5px;
 }
 .product-stock-heading {
@@ -179,7 +179,7 @@
   border: 0;
 }
 .product-stock-heading span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .product-stock-table {
   overflow: auto;
@@ -188,12 +188,12 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   min-width: 450px;
 }
 .product-stock-table th {
   background: #f8fafc;
-  color: #64748b;
+  color: #5b6b82;
   font-weight: 500;
 }
 .product-stock-table th,
@@ -204,10 +204,10 @@
 .product-stock-table small {
   margin-left: 6px;
   background: #edf2ff;
-  color: #4b5eff;
+  color: #3f51f2;
   border-radius: 10px;
   padding: 3px 6px;
-  font-size: 10px;
+  font-size: 14px;
 }
 @media (max-width: 800px) {
   .product-detail-grid {
@@ -231,15 +231,15 @@
   padding: 18px 20px;
 }
 .branch-product-stock-body > small {
-  color: #64748b;
-  font-size: 12px;
+  color: #5b6b82;
+  font-size: 14px;
 }
 .branch-stock-quantity {
   display: flex;
   align-items: baseline;
   gap: 6px;
   margin: 8px 0 18px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .branch-stock-quantity strong {
   font-size: 28px;
@@ -248,11 +248,11 @@
   margin-left: auto;
   padding: 3px 8px;
   border-radius: 15px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .branch-stock-quantity .enough {
   background: #ecfcf3;
-  color: #008263;
+  color: #157a4f;
 }
 .branch-stock-quantity .low {
   background: #fff4e5;
@@ -267,10 +267,10 @@
   gap: 12px;
   border-top: 1px solid #edf0f4;
   padding: 11px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .branch-product-stock dt {
-  color: #64748b;
+  color: #5b6b82;
 }
 .branch-product-stock dd {
   margin: 0;
@@ -291,8 +291,8 @@
   border: 1px solid #d0d8e5;
   border-radius: 5px;
   font: inherit;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
 }
 .branch-stock-tools button:disabled {
   opacity: 0.6;
@@ -300,12 +300,12 @@
 }
 .product-detail .product-stock-breakdown {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
   text-align: left;
   white-space: normal;
 }
 .product-detail .product-stock-breakdown summary {
-  color: #4b5eff;
+  color: #3f51f2;
   cursor: pointer;
 }
 .product-detail .product-stock-breakdown summary:focus-visible {
@@ -323,7 +323,7 @@
   border-top: 1px solid #edf0f4;
 }
 .product-detail .product-stock-breakdown dt {
-  color: #64748b;
+  color: #5b6b82;
 }
 .product-detail .product-stock-breakdown dd {
   margin: 0;
@@ -343,7 +343,7 @@
 .product-stock-heading > button,
 .product-stock-heading > .product-stock-link {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 10px;
   border: 1px solid #d0d5dd;
   border-radius: 6px;
@@ -369,6 +369,6 @@
 /* BH7 (GVHD 20/11): mã hàng lỗi */
 .product-variant-label {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mf-text-2);
 }

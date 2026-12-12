@@ -163,6 +163,10 @@ export default function ManagerTransferListPage() {
         <InventoryNotice
           loading={r.loading}
           error={r.error || scope.storesError}
+          onRetry={() => {
+            r.retry()
+            scope.retryStores()
+          }}
         />
         {success && (
           <p className="tf-success-notice" role="status">

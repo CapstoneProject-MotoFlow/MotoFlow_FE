@@ -19,7 +19,7 @@
   margin: 0;
 }
 .notifications-heading nav {
-  font-size: 13px;
+  font-size: 14px;
   color: #526681;
 }
 .notifications-heading a {
@@ -37,11 +37,11 @@
   border: 0;
   background: transparent;
   padding: 7px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .notifications-tabs button[aria-pressed='true'] {
   background: white;
-  color: #4b5eff;
+  color: #3f51f2;
 }
 .notifications-list {
   list-style: none;
@@ -60,16 +60,16 @@
   flex: 1;
 }
 .notifications-list p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   margin: 0 0 5px;
 }
 .notifications-list small {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
 }
 .notifications-list strong {
-  color: #4b5eff;
+  color: #3f51f2;
   font-weight: 400;
 }
 .notifications-symbol {
@@ -78,7 +78,7 @@
   width: 30px;
   height: 30px;
   background: #edf2ff;
-  color: #4b5eff;
+  color: #3f51f2;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -97,8 +97,8 @@
 .notifications-empty {
   padding: 40px;
   text-align: center;
-  color: #64748b;
-  font-size: 13px;
+  color: #5b6b82;
+  font-size: 14px;
 }
 .notification-anchor {
   position: relative;
@@ -128,8 +128,8 @@
   font-size: 14px;
 }
 .notification-popover small {
-  font-size: 10px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
 }
 .notification-popover-list {
   max-height: 320px;
@@ -148,7 +148,7 @@
 }
 .notification-popover-list p {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -163,7 +163,7 @@
   text-align: center;
   text-decoration: none;
   color: #33445f;
-  font-size: 12px;
+  font-size: 14px;
   border: 1px solid #d0d8e5;
   border-radius: 5px;
   padding: 8px;
@@ -180,7 +180,6 @@
 .notifications-page {
   width: min(100%, 1100px);
   margin: 0 auto;
-  padding-top: 0;
 }
 .notifications-list li.is-read {
   background: white;
@@ -220,7 +219,7 @@
 .notification-popover-list > p button {
   min-height: 0;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   border: 1px solid #d0d5dd;
   border-radius: 5px;
   padding: 6px 8px;
@@ -234,8 +233,8 @@
 }
 .notification-item-controls p[role='alert'],
 .notification-error {
-  color: #d92d20;
-  font-size: 12px;
+  color: #c33440;
+  font-size: 14px;
 }
 .notification-error {
   padding: 12px 20px;

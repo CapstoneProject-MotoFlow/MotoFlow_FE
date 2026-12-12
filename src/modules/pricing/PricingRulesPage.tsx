@@ -69,12 +69,17 @@ export default function PricingRulesPage() {
       <InventoryNotice
         loading={rules.loading || limits.loading}
         error={rules.error || limits.error}
+        onRetry={() => {
+          rules.retry()
+          limits.retry()
+        }}
       />
       {tab === 'suggestions' && (
         <>
           <InventoryNotice
             loading={categories.loading}
             error={categories.error}
+            onRetry={categories.retry}
           />
           {rules.data && categories.data && (
             <SuggestionRules

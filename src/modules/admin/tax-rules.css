@@ -62,7 +62,7 @@
 }
 .taxr-facts dt {
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .taxr-facts dd {
   margin: 0;
@@ -74,7 +74,7 @@
 .taxr-meta {
   margin: 0;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .taxr-scheduled-box {
@@ -85,7 +85,7 @@
   border-radius: 10px;
   background: #f5faff;
   color: #1d2939;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .taxr-scheduled-box p {
@@ -127,7 +127,7 @@
   font-weight: 500;
 }
 .taxr-required {
-  color: #d92d20;
+  color: #c33440;
   margin-left: 2px;
 }
 .taxr-field input,
@@ -173,7 +173,7 @@
   padding: 8px 10px;
   background: #f8fafc;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-align: left;
   border-bottom: 1px solid #eaecf0;
@@ -201,7 +201,7 @@
   background: #fff;
   color: #b42318;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -220,7 +220,7 @@
   padding: 10px 9px;
 }
 .admin-dashboard.admin-dashboard .dashboard-main .taxr-history-table td {
-  font-size: 13px;
+  font-size: 14px;
 }
 .taxr-history-table th {
   white-space: normal;

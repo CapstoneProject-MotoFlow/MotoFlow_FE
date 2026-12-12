@@ -80,12 +80,12 @@
 .etax-kpi-sub {
   margin: 0;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .etax-panel-meta {
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .etax-table {
   font-variant-numeric: tabular-nums;
@@ -107,13 +107,13 @@
   cursor: pointer;
 }
 .etax-quarter-toggle:hover {
-  color: #465fff;
+  color: #3f51f2;
 }
 .etax-caret {
   display: inline-block;
   width: 14px;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
 }
 .etax-quarter-row.is-unstarted td {
@@ -123,7 +123,7 @@
 .etax-store-row td {
   background: #f8fafc;
   color: #344054;
-  font-size: 13px;
+  font-size: 14px;
 }
 .etax-store-row td:first-child {
   padding-left: 40px;
@@ -172,7 +172,7 @@
 .etax-threshold-kinds {
   margin: 0;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .etax-progress {
   height: 6px;
@@ -205,7 +205,7 @@
 }
 .etax-rules-facts dt {
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .etax-rules-facts dd {
   margin: 0;
@@ -223,14 +223,14 @@
 .etax-bands-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .etax-bands-table th {
   padding: 9px 12px;
   background: #f8fafc;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-align: left;
   border-bottom: 1px solid #eaecf0;

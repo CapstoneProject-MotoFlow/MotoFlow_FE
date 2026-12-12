@@ -119,7 +119,7 @@
 }
 .nav-group-title {
   margin: 10px 10px 4px;
-  color: #65748c;
+  color: #5b6b82;
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -232,7 +232,7 @@
   text-overflow: ellipsis;
 }
 .account-search input::placeholder {
-  color: #7a879b;
+  color: #5b6b82;
 }
 .search-results {
   position: absolute;
@@ -265,7 +265,7 @@
 }
 .search-results p {
   margin: 8px;
-  color: #68758a;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .search-result-name {
@@ -273,7 +273,7 @@
   font-weight: 600;
 }
 .search-result-meta {
-  color: #6c7890;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .profile-area {
@@ -311,7 +311,7 @@
   font-weight: 600;
 }
 .profile-text small {
-  color: #647188;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .profile-caret {
@@ -319,7 +319,7 @@
   height: 20px;
   flex-shrink: 0;
   align-self: center;
-  color: #708099;
+  color: #5b6b82;
   transition: transform 0.15s ease;
 }
 .profile-button[aria-expanded='true'] .profile-caret {
@@ -349,7 +349,7 @@
   font-weight: 600;
 }
 .profile-menu-heading small {
-  color: #65738a;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .profile-menu-link,
@@ -378,7 +378,7 @@
 .profile-menu-logout svg {
   width: 15px;
   height: 15px;
-  color: #65738a;
+  color: #5b6b82;
 }
 .profile-menu-logout {
   border-bottom: 0;
@@ -665,7 +665,7 @@
 .owner-notice button {
   border: 0;
   background: transparent;
-  color: #65748c;
+  color: #5b6b82;
   font-size: 1.5rem;
   cursor: pointer;
 }
@@ -734,7 +734,7 @@
 }
 .owner-accordion .sidebar-link.is-active {
   background: #edf2ff;
-  color: #4b5eff;
+  color: #3f51f2;
 }
 .owner-dashboard .sidebar-scope {
   /* Review C5: thẻ phạm vi gọn một dòng để không che menu. */
@@ -745,7 +745,7 @@
   border-radius: 10px;
   background: #f8f9fb;
   padding: 9px 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .owner-dashboard .sidebar-scope strong {
   font-size: 14px;
@@ -782,8 +782,8 @@
   min-width: 18px;
   border-radius: 999px;
   background: #edf2ff;
-  color: #4b5eff;
-  font-size: 12px;
+  color: #3f51f2;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
   padding: 1px 5px;
@@ -793,7 +793,7 @@
   padding: 12px 16px;
   margin: 0;
   border-top: 1px solid #edf0f4;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .login-layout.login-layout-centered {

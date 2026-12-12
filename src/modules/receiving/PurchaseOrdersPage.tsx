@@ -863,7 +863,16 @@ export default function PurchaseOrdersPage() {
           <p role="status">Đang tải…</p>
         )}
         {!drafts && !dateRangeError && !loading && error && (
-          <p role="alert">{error}</p>
+          <p role="alert">
+            {error}{' '}
+            <button
+              type="button"
+              className="mf-btn mf-btn--sm mf-btn--secondary"
+              onClick={() => setRevision((value) => value + 1)}
+            >
+              Thử lại
+            </button>
+          </p>
         )}
         {drafts ? (
           <ServerDraftList<PurchaseOrderDraftRow>
@@ -1226,7 +1235,7 @@ export default function PurchaseOrdersPage() {
                           </tr>
                         )
                       })}
-                    {!total && (
+                    {!total && !loading && !error && (
                       <tr>
                         <td colSpan={8} className="mf-table-empty receiving-empty-cell">
                           Chưa có đơn nhập hàng để hiển thị.
@@ -1357,6 +1366,7 @@ function PurchaseOrderDetail({ id }: { id?: string }) {
             {detail.canCancel && (
               <button
                 type="button"
+                className="mf-btn mf-btn--secondary"
                 aria-expanded={cancelOpen}
                 disabled={cancelling}
                 onClick={() => setCancelOpen((value) => !value)}

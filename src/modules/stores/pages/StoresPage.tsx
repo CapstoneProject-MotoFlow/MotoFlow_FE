@@ -401,7 +401,14 @@ export default function StoresPage() {
               className="dashboard-banner error-banner stores-error"
               role="alert"
             >
-              {error}
+              {error}{' '}
+              <button
+                type="button"
+                className="mf-btn mf-btn--sm mf-btn--secondary"
+                onClick={() => setRefreshKey((key) => key + 1)}
+              >
+                Thử lại
+              </button>
             </div>
           )}
           <div className="table-scroll mf-table-scroll">
@@ -493,7 +500,7 @@ export default function StoresPage() {
                       </td>
                     </tr>
                   ))
-                ) : (
+                ) : error ? null : (
                   <tr>
                     <td className="stores-placeholder" colSpan={7}>
                       Không có cửa hàng phù hợp.

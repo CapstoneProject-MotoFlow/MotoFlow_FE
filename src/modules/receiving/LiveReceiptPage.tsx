@@ -8,10 +8,12 @@ import ReceiptActionDialog from './ReceiptActionDialog'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import {
   excessDecisionBody,
+  expiredGoodsError,
   excessUndecidedCount,
   inspectionCountFields,
   inspectionResult,
   inspectionResultFields,
+  receiptDateLimits,
 } from './receivingRules'
 import LotDatesDialog from './LotDatesDialog'
 import ReceiptDocuments, { type ReceiptDocument } from './ReceiptDocuments'
@@ -303,6 +305,13 @@ function ReceiptForm({
       dates.expiryDate < dates.manufactureDate
     )
   }
+  function expiredGoodsMessage(line: Line) {
+    return expiredGoodsError(
+      lotDates[line.id]?.expiryDate,
+      receiptDateLimits().date,
+      resultFor(line)?.passedQty ?? 0,
+    )
+  }
 
   const inspectionTotals = editing
     ? rows.reduce(
@@ -357,6 +366,10 @@ function ReceiptForm({
     }
     if (editing && receipt.lines.some(hasInvalidLotDates)) {
       setError('Hạn dùng không được trước ngày sản xuất. Hãy sửa ngày ở dòng báo lỗi.')
+      return
+    }
+    if (editing && receipt.lines.some((line) => expiredGoodsMessage(line))) {
+      setError('Có dòng hàng hết hạn còn số Đạt. Hãy sửa số ở dòng báo lỗi.')
       return
     }
     if (noteRequired && !inspectionNote.trim()) {
@@ -625,6 +638,11 @@ function ReceiptForm({
                       {editing && hasInvalidLotDates(line) && (
                         <small className="receiving-field-error" role="alert">
                           Hạn dùng không được trước ngày sản xuất.
+                        </small>
+                      )}
+                      {editing && expiredGoodsMessage(line) && (
+                        <small className="receiving-field-error" role="alert">
+                          {expiredGoodsMessage(line)}
                         </small>
                       )}
                       {editing && (

@@ -26,6 +26,7 @@ export function useSalesList(
     data?: Page<SummaryDto>
     error?: string
   }>()
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!enabled) return
     const controller = new AbortController()
@@ -43,7 +44,7 @@ export function useSalesList(
       clearTimeout(timer)
       controller.abort()
     }
-  }, [key, enabled])
+  }, [key, enabled, attempt])
   useQuietRefresh((signal) => {
     const k = key
     loadSalesList(JSON.parse(k), signal)
@@ -59,6 +60,10 @@ export function useSalesList(
     data: enabled && response?.key === key ? response.data : undefined,
     error: enabled && response?.key === key ? response.error : undefined,
     loading: enabled && response?.key !== key,
+    retry() {
+      setResponse(undefined)
+      setAttempt((previous) => previous + 1)
+    },
   }
 }
 

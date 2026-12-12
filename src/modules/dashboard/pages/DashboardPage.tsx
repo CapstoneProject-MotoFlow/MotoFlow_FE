@@ -97,7 +97,7 @@ export default function DashboardPage() {
             meta: item.sku,
             select: () => {
               if (role === 'OWNER') {
-                navigate('/owner/products?sku=' + encodeURIComponent(item.sku))
+                navigate('/owner/products?q=' + encodeURIComponent(item.sku))
                 return
               }
               const row = document.getElementById(`product-${item.id}`)

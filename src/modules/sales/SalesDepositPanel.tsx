@@ -62,6 +62,8 @@ export default function SalesDepositPanel({
     const input = { cash: amount, transfer, reference, expiresOn }
     const problem = validateSplitDeposit(input, todayIso(), {
       requireExpiry: !deposit.expiresOn,
+      depositHeld: deposit.remaining + deposit.unverified,
+      orderTotal: order.total ?? undefined,
     })
     if (problem) {
       setError(problem)

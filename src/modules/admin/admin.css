@@ -50,7 +50,7 @@
 }
 .account-row-actions > .mf-btn.mf-btn {
   padding: 0 9px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 /* Nhãn "Bạn" cạnh tên đăng nhập của chính người đang xem. */
 .account-list-table td small em {
@@ -60,7 +60,7 @@
   border-radius: 10px;
   color: #53637c;
   background: #f0f2f6;
-  font-size: 13px;
+  font-size: 14px;
   font-style: normal;
 }
 .permission-switch {
@@ -155,7 +155,7 @@
 }
 .account-form-grid label b,
 .account-choice-group legend b {
-  color: #ee4a57;
+  color: #c33440;
 }
 .account-form-grid input {
   width: 100%;
@@ -221,7 +221,7 @@
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
-  color: #3183d3;
+  color: #00699e;
 }
 .account-modal-actions {
   display: flex;
@@ -231,12 +231,12 @@
 }
 .account-form-error {
   margin: -10px 0 15px;
-  color: #d43d49;
+  color: #c33440;
   font-size: 1rem;
 }
 .created-password > p {
   margin: -5px 0 20px;
-  color: #65738a;
+  color: #5b6b82;
   font-size: 1.0625rem;
   line-height: 1.6;
 }
@@ -277,7 +277,7 @@
 .permission-loading {
   min-height: 150px;
   padding-top: 40px;
-  color: #65738a;
+  color: #5b6b82;
   text-align: center;
   font-size: 1.0625rem;
 }
@@ -297,11 +297,11 @@
 .permission-stores small {
   display: block;
   margin-top: 7px;
-  color: #738097;
+  color: #5b6b82;
   font-size: 0.875rem;
 }
 .permission-stores.is-disabled .account-choice-grid label {
-  color: #778396;
+  color: #5b6b82;
   background: #fafbfc;
 }
 .account-choice-grid label.is-unavailable {
@@ -331,7 +331,7 @@
   cursor: not-allowed;
 }
 .permission-modal-toggle:disabled > span:last-child {
-  color: #79869a;
+  color: #5b6b82;
 }
 .permission-modal-toggle .permission-switch {
   flex: 0 0 auto;
@@ -404,7 +404,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  color: #4c5dff;
+  color: #3f51f2;
   background: #e9efff;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -420,7 +420,7 @@
 }
 .confirm-account-card small {
   margin-top: 3px;
-  color: #68758a;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .account-confirm-modal .account-modal-actions {
@@ -469,7 +469,7 @@
   white-space: nowrap;
 }
 .history-values span {
-  color: #8a96a8;
+  color: #5b6b82;
 }
 .history-reason {
   min-width: 190px;
@@ -534,7 +534,7 @@
   border: 1px solid currentColor;
   border-radius: 50%;
   flex-shrink: 0;
-  color: #00a957;
+  color: #157a4f;
   font-size: 14px;
 }
 .account-toast.is-error .account-toast-symbol {
@@ -555,7 +555,7 @@
 }
 .account-sessions-intro {
   margin: 0 0 16px;
-  color: #65748c;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .account-sessions-dialog .session-table-scroll {
@@ -567,7 +567,7 @@
   padding: 18px;
   border: 1px dashed #d4dbe6;
   border-radius: 10px;
-  color: #65748c;
+  color: #5b6b82;
   text-align: center;
 }
 .account-sessions-confirm p {

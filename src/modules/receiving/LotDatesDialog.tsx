@@ -6,6 +6,20 @@
  */
 import { useState, type FormEvent } from 'react'
 import FormDialog from '../../shared/ui/FormDialog'
+import { manufactureDateError } from './receivingRules'
+
+/** Hôm nay theo máy khách, YYYY-MM-DD (ô ngày không kèm múi giờ). */
+function today() {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+function yesterday() {
+  const now = new Date()
+  now.setDate(now.getDate() - 1)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
 
 export type LotDates = {
   manufacturerLotNo: string
@@ -51,6 +65,11 @@ export default function LotDatesDialog({
     }
     if (manufactureDate && !expiryDate) {
       setError('Vui lòng nhập hạn dùng khi có ngày sản xuất.')
+      return
+    }
+    const manufactureError = manufactureDateError(manufactureDate, today())
+    if (manufactureError) {
+      setError(manufactureError)
       return
     }
     if (manufactureDate && expiryDate < manufactureDate) {
@@ -99,6 +118,7 @@ export default function LotDatesDialog({
           Ngày sản xuất
           <input
             type="date"
+            max={yesterday()}
             value={manufactureDate}
             onChange={(event) => {
               setManufactureDate(event.target.value)

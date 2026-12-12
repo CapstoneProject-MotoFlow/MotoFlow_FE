@@ -216,6 +216,13 @@ export default function StockCountListPage() {
                 completed.error ||
                 cancelled.error
           }
+          onRetry={() => {
+            r.retry()
+            scope.retryStores()
+            all.retry()
+            completed.retry()
+            cancelled.retry()
+          }}
         />
         <div className="mf-table-scroll">
           <table className="mf-table">

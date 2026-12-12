@@ -31,7 +31,7 @@
 .rv-page > .stock-heading nav,
 .sales-workspace > .stock-heading nav,
 .tf-page > header nav {
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
 }
 .sales-workspace .stock-panel,
@@ -54,7 +54,7 @@
 }
 .sales-workspace .stock-filter,
 .sales-workspace .stock-filters > label {
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-page .tf-filters label:has(input[type='checkbox']) {
   display: inline-flex;
@@ -87,7 +87,7 @@
   margin: 0;
 }
 .rv-page .rv-overview small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .rv-page .rv-overview .rv-stat-icon {
   width: 40px;
@@ -99,7 +99,7 @@
 }
 .rv-page .rv-table th,
 .rv-page .rv-table small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .count-workspace .stock-empty {
   padding: 42px 20px;
@@ -123,17 +123,17 @@
 .count-workspace .stock-table td,
 .count-workspace .stock-table th {
   padding: 14px 20px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .count-workspace .stock-table th {
-  font-size: 12px;
+  font-size: 14px;
 }
 .count-workspace .stock-table small {
   display: block;
   line-height: 1.5;
   margin-top: 4px;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .count-workspace .stock-table td {
   white-space: normal;
@@ -174,7 +174,7 @@
   font: inherit;
 }
 .count-extra-filters {
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
 }
 .count-extra-filters summary {
@@ -221,7 +221,7 @@
   outline-offset: -2px;
 }
 .owner-chain-metrics span {
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
 }
 .owner-chain-metrics strong {
@@ -236,7 +236,7 @@
   background: #465fff;
   color: white !important;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .owner-monitoring .stock-table td,
@@ -244,7 +244,7 @@
   padding: 14px 20px;
 }
 .owner-monitoring .stock-table th {
-  font-size: 12px;
+  font-size: 14px;
 }
 .owner-monitoring .stock-table td {
   font-size: 14px;

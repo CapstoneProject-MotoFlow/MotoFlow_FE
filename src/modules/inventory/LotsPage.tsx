@@ -238,6 +238,13 @@ export default function LotsPage() {
                 suppliers.error ??
                 selected.error)
           }
+          onRetry={() => {
+            lots.retry()
+            scope.retryStores()
+            lotSuggestions.retry()
+            suppliers.retry()
+            selected.retry()
+          }}
         />
         <div className="mf-table-scroll">
           <table className="mf-table">

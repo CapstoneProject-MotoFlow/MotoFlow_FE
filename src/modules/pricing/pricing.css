@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .pricing-dialog input,
 .pricing-dialog select,
@@ -27,7 +27,7 @@
   padding: 8px 12px;
   border-radius: 6px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   min-height: 36px;
 }
@@ -56,14 +56,14 @@
 .pricing-table table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
 }
 .pricing-table th {
   text-align: left;
   background: #f8f9fc;
   color: #52627a;
   font-weight: 500;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .pricing-table th,
@@ -79,7 +79,7 @@
 .pricing-dialog small {
   display: block;
   color: #667085;
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 5px;
   line-height: 1.5;
 }
@@ -95,13 +95,13 @@
   color: #087c54;
 }
 .pricing-negative {
-  color: #d92d20;
+  color: #c33440;
 }
 .pricing-empty {
   text-align: center;
   padding: 35px 20px;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .pricing-empty button {
   display: block;
@@ -113,7 +113,7 @@
   border: 1px solid #dce6ff;
   border-radius: 8px;
   padding: 13px 16px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pricing-recap {
@@ -156,7 +156,7 @@
 }
 .pricing-config p,
 .pricing-note {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pricing-note {
@@ -168,7 +168,7 @@
 }
 .pricing-config details {
   margin-top: 18px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .pricing-config summary {
   cursor: pointer;
@@ -239,7 +239,7 @@
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 22px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .pricing-current-limit > strong {
   font-size: 26px;
@@ -253,13 +253,13 @@
 }
 .pricing-rules-page .pricing-limit-inputs > label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   min-width: 0;
   line-height: 1.5;
   white-space: nowrap;
 }
 .pricing-limit-inputs label > span {
-  color: #f04438;
+  color: #c33440;
 }
 .pricing-limit-inputs label > input,
 .pricing-percent-input {
@@ -282,12 +282,12 @@
   position: absolute;
   right: 10px;
   top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: #52627a;
   pointer-events: none;
 }
 .pricing-help {
-  font-size: 13px;
+  font-size: 14px;
   color: #52627a;
 }
 .pricing-history-footer {
@@ -346,13 +346,13 @@
   min-height: 34px;
   text-align: right;
   padding: 6px 23px 6px 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .pricing-inline-percent > span {
   position: absolute;
   right: 8px;
   top: 9px;
-  font-size: 11px;
+  font-size: 14px;
   color: #667085;
   pointer-events: none;
 }
@@ -363,7 +363,7 @@
 .pricing-rules-page .pricing-product-filter input {
   width: 100%;
   padding-inline-end: 2rem;
-  font-size: 13px;
+  font-size: 14px;
 }
 .pricing-override-row {
   display: grid;
@@ -377,7 +377,7 @@
   display: grid;
   gap: 3px;
   align-self: center;
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .pricing-override-part small {
@@ -385,13 +385,13 @@
 }
 .pricing-override-row button {
   min-height: 34px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .pricing-rule-save {
   padding: 18px 16px;
 }
 .pricing-subtle {
-  font-size: 11px;
+  font-size: 14px;
   color: #667085;
   line-height: 1.6;
   margin: 12px 0 0;
@@ -402,7 +402,7 @@
   color: #087c54;
 }
 .pricing-suggestion-right .mf-table small.pricing-negative {
-  color: #d92d20;
+  color: #c33440;
 }
 @media (max-width: 1000px) {
   .pricing-suggestion-grid {

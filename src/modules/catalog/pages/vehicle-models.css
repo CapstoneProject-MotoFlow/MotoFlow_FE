@@ -37,7 +37,7 @@
   display: block;
   margin-top: 4px;
   color: #526681;
-  font-size: 13px;
+  font-size: 14px;
 }
 .vehicle-icon {
   display: grid;
@@ -64,7 +64,7 @@
 .vehicle-message {
   padding: 30px;
   text-align: center;
-  color: #74849a;
+  color: #5b6b82;
 }
 .vehicle-form fieldset {
   padding: 0;
@@ -85,7 +85,7 @@
   min-width: 0;
 }
 .vehicle-form b {
-  color: #ed4747;
+  color: #c33440;
 }
 .vehicle-form input,
 .vehicle-form select {
@@ -109,7 +109,7 @@
     flex-direction: column;
   }
   .vehicle-heading nav {
-    font-size: 12px;
+    font-size: 14px;
   }
   .vehicle-form-row {
     grid-template-columns: 1fr;

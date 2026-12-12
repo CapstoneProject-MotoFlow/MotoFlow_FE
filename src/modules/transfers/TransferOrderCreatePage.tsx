@@ -1,6 +1,7 @@
 import { makeupChoices, unplannedQuantity } from './transferRules'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useUnsavedGuard } from '../../shared/hooks/useUnsavedGuard'
 import axiosClient from '../../shared/api/axiosClient'
 import { documentCode } from '../../shared/utils/documentCode'
 import {
@@ -34,6 +35,12 @@ export default function TransferOrderCreatePage() {
     ]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const { dialog: unsavedDialog, allowLeave } = useUnsavedGuard([
+    source,
+    dest,
+    rows,
+    originalId,
+  ])
   const counter = useRef(1),
     lock = useRef(false),
     origin = useInventoryData<Transfer>(
@@ -126,6 +133,7 @@ export default function TransferOrderCreatePage() {
           makeupForCaseId: l.makeupForCaseId,
         })),
       })
+      allowLeave()
       navigate('/transfer-orders/' + r.data.id)
     } catch (e) {
       setError(inventoryError(e))
@@ -146,6 +154,7 @@ export default function TransferOrderCreatePage() {
           void save()
         }}
       >
+        {unsavedDialog}
         <fieldset disabled={busy}>
           <div className="tf-create-top">
             <section>

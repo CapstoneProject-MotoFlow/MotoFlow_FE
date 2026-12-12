@@ -7,6 +7,7 @@ import { useEffect, useState, useCallback } from 'react'
 import EmptyState from '../../../shared/ui/EmptyState'
 import { formatMoney } from '../../../shared/utils/format'
 import { Link } from 'react-router-dom'
+import { useUrlSearch } from '../../../shared/hooks/useUrlSearch'
 import axiosClient from '../../../shared/api/axiosClient'
 import CustomerForm from '../components/CustomerForm'
 import type { Customer } from '../types'
@@ -39,13 +40,12 @@ export default function CustomerListPage({
     : 'Công nợ tại cửa hàng của bạn'
   const [totalItems, setTotalItems] = useState(0)
   const [rows, setRows] = useState<Row[]>([])
-  const [q, setQ] = useState('')
+  const { q, page, search, setPage } = useUrlSearch()
   const [debt, setDebt] = useState(false)
   const [creditOnly, setCreditOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
-  const [page, setPage] = useState(0)
   const [editing, setEditing] = useState<Customer | null | undefined>()
   const [creditCustomer, setCreditCustomer] = useState<Row>()
   const close = useCallback(() => setEditing(undefined), [])
@@ -108,11 +108,7 @@ export default function CustomerListPage({
             <input
               aria-label="Tìm khách hàng"
               placeholder="Tìm tên, số điện thoại hoặc mã khách"
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value)
-                setPage(0)
-              }}
+              {...search}
             />
           </FilterField>
           <label className="mf-filter-check">

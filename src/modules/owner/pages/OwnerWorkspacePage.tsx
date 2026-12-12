@@ -14,6 +14,7 @@ import { searchProducts } from '../../catalog/api/searchProducts'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
+import { useUrlSearch } from '../../../shared/hooks/useUrlSearch'
 import {
   ListPage,
   ListCard,
@@ -43,7 +44,7 @@ export default function OwnerWorkspacePage({
   const [vehicleText, setVehicleText] = useState('')
   const [modelText, setModelText] = useState('')
   const [categoryText, setCategoryText] = useState('')
-  const [q, setQ] = useState(params.get('sku') || '')
+  const { q, page, search, setPage } = useUrlSearch()
   const [filters, setFilters] = useState({
     storeId: inventory ? params.get('storeId') || '' : '',
     vehicleType: '',
@@ -53,7 +54,6 @@ export default function OwnerWorkspacePage({
     status: 'ACTIVE',
     inStockOnly: inventory && params.get('inStockOnly') === 'true',
   })
-  const [page, setPage] = useState(0)
   const [data, setData] = useState<{
     items: DashboardProduct[]
     totalItems: number
@@ -162,11 +162,7 @@ export default function OwnerWorkspacePage({
             <input
               aria-label="Tìm phụ tùng"
               placeholder="Tìm theo tên, SKU hoặc mã OEM"
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value)
-                setPage(0)
-              }}
+              {...search}
             />
           </FilterField>
           {inventory && (

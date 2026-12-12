@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import { formatDateTime, formatMoney } from '../../shared/utils/format'
@@ -109,6 +109,44 @@ export default function InventoryPeriodsPage() {
     revision,
     !!id && closing,
   )
+  const closeModalRef = useRef<HTMLElement>(null)
+  function closeModal() {
+    setClosing(false)
+    if (searchParams.has('close')) setSearchParams({})
+  }
+  // Focus-trap/Esc/khóa cuộn/trả focus giống các popup dùng chung (ConfirmDialog, FormDialog).
+  useEffect(() => {
+    if (!closing) return
+    const previous = document.activeElement as HTMLElement | null
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeModalRef.current?.querySelector<HTMLElement>('button')?.focus()
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) closeModal()
+      if (event.key !== 'Tab') return
+      const controls = Array.from(
+        closeModalRef.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled)',
+        ) || [],
+      )
+      const first = controls[0],
+        last = controls.at(-1)
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    document.addEventListener('keydown', key)
+    return () => {
+      document.body.style.overflow = overflow
+      document.removeEventListener('keydown', key)
+      previous?.focus()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closing])
   const years = useMemo(
     () => [...new Set((periods.data ?? []).map((item) => item.month.slice(0, 4)))].sort().reverse(),
     [periods.data],
@@ -156,7 +194,7 @@ export default function InventoryPeriodsPage() {
                   <td>{period.closedAt ? formatDateTime(period.closedAt) : '—'}</td>
                   <td><div className="mf-row-actions"><Link className="mf-btn mf-btn--sm mf-btn--secondary" to={`/inventory/periods/${period.id}`}>Nhập, xuất, tồn</Link>{period.nextToClose && <Link className="mf-btn mf-btn--sm mf-btn--primary" to={`/inventory/periods/${period.id}?close=1`}>Đóng kỳ</Link>}</div></td>
                 </tr>)}
-                {!periods.loading && !rows.length && <tr><td colSpan={5} className="mf-table-empty">Không có kỳ kho trong năm đã chọn.</td></tr>}
+                {!periods.loading && !periods.error && !rows.length && <tr><td colSpan={5} className="mf-table-empty">Không có kỳ kho trong năm đã chọn.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -200,8 +238,8 @@ export default function InventoryPeriodsPage() {
           <Pagination total={data.page.totalItems} page={page} size={data.page.size} loading={balances.loading} onPage={setPage} />
         </section>
       </>}
-      {closing && <div className="period-modal-backdrop"><section className="period-modal" role="dialog" aria-modal="true" aria-labelledby="period-close-title">
-        <header><h2 id="period-close-title">Đóng kỳ kho</h2><button type="button" aria-label="Đóng" onClick={() => {setClosing(false); if (searchParams.has('close')) setSearchParams({})}}>×</button></header>
+      {closing && <div className="period-modal-backdrop"><section className="period-modal" ref={closeModalRef} role="dialog" aria-modal="true" aria-labelledby="period-close-title">
+        <header><h2 id="period-close-title">Đóng kỳ kho</h2><button type="button" aria-label="Đóng" onClick={closeModal}>×</button></header>
         <div className="period-modal-body"><InventoryNotice loading={preview.loading} error={error || preview.error} onRetry={preview.reload} />
           {preview.data && <>
             <p className={preview.data.canClose ? 'period-check-ok' : 'period-check-error'}>{preview.data.canClose ? 'Kỳ đủ điều kiện đóng.' : `Chưa thể đóng kỳ (${periodCloseReason(preview.data.reason)}).`}</p>
@@ -212,7 +250,7 @@ export default function InventoryPeriodsPage() {
             {preview.data.canClose && <label className="period-confirm"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /> Tôi hiểu kỳ đã đóng thì không thể mở lại.</label>}
           </>}
         </div>
-        <footer><button type="button" className="mf-btn mf-btn--secondary" onClick={() => {setClosing(false); if (searchParams.has('close')) setSearchParams({})}}>Hủy</button><button type="button" className="mf-btn mf-btn--primary" disabled={!preview.data?.canClose || !confirmed || busy} onClick={() => void closePeriod()}>{busy ? 'Đang đóng…' : 'Xác nhận đóng kỳ'}</button></footer>
+        <footer><button type="button" className="mf-btn mf-btn--secondary" onClick={closeModal}>Hủy</button><button type="button" className="mf-btn mf-btn--primary" disabled={!preview.data?.canClose || !confirmed || busy} onClick={() => void closePeriod()}>{busy ? 'Đang đóng…' : 'Xác nhận đóng kỳ'}</button></footer>
       </section></div>}
     </main>
   )

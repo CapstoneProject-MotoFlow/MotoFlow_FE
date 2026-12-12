@@ -4,6 +4,7 @@ import PageHeader from '../../shared/ui/PageHeader'
 import CardHead, { HeadButton } from './CardHead'
 import Hint from '../../shared/ui/Hint'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
+import { useUnsavedGuard } from '../../shared/hooks/useUnsavedGuard'
 import { formatDateTime } from '../../shared/utils/format'
 import { documentCode } from '../../shared/utils/documentCode'
 import axiosClient from '../../shared/api/axiosClient'
@@ -108,6 +109,11 @@ export default function ReplenishmentCreatePage({
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  const { dialog: unsavedDialog, allowLeave } = useUnsavedGuard([
+    store,
+    note,
+    rows,
+  ])
   const lock = useRef(false),
     counter = useRef(Math.max(1, ...rows.map((row) => row.key))),
     destination = scope.owner ? store : String(scope.user?.storeId ?? ''),
@@ -155,6 +161,7 @@ export default function ReplenishmentCreatePage({
             '/replenishment-requests',
             body,
           )
+      allowLeave()
       navigate('/replenishment-requests/' + r.data.id, {
         state: {
           created:
@@ -199,6 +206,7 @@ export default function ReplenishmentCreatePage({
             '/replenishment-requests/drafts',
             body,
           )
+      allowLeave()
       navigate(replenishmentDraftsPath, {
         state: {
           notice: 'Đã lưu nháp ' + documentCode('YBS', r.data.id) + '.',
@@ -219,6 +227,7 @@ export default function ReplenishmentCreatePage({
       await axiosClient.delete(
         '/replenishment-requests/drafts/' + savedDraft.id,
       )
+      allowLeave()
       navigate(replenishmentDraftsPath, {
         state: { notice: 'Đã xóa nháp ' + draftCode + '.' },
       })
@@ -260,6 +269,7 @@ export default function ReplenishmentCreatePage({
           void save()
         }}
       >
+        {unsavedDialog}
         <fieldset disabled={busy}>
           <section>
             <CardHead title="Phụ tùng cần bổ sung">

@@ -7,9 +7,15 @@
 import { canEditCatalog } from '../../../shared/utils/roles'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import ProductImageUrls from '../../catalog/components/ProductImageUrls'
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
+import { useUnsavedGuard } from '../../../shared/hooks/useUnsavedGuard'
 import { apiError } from '../../../shared/api/apiError'
 import '../owner.css'
 import './products.css'
@@ -100,6 +106,12 @@ export default function ProductCreatePage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  // partName/sku/brand/countryOfOrigin/baseUnit/specifications là input gốc — đếm số lần đổi.
+  const [touched, setTouched] = useState(0)
+  const { dialog: unsavedDialog, allowLeave } = useUnsavedGuard(
+    [vehicleType, parent, oem, images, selected, touched],
+    ready,
+  )
   useEffect(() => {
     if (!id) return
     let active = true
@@ -206,8 +218,11 @@ export default function ProductCreatePage() {
           oemCodes: oem,
           vehicleModelIds: selected,
           imageUrls: images,
+          // Người khác có thể đã sửa cùng phụ tùng trong lúc màn này mở (MSG391).
+          ...(id ? { expectedUpdatedAt: initial?.updatedAt } : {}),
         },
       })
+      allowLeave()
       navigate(`${base}/${id || response.data.id}`)
     } catch (err) {
       const data = (
@@ -240,7 +255,8 @@ export default function ProductCreatePage() {
         </p>
       )}
       {ready && (
-        <form noValidate onSubmit={save}>
+        <form noValidate onSubmit={save} onChange={() => setTouched((n) => n + 1)}>
+          {unsavedDialog}
           <fieldset disabled={saving || loading || !canEdit}>
             <div className="part-create-grid">
               <div className="part-create-main">

@@ -11,7 +11,11 @@ import {
   needsDepositChoice,
   type DepositChoice,
 } from './salesCancel'
-import { creditKeptPrepaymentNotice } from './salesCredit'
+import {
+  creditDueDateMessage,
+  creditKeptPrepaymentNotice,
+  minCreditDueDate,
+} from './salesCredit'
 import {
   creditPrepaymentBody,
   creditPrepaymentFigures,
@@ -72,6 +76,7 @@ export default function SalesSettlementDialog({
   // tiền mặt. Ghi nợ có thể kèm trả trước (3b), người bán gõ tiền mặt và chuyển khoản trả trước.
   const payable = order.payableNow ?? 0
   const remaining = order.remainingPayable ?? 0
+  const minDueDate = minCreditDueDate(today())
   const splitMode = action === 'payment' || action === 'credit'
   const [paymentText, setPaymentText] = useState({
       cashText: '',
@@ -335,7 +340,7 @@ export default function SalesSettlementDialog({
                     ),
               )
             ) {
-              setError('Số giao phải là số nguyên từ 0 đến số đã nhặt/yêu cầu.')
+              setError('Số giao phải là số nguyên từ 0 đến số đã lấy/yêu cầu.')
               return
             }
             body = {
@@ -810,7 +815,14 @@ export default function SalesSettlementDialog({
             </div>
             <label>
               Hạn trả
-              <input required name="dueDate" type="date" min={today()} />
+              <input
+                required
+                name="dueDate"
+                type="date"
+                min={minDueDate}
+                defaultValue={minDueDate}
+                data-min-message={creditDueDateMessage(minDueDate)}
+              />
               <FieldError message={validation.errors.dueDate} />
             </label>
             <label>

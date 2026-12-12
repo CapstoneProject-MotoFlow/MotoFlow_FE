@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { InventoryNotice } from '../../inventory/components'
 import { dateTime } from '../../inventory/presentation'
+import { formatMoney } from '../../../shared/utils/format'
 import type { useBranchWork } from './useBranchWork'
 export default function BranchWorkBoard({
   data,
@@ -69,8 +70,16 @@ export default function BranchWorkBoard({
         <h2>Theo dõi</h2>
         <section>
           <p>Doanh số hôm nay</p>
-          <strong>—</strong>
-          <small>Chưa có số liệu tổng hợp</small>
+          <InventoryNotice
+            loading={data.todaySales.loading}
+            error={data.todaySales.error}
+            onRetry={data.todaySales.retry}
+          />
+          {!data.todaySales.loading && !data.todaySales.error && (
+            <strong>
+              {formatMoney(data.todaySales.revenue)}
+            </strong>
+          )}
         </section>
         <section>
           <InventoryNotice

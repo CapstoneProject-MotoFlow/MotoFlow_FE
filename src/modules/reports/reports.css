@@ -43,7 +43,7 @@
   display: grid;
   gap: 6px;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .report-margin-filter select {
   height: 40px;
@@ -57,12 +57,12 @@
 .report-margin-filter span {
   padding-bottom: 10px;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .margin-period-range {
   padding: 0 4px 10px;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 /* Nhãn Tạm tính trong hàng lọc: nằm giữa theo chiều cao ô chọn 40px, thẳng hàng với dòng mô tả kỳ;
    màn hẹp (hàng lọc thành lưới một cột) không kéo giãn hết chiều ngang. */
@@ -98,7 +98,7 @@
 }
 .margin-report-cards article > small {
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .margin-card-icon {
   width: 40px;
@@ -109,7 +109,7 @@
   font-size: 19px;
 }
 .margin-icon-blue {
-  color: #465fff;
+  color: #3f51f2;
   background: #eef4ff;
 }
 .margin-icon-slate {
@@ -117,11 +117,11 @@
   background: #f2f4f7;
 }
 .margin-icon-green {
-  color: #039855;
+  color: #157a4f;
   background: #e9fbf2;
 }
 .margin-icon-cyan {
-  color: #0086c9;
+  color: #00699e;
   background: #eff8ff;
 }
 .margin-panel-actions {
@@ -160,7 +160,7 @@
   align-items: center;
   gap: 12px;
   color: #344054;
-  font-size: 13px;
+  font-size: 14px;
 }
 .margin-category-bar-row > div {
   height: 10px;
@@ -190,7 +190,7 @@
   max-width: 960px;
 }
 .report-export-sets > header b {
-  color: #d92d20;
+  color: #c33440;
 }
 .report-export-sets {
   margin: 18px 16px 0;
@@ -234,16 +234,16 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: 14px;
   color: #344054;
 }
 .report-export-set small {
-  font-size: 11px;
+  font-size: 14px;
   color: #667085;
 }
 .report-export-set .report-export-count {
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 14px;
 }
 .report-export-info {
   width: 14px;
@@ -254,7 +254,7 @@
   border: 1px solid #98a2b3;
   border-radius: 50%;
   color: #667085;
-  font-size: 10px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 500;
   cursor: help;
@@ -262,7 +262,7 @@
 .report-export-sets > header button {
   min-height: 30px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .report-export-list {
   border-radius: 10px;
@@ -293,7 +293,7 @@
   gap: 7px;
   min-width: 175px;
   color: #344054;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .report-filters input,
@@ -348,16 +348,16 @@
   color: #101828;
 }
 .report-metrics strong.blue {
-  color: #465fff;
+  color: #3f51f2;
 }
 .report-metrics strong.green {
-  color: #039855;
+  color: #157a4f;
 }
 .report-metrics strong.orange {
-  color: #dc6803;
+  color: #a35200;
 }
 .report-metrics small {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .report-table-wrap {
@@ -374,7 +374,7 @@
   padding: 13px 18px;
   background: #f8fafc;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -382,7 +382,7 @@
   padding: 14px 18px;
   border-top: 1px solid #eef1f5;
   color: #344054;
-  font-size: 13px;
+  font-size: 14px;
   vertical-align: middle;
 }
 .report-table-wrap td strong {
@@ -396,7 +396,7 @@
   color: #667085;
 }
 .report-table-wrap a {
-  color: #465fff;
+  color: #3f51f2;
   font-weight: 600;
   text-decoration: none;
 }
@@ -423,7 +423,7 @@
   border-radius: 8px;
   background: #f4f7ff;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
 }
 .report-note--warning {
@@ -455,7 +455,7 @@
 }
 .report-export-option span,
 .report-export-option small {
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
 }
 .report-export-footer {
@@ -466,7 +466,7 @@
   gap: 16px;
 }
 .report-export-footer span {
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
 }
 .report-primary {
@@ -502,14 +502,14 @@
   padding: 0 12px;
   background: #f8fafc;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .report-export-history > div > span > small {
   display: block;
   margin-top: 4px;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
 }
 .accounting-status--error {
@@ -525,7 +525,7 @@
   border-radius: 8px;
   background: #fef3f2;
   color: #b42318;
-  font-size: 13px;
+  font-size: 14px;
 }
 .accounting-load-error button {
   min-height: 32px;
@@ -545,7 +545,7 @@
 .report-export-history small,
 .report-export-history p {
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .report-export-history button {
   height: 34px;
@@ -561,7 +561,7 @@
   gap: 6px;
   min-width: 190px;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .report-month-period input {
   height: 40px;
@@ -574,7 +574,7 @@
 }
 .inventory-period-range {
   padding: 0 4px 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .inventory-period-help {
   margin-bottom: 7px;
@@ -601,7 +601,7 @@
   place-items: center;
   border-radius: 12px;
   background: #eef2ff;
-  color: #465fff;
+  color: #3f51f2;
   font-size: 22px;
 }
 .inventory-value-card > div {
@@ -610,27 +610,27 @@
 }
 .inventory-value-card > div > small {
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .inventory-value-card strong {
   color: #101828;
   font-size: 20px;
 }
 .inventory-value-card strong small {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .inventory-value-detail {
   grid-column: 2;
   color: #667085;
-  font-size: 11px;
+  font-size: 14px;
 }
 .inventory-changed-filter {
   display: flex;
   align-items: center;
   gap: 8px;
   color: #344054;
-  font-size: 13px;
+  font-size: 14px;
 }
 .inventory-changed-filter input {
   width: 16px;
@@ -688,7 +688,7 @@
   display: block;
   margin-top: 4px;
   color: #667085;
-  font-size: 11px;
+  font-size: 14px;
 }
 @media (max-width: 850px) {
   .reports-page {

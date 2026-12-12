@@ -32,6 +32,7 @@ import {
 import { refreshNotifications } from '../notifications/notificationService'
 import { documentCode } from '../../shared/utils/documentCode'
 import { useFormValidation } from '../../shared/hooks/useFormValidation'
+import { useUnsavedGuard } from '../../shared/hooks/useUnsavedGuard'
 import './receiving.css'
 
 function Panel({
@@ -72,6 +73,8 @@ type EditableOrder = {
   expectedArrival: string | null
   note: string | null
   canUpdate: boolean
+  /** Dùng làm expectedUpdatedAt khi lưu, để BE phát hiện người khác đã sửa trước (MSG391). */
+  updatedAt?: string
   lines: {
     id: number
     productId: number
@@ -206,6 +209,8 @@ function OrderFormLayout({
         ' phụ tùng chọn từ màn Tồn kho. Chọn nhà cung cấp và nhập giá nhập.'
       : ''
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // expectedArrival/note/reason là input gốc (không có state) — đếm số lần đổi để đưa vào deps.
+  const [touched, setTouched] = useState(0)
   // Dùng dữ liệu điền sẵn một lần; tải lại trang thì không ghi đè bản nháp người dùng đã lưu.
   useEffect(() => {
     if (prefill)
@@ -336,6 +341,13 @@ function OrderFormLayout({
       ]),
     ),
   )
+  const { dialog: unsavedDialog, allowLeave } = useUnsavedGuard([
+    supplierId,
+    storeId,
+    draft,
+    selectedProducts,
+    touched,
+  ])
   /**
    * Lưu nháp lên server (PM 17/11): POST /purchase-orders/drafts, hoặc PUT …/drafts/{id} khi đang mở nháp.
    * Ô chưa nhập gửi null. BE vẫn cần NCC, kho và ≥1 dòng cho nháp (D2), nên kiểm trước khi gửi.
@@ -379,6 +391,7 @@ function OrderFormLayout({
             '/purchase-orders/drafts',
             payload,
           )
+      allowLeave()
       navigate(purchaseDraftsPath, {
         state: { notice: 'Đã lưu nháp ' + documentCode('DNH', data.id) + '.' },
       })
@@ -393,6 +406,7 @@ function OrderFormLayout({
     setSaving(true)
     try {
       await axiosClient.delete('/purchase-orders/drafts/' + savedDraft.id)
+      allowLeave()
       navigate(purchaseDraftsPath, {
         state: { notice: 'Đã xóa nháp ' + draftCode + '.' },
       })
@@ -445,6 +459,7 @@ function OrderFormLayout({
             {
               ...payload,
               reason: String(fields.get('reason') ?? '').trim(),
+              expectedUpdatedAt: order.updatedAt,
             },
           )
         : savedDraft
@@ -458,6 +473,7 @@ function OrderFormLayout({
               supplierId,
               storeId,
             })
+      allowLeave()
       navigate('/purchase-orders/' + data.id, { replace: true })
     } catch (error) {
       setSaveError(apiMessage(error))
@@ -485,7 +501,9 @@ function OrderFormLayout({
       className="receiving-stack receiving-order-form"
       noValidate
       onSubmit={createOrder}
+      onChange={() => setTouched((n) => n + 1)}
     >
+      {unsavedDialog}
       {draftNotice && <Hint>{draftNotice}</Hint>}
       {confirmDelete && (
         <ConfirmDialog

@@ -64,6 +64,30 @@ export function inspectionResult(values: string[], expectedQty: number) {
   }
 }
 
+/** MSG389: ngày sản xuất phải trước hôm nay (so sánh chuỗi YYYY-MM-DD, không qua Date). */
+export function manufactureDateError(
+  manufactureDate: string,
+  today: string,
+): string | null {
+  return manufactureDate && manufactureDate >= today
+    ? 'Ngày sản xuất phải trước ngày hôm nay.'
+    : null
+}
+
+/**
+ * MSG388: hạn dùng đã qua mà số "Đạt" (thực giao trừ sai và hư hỏng) vẫn còn dương thì không
+ * được nhận vào kho — phải ghi số đó vào cột Hư hỏng để trả nhà cung cấp.
+ */
+export function expiredGoodsError(
+  expiryDate: string | null | undefined,
+  today: string,
+  goodQty: number,
+): string | null {
+  return expiryDate && expiryDate < today && goodQty > 0
+    ? 'Hàng đã hết hạn, không được nhận vào kho. Ghi số này vào cột hư hỏng để trả nhà cung cấp.'
+    : null
+}
+
 export function receiptDateLimits(now = new Date()) {
   const pad = (value: number) => String(value).padStart(2, '0')
   const date = [

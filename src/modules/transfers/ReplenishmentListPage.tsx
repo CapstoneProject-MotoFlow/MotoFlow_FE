@@ -166,6 +166,10 @@ export default function ReplenishmentListPage() {
           <InventoryNotice
             loading={!drafts && r.loading}
             error={drafts ? undefined : r.error || scope.storesError}
+            onRetry={() => {
+              r.retry()
+              scope.retryStores()
+            }}
           />
           <div className="mf-table-scroll">
             <table className="mf-table">

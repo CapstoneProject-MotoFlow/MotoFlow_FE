@@ -31,6 +31,15 @@ type Work = {
   href: string
   action: string
 }
+// Trùng kiểu với operations/TodayCollections.tsx (BE trả cùng dạng cho /sales-orders/summary).
+type SalesSummary = {
+  stores: { storeId: number; figures: { revenue: number } }[]
+}
+function localToday() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(new Date())
+}
 export function useBranchWork(coordinator: boolean) {
   const { user } = useAuth()
   const sales = useInventoryData<Page<SummaryDto>>(
@@ -113,7 +122,22 @@ export function useBranchWork(coordinator: boolean) {
       0,
       coordinator,
       { live: true },
+    ),
+    pendingAdjustments = useInventoryData<Page<unknown>>(
+      '/adjustment-requests',
+      { status: 'PENDING', storeId: user?.storeId ?? undefined, page: 0, size: 1 },
+      0,
+      user?.storeId != null,
+      { live: true },
     )
+  const today = localToday()
+  const todaySales = useInventoryData<SalesSummary>(
+    '/sales-orders/summary',
+    { from: today, to: today },
+    0,
+    true,
+    { live: true },
+  )
   const summary = useInventoryData<StockSummary>(
       '/inventory/stock/summary',
       {},
@@ -229,6 +253,14 @@ export function useBranchWork(coordinator: boolean) {
     loading: sources.some((s) => s.loading),
     error: sources.find((source) => source.error)?.error,
     retry: () => sources.forEach((source) => source.retry()),
+    todaySales: {
+      loading: todaySales.loading,
+      error: todaySales.error,
+      retry: todaySales.retry,
+      revenue:
+        todaySales.data?.stores.find((s) => s.storeId === user?.storeId)
+          ?.figures.revenue ?? 0,
+    },
     summary,
     lots,
     receivingAssignmentTotal: purchaseOrders.data?.totalItems,
@@ -239,5 +271,7 @@ export function useBranchWork(coordinator: boolean) {
           drafts.data.pendingRequests.length
         : undefined,
     countError: drafts.error || counts.error,
+    pendingAdjustmentsTotal: pendingAdjustments.data?.totalItems,
+    pendingAdjustmentsError: pendingAdjustments.error,
   }
 }

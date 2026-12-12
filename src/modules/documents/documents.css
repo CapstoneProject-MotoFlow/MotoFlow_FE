@@ -3,6 +3,7 @@
   width: calc(100% - 2 * var(--dashboard-page-gutter, 56px));
   min-width: 0;
   margin-inline: auto;
+  padding-top: 20px;
 }
 
 .docs-page > .mf-page-header {
@@ -64,7 +65,7 @@
 }
 .docs-card h3 {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .docs-card-body {
   padding: 0 20px 16px;
@@ -107,7 +108,7 @@
   align-items: center;
   color: #475467;
   padding-top: 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .docs-actions a {
   text-decoration: none;
@@ -117,7 +118,7 @@
 .docs-form label {
   display: grid;
   gap: 5px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #344054;
 }
@@ -173,11 +174,10 @@
 }
 
 .docs-table-scroll th {
-  white-space: nowrap;
   background: #f8fafc;
   color: #475467;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
 }
 .docs-table-scroll td {
   min-width: 80px;
@@ -199,7 +199,7 @@
   display: inline-block;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   background: #f2f4f7;
   color: #344054;
   white-space: nowrap;
@@ -235,7 +235,7 @@
   margin: 16px 20px;
 }
 .docs-muted {
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
 }
 .docs-alert,
@@ -264,7 +264,7 @@
   margin: 12px 0;
 }
 .docs-facts dt {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-bottom: 3px;
 }
@@ -395,7 +395,7 @@
 }
 .docs-signatures {
   margin-block: 24px 60px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 @media (max-width: 1120px) {
@@ -467,7 +467,7 @@
   margin: 0 auto;
   padding: 8px 0;
   font-family: Consolas, "Courier New", monospace;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.35;
   color: #000;
   background: #fff;
@@ -501,7 +501,7 @@
   max-width: 148mm;
   margin: 0 auto;
   padding: 8px 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
   color: #000;
   background: #fff;
@@ -551,7 +551,7 @@
   text-align: center;
 }
 .print-a5 .print-signatures p {
-  font-size: 11px;
+  font-size: 14px;
   font-style: italic;
 }
 .print-blank {

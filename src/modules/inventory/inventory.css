@@ -27,7 +27,7 @@
   flex-wrap: wrap;
 }
 .stock-heading-actions > span {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .stock-panel {
@@ -89,7 +89,7 @@
   gap: 6px;
   min-width: 150px;
   max-width: 100%;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .stock-filter input,
@@ -112,13 +112,13 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
 }
 .stock-table th {
   padding: 12px 20px;
   background: #f9fafb;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   border-bottom: 1px solid #eaecf0;
@@ -133,13 +133,13 @@
 .stock-facts small {
   display: block;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 5px;
   line-height: 1.5;
 }
 .inventory-workspace a,
 .stock-text {
-  color: #465fff;
+  color: #3f51f2;
   text-decoration: none;
 }
 /* Link dạng nút giữ màu của nút dùng chung; trước đây chữ xanh đè lên nút "Đóng kỳ" nền xanh. */
@@ -208,10 +208,10 @@
 }
 .stock-error,
 .stock-danger {
-  color: #d92d20 !important;
+  color: #c33440 !important;
 }
 .stock-positive {
-  color: #039855;
+  color: #157a4f;
 }
 .stock-expanded {
   padding: 16px;
@@ -227,7 +227,7 @@
   font-size: 14px;
 }
 .stock-badge {
-  font-size: 12px;
+  font-size: 14px;
   padding: 3px 8px;
   border-radius: 20px;
   white-space: nowrap;
@@ -248,7 +248,7 @@
 }
 .stock-facts dt {
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 6px;
 }
 .stock-facts dd {
@@ -374,7 +374,7 @@
   height: 48px;
   padding: 12px;
   border-radius: 12px;
-  color: #465fff;
+  color: #3f51f2;
   background: #eef4ff;
 }
 .stock-metrics strong {
@@ -403,9 +403,6 @@
 }
 .stock-table td:last-child {
   white-space: normal;
-}
-.inventory-workspace {
-  padding-top: 0;
 }
 @media (max-width: 520px) {
   .stock-metrics button {

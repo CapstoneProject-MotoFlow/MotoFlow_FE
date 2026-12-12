@@ -246,7 +246,9 @@ export default function SuggestionRules({
               onSearch={setSearch}
               onChange={chooseProduct}
             />
-            {catalog.error && <InventoryNotice error={catalog.error} />}
+            {catalog.error && (
+              <InventoryNotice error={catalog.error} onRetry={catalog.retry} />
+            )}
           </div>
           {products.map((p) => (
             <div key={p.id} className="pricing-override-row">

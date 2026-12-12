@@ -14,7 +14,7 @@ import { apiMessage } from '../supplierService'
 import SegmentTabs from '../../../shared/ui/SegmentTabs'
 import '../suppliers.css'
 import '../supplier-redesign.css'
-import { formatDateTime } from '../../../shared/utils/format'
+import { formatDateTime, formatMoney } from '../../../shared/utils/format'
 import { documentCode } from '../../../shared/utils/documentCode'
 import {
   goodsReceiptStatusLabels,
@@ -27,11 +27,16 @@ type Detail = {
   deliveryCount: number
   discrepancyCount: number
   openDiscrepancyCount: number
+  openOrderCount: number
+  outstandingValue: number
+  receivedValueThisYear: number
   purchaseOrders: {
     id: number
     storeName: string
     status: string
     orderedValue: number
+    /** Giá trị hàng đặt mà chưa nhận, tính theo VND. */
+    outstandingValue: number
     expectedArrival: string | null
     createdAt: string
     lineCount: number
@@ -149,9 +154,9 @@ export default function SupplierDetailPage() {
             </dl>
             <dl>
               {[
-                ['Đơn nhập hàng đang mở', '—'],
-                ['Giá trị chưa nhận', '—'],
-                ['Đã nhận trong năm', '—'],
+                ['Đơn nhập hàng đang mở', String(data.openOrderCount)],
+                ['Giá trị chưa nhận', formatMoney(data.outstandingValue)],
+                ['Đã nhận trong năm', formatMoney(data.receivedValueThisYear)],
                 ['Sai lệch chưa đóng', String(data.openDiscrepancyCount)],
               ].map(([label, value]) => (
                 <div key={label}>
@@ -227,7 +232,7 @@ export default function SupplierDetailPage() {
                             <td>{date(x.createdAt)}</td>
                             <td>{date(x.expectedArrival)}</td>
                             <td>{x.orderedValue.toLocaleString('vi-VN')} ₫</td>
-                            <td>—</td>
+                            <td>{formatMoney(x.outstandingValue)}</td>
                             <td>
                               <span
                                 className={

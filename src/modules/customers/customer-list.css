@@ -30,7 +30,7 @@
   font-weight: 500;
 }
 .branch-customer-money.zero {
-  color: #94a3b8;
+  color: #5b6b82;
   font-weight: 400;
 }
 .branch-customer-actions {
@@ -43,14 +43,14 @@
 .branch-customers-message {
   padding: 30px;
   text-align: center;
-  color: #74849a;
+  color: #5b6b82;
 }
 .branch-customer-note {
   padding: 12px 24px;
   margin: 0;
   border-top: 1px solid #edf0f4;
-  font-size: 12px;
-  color: #74849a;
+  font-size: 14px;
+  color: #5b6b82;
 }
 @media (max-width: 700px) {
   .branch-customers-heading {
@@ -58,6 +58,6 @@
     flex-direction: column;
   }
   .branch-customers-heading nav {
-    font-size: 12px;
+    font-size: 14px;
   }
 }

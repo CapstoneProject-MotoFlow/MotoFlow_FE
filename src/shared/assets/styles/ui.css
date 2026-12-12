@@ -3,8 +3,11 @@
  * Loại: ĐỊNH DẠNG CSS — không phải màn hình.
  * Công dụng: CSS thành phần dùng chung như nút, ô nhập, dialog và trạng thái giao diện.
  */
+small {
+  font-size: 14px;
+}
 .required {
-  color: #f04452;
+  color: #c33440;
 }
 .password-field {
   width: 100%;
@@ -20,7 +23,7 @@
   box-shadow: 0 0 0 3px #5264ff1a;
 }
 input::placeholder {
-  color: #6e7889;
+  color: #5b6b82;
   opacity: 1;
 }
 .password-field {
@@ -112,7 +115,7 @@ input::placeholder {
   color: #217a55;
 }
 .password-rule.is-met > span {
-  color: #1a9a65;
+  color: #157a4f;
   font-weight: 700;
 }
 .confirmation-hint {
@@ -121,13 +124,13 @@ input::placeholder {
   font-size: 1rem;
 }
 .confirmation-hint.is-valid {
-  color: #168153;
+  color: #157a4f;
 }
 .breadcrumb {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #77849a;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .breadcrumb a {
@@ -176,15 +179,15 @@ input::placeholder {
   background: #edf2ff;
 }
 .tone-red {
-  color: #f03d3d;
+  color: #c33440;
   background: #fff1f1;
 }
 .tone-green {
-  color: #0c9f65;
+  color: #157a4f;
   background: #eafbf3;
 }
 .tone-cyan {
-  color: #058acb;
+  color: #00699e;
   background: #edf8ff;
 }
 .dashboard-panel {
@@ -222,11 +225,11 @@ input::placeholder {
   background: #f8f9fc;
 }
 .panel-count {
-  color: #718097;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .panel-subtitle {
-  color: #77849a;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .table-scroll {
@@ -243,7 +246,7 @@ input::placeholder {
 }
 .dashboard-panel th {
   padding: 11px 15px;
-  color: #63718a;
+  color: #5b6b82;
   font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
@@ -266,7 +269,7 @@ input::placeholder {
 }
 .dashboard-panel td small {
   margin-top: 4px;
-  color: #6e7b91;
+  color: #5b6b82;
   font-size: 0.875rem;
 }
 .date-cell {
@@ -284,15 +287,15 @@ input::placeholder {
   background: #edf1ff;
 }
 .change-badge.tone-green {
-  color: #058451;
+  color: #157a4f;
   background: #e8faf1;
 }
 .change-badge.tone-red {
-  color: #d13c3c;
+  color: #c33440;
   background: #fff0f0;
 }
 .change-badge.tone-cyan {
-  color: #087eb7;
+  color: #00699e;
   background: #edf8ff;
 }
 .status-badge {
@@ -306,11 +309,11 @@ input::placeholder {
 }
 .store-active,
 .account-active {
-  color: #07824f;
+  color: #157a4f;
   background: #eafaf2;
 }
 .store-planned {
-  color: #0780bd;
+  color: #00699e;
   background: #edf8ff;
 }
 .store-inactive,
@@ -325,7 +328,7 @@ input::placeholder {
 .empty-state {
   margin: 0;
   padding: 24px 18px;
-  color: #77849a;
+  color: #5b6b82;
   font-size: 1rem;
   text-align: center;
 }
@@ -526,7 +529,7 @@ input::placeholder {
 }
 .category-confirm-content p {
   margin: 10px 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .category-confirm-content p[role='alert'] {
@@ -551,7 +554,7 @@ input::placeholder {
   height: 20px;
   flex: 0 0 auto;
   margin-top: 2px;
-  color: #008beb;
+  color: #00699e;
 }
 
 .text-search-filter::-webkit-calendar-picker-indicator {
@@ -567,8 +570,8 @@ input::placeholder {
  * .admin-dashboard hai lần chỉ để thắng các rule riêng của từng module.
  * ========================================================================== */
 :root {
-  --mf-primary: #4b5eff;
-  --mf-primary-hover: #394cf0;
+  --mf-primary: #3f51f2;
+  --mf-primary-hover: #2f41dc;
   --mf-primary-soft: #edf2ff;
   --mf-text: #14213a;
   --mf-text-2: #33445f;
@@ -586,8 +589,8 @@ input::placeholder {
   --mf-fs-h1: 22px;
   --mf-fs-card: 16px;
   --mf-fs-body: 14px;
-  --mf-fs-th: 12px;
-  --mf-fs-small: 12px;
+  --mf-fs-th: 14px;
+  --mf-fs-small: 14px;
   --mf-radius-sm: 6px;
   --mf-radius: 8px;
   --mf-radius-lg: 12px;
@@ -601,6 +604,8 @@ input::placeholder {
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.01em;
+  /* Tên phụ tùng/khách hàng dài, không dấu cách vẫn không tràn ngang trang. */
+  overflow-wrap: anywhere;
 }
 .admin-dashboard.admin-dashboard
   .dashboard-main
@@ -698,7 +703,7 @@ input::placeholder {
   .dashboard-main
   :is(.stock-pagination, .mf-pagination)
   button:disabled {
-  color: #a7b1c2;
+  color: #5b6b82;
   background: #f6f8fb;
 }
 
@@ -737,7 +742,7 @@ input::placeholder {
   align-items: center;
   gap: 6px;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .mf-breadcrumb a {
   color: var(--mf-muted);
@@ -751,7 +756,7 @@ input::placeholder {
   color: var(--mf-text-2);
 }
 .mf-breadcrumb-sep {
-  color: #a7b1c2;
+  color: #5b6b82;
 }
 .mf-page-header-actions {
   display: flex;
@@ -862,7 +867,7 @@ input[type='checkbox'] {
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
@@ -904,7 +909,7 @@ input[type='checkbox'] {
 /* Chữ phụ cạnh nút thao tác ở đầu thẻ, ví dụ người đang được giao việc. */
 .mf-head-meta {
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .mf-head-meta strong {
   color: var(--mf-text);
@@ -925,7 +930,7 @@ input[type='checkbox'] {
 .mf-row-actions > .mf-row-note {
   flex-basis: 100%;
   color: var(--mf-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .mf-row-actions > .mf-row-note strong {
@@ -940,7 +945,7 @@ input[type='checkbox'] {
   gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
@@ -1059,7 +1064,7 @@ input[type='checkbox'] {
   display: block;
   margin-top: 4px;
   color: #b42318;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -1067,7 +1072,7 @@ input[type='checkbox'] {
   display: block;
   margin-top: 4px;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
 }
 

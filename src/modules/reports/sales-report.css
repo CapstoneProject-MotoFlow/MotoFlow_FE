@@ -20,7 +20,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #98a2b3;
+  color: #5b6b82;
 }
 .sr-range input {
   width: 150px;
@@ -42,7 +42,7 @@
   gap: 6px 18px;
   margin: 0;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sr-summary strong {
   color: #101828;
@@ -89,15 +89,15 @@
 }
 .sr-kpi-icon--blue {
   background: #eef4ff;
-  color: #465fff;
+  color: #3f51f2;
 }
 .sr-kpi-icon--green {
   background: #e9fbf2;
-  color: #039855;
+  color: #157a4f;
 }
 .sr-kpi-icon--orange {
   background: #fff7e8;
-  color: #dc6803;
+  color: #a35200;
 }
 .sr-kpi-icon--slate {
   background: #f2f4f7;
@@ -123,16 +123,16 @@
 .sr-kpi-compare {
   margin: 0;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sr-change {
   font-weight: 600;
 }
 .sr-change.is-good {
-  color: #039855;
+  color: #157a4f;
 }
 .sr-change.is-bad {
-  color: #d92d20;
+  color: #c33440;
 }
 .sr-main-row {
   display: grid;
@@ -155,7 +155,7 @@
   gap: 18px;
   margin-bottom: 16px;
   color: #344054;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sr-legend span {
   display: inline-flex;
@@ -170,7 +170,7 @@
 .sr-chart-unit {
   margin-bottom: 8px;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .sr-chart {
   display: flex;
@@ -185,7 +185,7 @@
   min-width: 24px;
   margin: -8px 0;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   text-align: right;
 }
 .sr-chart-plot {
@@ -234,13 +234,13 @@
   position: absolute;
   top: calc(100% + 8px);
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .sr-footnote {
   margin: 6px 0 0;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
 }
 .sr-recon dl {
   margin: 0;
@@ -275,7 +275,7 @@
 .sr-link {
   display: inline-block;
   margin: 0 20px 20px;
-  color: #465fff;
+  color: #3f51f2;
   font-size: 14px;
   text-decoration: none;
 }
@@ -292,10 +292,10 @@
 .sr-table td small {
   margin-left: 2px;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .sr-table .is-zero {
-  color: #98a2b3;
+  color: #5b6b82;
 }
 .sr-table tfoot :is(th, td) {
   border-top: 1px solid #d0d5dd;
@@ -310,7 +310,7 @@
 .sr-detail-table thead tr:first-child th.sr-group {
   border-bottom: 1px solid #e4e7ec;
   color: #344054;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-align: center;
@@ -339,7 +339,7 @@
   cursor: pointer;
 }
 .sr-store-link:hover {
-  color: #465fff;
+  color: #3f51f2;
 }
 .sr-store-link i {
   width: 10px;
@@ -347,7 +347,7 @@
   border-radius: 3px;
 }
 .sr-store-link span {
-  color: #98a2b3;
+  color: #5b6b82;
 }
 @media (max-width: 1200px) {
   .sr-kpis {
@@ -411,7 +411,7 @@
 .einv-note {
   margin: -8px 0 0;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 /* Bảng HĐĐT: 11 cột khi xem toàn chuỗi nên nén lề và độ rộng tối thiểu để vừa màn laptop/desktop mà không bị cắt
    cột Cảnh báo; chỉ cuộn ngang trên màn hẹp. */

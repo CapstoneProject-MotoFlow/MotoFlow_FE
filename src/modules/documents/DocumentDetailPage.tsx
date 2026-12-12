@@ -28,6 +28,8 @@ import {
   documentStatus,
   documentTypes,
   isDocumentType,
+  recordLabel,
+  recordNote,
   validId,
   workPath,
 } from './model'
@@ -43,14 +45,12 @@ function RecordLink({ record }: { record: DocumentLink }) {
   const href = record.documentType
     ? documentPath(record.documentType, record.id)
     : workPath(record.recordType, record.id)
+  const label = recordLabel(record)
+  const note = recordNote(record)
   return (
     <li>
-      {href ? (
-        <Link to={href}>{record.number}</Link>
-      ) : (
-        <strong>{record.number}</strong>
-      )}
-      {record.note && <small>{record.note}</small>}
+      {href ? <Link to={href}>{label}</Link> : <strong>{label}</strong>}
+      {note && <small>{note}</small>}
     </li>
   )
 }

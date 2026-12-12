@@ -10,7 +10,8 @@ import { searchProducts } from '../api/searchProducts'
 import { canEditCatalog } from '../../../shared/utils/roles'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { useUrlSearch } from '../../../shared/hooks/useUrlSearch'
 import { damagedVariantBaseSku } from '../../../shared/utils/damagedVariant'
 import axiosClient from '../../../shared/api/axiosClient'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
@@ -34,9 +35,8 @@ export default function PartsSearchPage() {
   const [vehicleText, setVehicleText] = useState('')
   const [modelText, setModelText] = useState('')
   const [categoryText, setCategoryText] = useState('')
-  const [searchParams] = useSearchParams()
   // BH7: link "Hàng lỗi của <SKU gốc>" mở danh mục với ?q=<SKU gốc>.
-  const [q, setQ] = useState(() => searchParams.get('q') ?? '')
+  const { q, page, search, setQ, setPage } = useUrlSearch()
   const [filters, setFilters] = useState({
     vehicleType: '',
     categoryId: '',
@@ -45,7 +45,6 @@ export default function PartsSearchPage() {
     status: 'ACTIVE',
   })
   const [expanded, setExpanded] = useState(true)
-  const [page, setPage] = useState(0)
   const [data, setData] = useState<{
     items: DashboardProduct[]
     totalItems: number
@@ -131,10 +130,6 @@ export default function PartsSearchPage() {
     setFilters((old) => ({ ...old, [key]: value }))
     setPage(0)
   }
-  function search(value: string) {
-    setQ(value)
-    setPage(0)
-  }
   return (
     <>
       <HeaderSearch
@@ -144,9 +139,9 @@ export default function PartsSearchPage() {
           id: item.id,
           label: item.partName,
           meta: item.sku,
-          select: () => search(item.sku),
+          select: () => setQ(item.sku),
         }))}
-        onClear={() => search('')}
+        onClear={() => setQ('')}
       />
       <ListPage>
         <ListCard
@@ -165,8 +160,7 @@ export default function PartsSearchPage() {
                 type="search"
                 aria-label="Tìm phụ tùng"
                 placeholder="Tìm theo tên, SKU hoặc mã OEM"
-                value={q}
-                onChange={(e) => search(e.target.value)}
+                {...search}
               />
             </FilterField>
             <button

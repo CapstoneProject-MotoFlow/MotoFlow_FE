@@ -1398,7 +1398,7 @@ export function AccountingExportPage() {
                   <span>
                     <strong>{label}<span className="report-export-info" title={description} aria-label={description}>i</span></strong>
                   </span>
-                  <small className="report-export-count">{loadingData ? 'Đang tải…' : count === null ? 'Chưa có dữ liệu' : `${count.toLocaleString('vi-VN')} dòng`}</small>
+                  <small className="report-export-count">{loadingData ? 'Đang tải…' : count === null ? (error ? 'Chưa tải được' : 'Chưa có dữ liệu') : `${count.toLocaleString('vi-VN')} dòng`}</small>
                 </label>
               )
             })}
