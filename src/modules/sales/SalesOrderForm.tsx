@@ -333,6 +333,7 @@ export function SalesOrderFormView({
       quantity: l.quantity,
     })),
   })
+  const previewOrderId = editing?.id
   const needsStore = scope.owner && !editing && !warehouse
   const previewEnabled =
     lines.length > 0 && !needsStore && validDiscount && !invalidQty
@@ -343,6 +344,8 @@ export function SalesOrderFormView({
       void axiosClient
         .post('/sales-orders/preview', JSON.parse(previewBody), {
           signal: controller.signal,
+          // Sửa đơn: BE không trừ phần hàng chính đơn này đang giữ khỏi "còn bán được".
+          params: previewOrderId ? { orderId: previewOrderId } : undefined,
         })
         .then(({ data }) => {
           if (!controller.signal.aborted) {
@@ -362,7 +365,7 @@ export function SalesOrderFormView({
       clearTimeout(timer)
       controller.abort()
     }
-  }, [previewBody, previewEnabled])
+  }, [previewBody, previewEnabled, previewOrderId])
   const pricePreview =
     previewEnabled && preview?.key === previewBody ? preview : undefined
   const previewError =
