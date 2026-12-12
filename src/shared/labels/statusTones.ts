@@ -89,6 +89,54 @@ export const supplierStatusTones: Record<string, StatusTone> = {
   INACTIVE: 'muted',
 }
 
+/** Lô hàng (lotStates): còn hạn xanh, sắp hết hạn vàng, hết hạn đỏ như .stock-badge--* cũ. */
+export const lotStateTones: Record<string, StatusTone> = {
+  NO_EXPIRY: 'muted',
+  OK: 'success',
+  NEAR_EXPIRY: 'warning',
+  EXPIRED: 'danger',
+  DEPLETED: 'muted',
+}
+
+/** Phiếu kiểm kê (stockCountStatusLabels), cùng màu .count-status-* cũ. */
+export const stockCountStatusTones: Record<string, StatusTone> = {
+  DRAFT: 'muted',
+  COUNTING: 'info',
+  AWAITING_APPROVAL: 'warning',
+  COMPLETED: 'success',
+  CANCELLED: 'muted',
+}
+
+/** Yêu cầu kiểm kê của chủ cửa hàng: chờ tạo phiếu / đã tạo phiếu / đã hủy. */
+export const stockCountRequestTones: Record<string, StatusTone> = {
+  PENDING: 'warning',
+  DONE: 'success',
+  CANCELLED: 'muted',
+}
+
+/** Kỳ kho: đang mở / đã đóng. */
+export const inventoryPeriodStatusTones: Record<string, StatusTone> = {
+  OPEN: 'info',
+  CLOSED: 'success',
+}
+
+/** Yêu cầu điều chỉnh (adjustmentStatuses), cùng màu .docs-status cũ. */
+export const adjustmentStatusTones: Record<string, StatusTone> = {
+  DRAFT: 'muted',
+  PENDING: 'warning',
+  APPROVED: 'warning',
+  APPLIED: 'success',
+  REJECTED: 'danger',
+  WITHDRAWN: 'muted',
+}
+
+/** Phiếu thu (paymentStatusLabels). */
+export const paymentStatusTones: Record<string, StatusTone> = {
+  UNVERIFIED: 'warning',
+  VERIFIED: 'success',
+  REJECTED: 'danger',
+}
+
 /** Màu của một trạng thái; mã lạ (BE thêm trạng thái mới) thì xám. */
 export function statusTone(
   tones: Record<string, StatusTone>,

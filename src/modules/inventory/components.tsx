@@ -3,6 +3,8 @@ import {
   Pagination as SharedPagination,
   type PaginationProps,
 } from '../../shared/ui/list/Pagination'
+import { StatusBadge } from '../../shared/ui/list'
+import { lotStateTones, statusTone } from '../../shared/labels/statusTones'
 import { lotStates } from './presentation'
 import './inventory.css'
 
@@ -47,9 +49,9 @@ export function Pagination(props: PaginationProps) {
 }
 export function LotState({ state }: { state: string }) {
   return (
-    <span className={'stock-badge stock-badge--' + state.toLowerCase()}>
+    <StatusBadge tone={statusTone(lotStateTones, state)}>
       {lotStates[state] ?? state}
-    </span>
+    </StatusBadge>
   )
 }
 export function InventoryNotice({

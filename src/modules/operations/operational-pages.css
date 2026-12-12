@@ -56,9 +56,6 @@
 .sales-workspace .stock-filters > label {
   font-size: 13px;
 }
-.sales-workspace .stock-tabs {
-  margin-bottom: 0;
-}
 .tf-page .tf-filters label:has(input[type='checkbox']) {
   display: inline-flex;
   align-items: center;
@@ -176,44 +173,6 @@
   padding: 10px 14px;
   font: inherit;
 }
-.past-stock-page .tf-filters {
-  padding: 16px 20px;
-  align-items: flex-end;
-  gap: 12px;
-}
-.past-stock-page .tf-filters > :is(.past-stock-filter, label) {
-  min-width: 0;
-  max-width: 220px;
-  flex: 1 1 160px;
-}
-.past-stock-page .tf-filters > .past-stock-date {
-  flex: 0 1 155px;
-}
-.past-stock-filter {
-  display: grid;
-  gap: 8px;
-  font-size: 13px;
-}
-.past-stock-page .tf-filters input {
-  width: 100%;
-  min-height: 38px;
-}
-.past-stock-page .tf-filters .searchable-filter input {
-  padding-inline-end: 2rem;
-}
-.past-stock-page > section:has(.searchable-filter-menu) {
-  overflow: visible;
-}
-.past-stock-page section > .tf-note {
-  margin: 0;
-  padding: 10px 20px;
-  background: #fafbfc;
-  border-top: 1px solid #edf0f4;
-  font-size: 12px;
-}
-.past-stock-page .tf-filters label {
-  font-size: 13px;
-}
 .count-extra-filters {
   font-size: 13px;
   color: #475467;
@@ -231,29 +190,6 @@
 .count-extra-filters label {
   display: grid;
   gap: 6px;
-}
-.count-status {
-  display: inline-block;
-  font-size: 11px;
-  border-radius: 12px;
-  background: #f2f4f7;
-  padding: 3px 8px;
-  white-space: nowrap;
-}
-.count-status-COUNTING {
-  background: #eef4ff;
-  color: #465fff;
-}
-.count-status-AWAITING_APPROVAL {
-  background: #fffaeb;
-  color: #b54708;
-}
-.count-status-COMPLETED {
-  background: #ecfdf3;
-  color: #027a48;
-}
-.count-status-CANCELLED {
-  color: #667085;
 }
 .owner-monitoring {
   display: grid;
@@ -332,8 +268,4 @@
 }
 .owner-overview .owner-metrics {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-.dashboard-content.past-stock-page h2 {
-  font-size: 16px;
-  line-height: 24px;
 }

@@ -64,6 +64,16 @@
   font-size: 13px;
   line-height: 1.6;
 }
+/* Dòng mô tả đặt sau hàng lọc, ngay trên bảng (ví dụ Tồn cuối ngày): sát hàng lọc, cách bảng 12px. */
+.mf-filters + .mf-list-note {
+  padding: 0 20px 12px;
+}
+
+/* Hộp gợi ý (Hint) đặt thẳng trong khung danh sách: thụt vào như hàng lọc, cách bảng bên dưới 16px
+ * (lề dọc của hai hộp liền nhau gộp lại, khung là khối thường). */
+.mf-list-card > .mf-hint {
+  margin: 16px 20px;
+}
 
 /* ---------- Thanh tab ---------- */
 /* Giao diện tab do SegmentTabs (shared/ui/segment-tabs.css) lo; ở đây chỉ đặt lề trong khung danh sách. */
@@ -179,6 +189,10 @@
 .mf-list-card > .mf-table-scroll > .mf-table > tbody > tr > td:first-child {
   min-width: 150px;
 }
+/* Bảng ít cột (2–3 cột, ví dụ Tồn cuối ngày): không ép rộng 960px. */
+.mf-list-card > .mf-table-scroll > .mf-table.mf-table--fit {
+  min-width: 0;
+}
 .mf-table small {
   display: block;
   color: var(--mf-muted);
@@ -228,5 +242,13 @@
   }
   .mf-list-card > .mf-tabs {
     margin: 16px 16px 0;
+  }
+  /* Thụt 16px như hàng lọc ở màn hẹp. */
+  .mf-list-note,
+  .mf-filters + .mf-list-note {
+    padding-inline: 16px;
+  }
+  .mf-list-card > .mf-hint {
+    margin-inline: 16px;
   }
 }

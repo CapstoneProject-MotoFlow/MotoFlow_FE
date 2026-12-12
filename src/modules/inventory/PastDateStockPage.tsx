@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { useInventoryData, useInventoryScope } from './api'
-import { InventoryNotice, Pagination } from './components'
+import { InventoryNotice } from './components'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+} from '../../shared/ui/list'
 import { today } from './presentation'
 import type { Page } from './types'
 import { categoryOptions, type Category } from '../catalog/api/searchProducts'
@@ -69,16 +76,18 @@ export default function PastDateStockPage() {
       products.set(part.sku, part.sku + ' · ' + part.partName)
   }
   return (
-    <main className="dashboard-content tf-page past-stock-page">
-      <section>
-        <h2>
-          Tồn cuối ngày {date.split('-').reverse().join('/')}
-          {warehouseName && ' · ' + warehouseName}
-        </h2>
-        <div className="tf-filters">
+    <ListPage>
+      <ListCard
+        title={
+          <>
+            Tồn cuối ngày {date.split('-').reverse().join('/')}
+            {warehouseName && ' · ' + warehouseName}
+          </>
+        }
+      >
+        <FilterBar>
           {scope.owner && (
-            <div className="past-stock-filter">
-              <span>Kho</span>
+            <FilterField as="div" label="Kho">
               <SearchableFilter
                 label="Kho"
                 value={storeId}
@@ -89,10 +98,9 @@ export default function PastDateStockPage() {
                 }))}
                 onChange={(value) => scope.filter({ storeId: value })}
               />
-            </div>
+            </FilterField>
           )}
-          <div className="past-stock-filter">
-            <span>Nhóm phụ tùng</span>
+          <FilterField as="div" label="Nhóm phụ tùng">
             <SearchableFilter
               label="Nhóm phụ tùng"
               value={categoryId}
@@ -105,9 +113,8 @@ export default function PastDateStockPage() {
               ]}
               onChange={(value) => scope.filter({ categoryId: value })}
             />
-          </div>
-          <label className="past-stock-date">
-            Ngày tra cứu
+          </FilterField>
+          <FilterField label="Ngày tra cứu">
             <input
               type="date"
               required
@@ -115,9 +122,8 @@ export default function PastDateStockPage() {
               value={date}
               onChange={(e) => scope.filter({ date: e.target.value })}
             />
-          </label>
-          <div className="past-stock-filter">
-            <span>Tìm phụ tùng</span>
+          </FilterField>
+          <FilterField as="div" label="Tìm phụ tùng">
             <SearchableFilter
               label="Tìm phụ tùng"
               searchPlaceholder="SKU hoặc tên…"
@@ -131,10 +137,10 @@ export default function PastDateStockPage() {
               onSearch={setProductSearch}
               onChange={(value) => scope.filter({ q: value })}
             />
-          </div>
-        </div>
+          </FilterField>
+        </FilterBar>
         {!valid && (
-          <p className="tf-note">
+          <p className="mf-list-note">
             Chọn kho và một ngày trong quá khứ để tra cứu.
           </p>
         )}
@@ -149,31 +155,35 @@ export default function PastDateStockPage() {
         />
         {r.data && (
           <>
-            <p className="tf-note">
+            <p className="mf-list-note">
               {r.data.storeName} · Cuối ngày{' '}
               {r.data.date.split('-').reverse().join('/')} ·{' '}
               {r.data.basedOnPeriod
                 ? 'Dựa trên kỳ ' + r.data.basedOnPeriod
                 : 'Tính từ lịch sử biến động'}
             </p>
-            <div className="tf-table">
-              <table>
+            <div className="mf-table-scroll">
+              <table className="mf-table mf-table--fit">
                 <thead>
                   <tr>
                     <th>Phụ tùng</th>
-                    <th>Tồn cuối ngày</th>
+                    <th className="mf-num">Tồn cuối ngày</th>
                   </tr>
                 </thead>
                 <tbody>
                   {r.data.page.items.map((l) => (
                     <PastStockLine key={l.productId} line={l} />
                   ))}
+                  {!r.data.page.items.length && (
+                    <tr>
+                      <td colSpan={2} className="mf-table-empty">
+                        Không có dữ liệu phù hợp.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
-            {!r.data.page.items.length && (
-              <p className="tf-empty">Không có dữ liệu phù hợp.</p>
-            )}
             <Pagination
               total={r.data.page.totalItems}
               page={page}
@@ -188,8 +198,8 @@ export default function PastDateStockPage() {
             />
           </>
         )}
-      </section>
-    </main>
+      </ListCard>
+    </ListPage>
   )
 }
 function PastStockLine({ line }: { line: History['page']['items'][number] }) {
@@ -199,7 +209,7 @@ function PastStockLine({ line }: { line: History['page']['items'][number] }) {
         {line.partName}
         <small>{line.sku}</small>
       </td>
-      <td>
+      <td className="mf-num">
         {line.closingQty} {line.baseUnit}
       </td>
     </tr>

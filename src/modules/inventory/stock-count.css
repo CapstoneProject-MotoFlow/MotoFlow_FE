@@ -332,9 +332,6 @@
     padding: 14px 10px;
     flex-wrap: wrap;
   }
-  .count-record-footer .stock-check {
-    white-space: normal;
-  }
   .count-workspace .stock-panel-heading {
     align-items: start;
     flex-wrap: wrap;
@@ -475,15 +472,6 @@
 }
 .count-assignees small {
   margin-left: auto;
-}
-.count-form .stock-check {
-  display: flex;
-  align-items: center;
-  white-space: normal;
-}
-.count-form .stock-check input[type='checkbox'] {
-  width: 18px;
-  flex-shrink: 0;
 }
 .count-form .stock-table td {
   white-space: normal;
