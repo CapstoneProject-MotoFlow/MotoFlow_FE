@@ -14,9 +14,6 @@
   gap: 16px;
   margin-bottom: 18px;
 }
-.business-metrics {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
 .metric-card {
   min-width: 0;
   min-height: 136px;
@@ -66,12 +63,6 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
   gap: 16px;
   margin-bottom: 18px;
-  align-items: start;
-}
-.business-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
-  gap: 16px;
   align-items: start;
 }
 .store-status-list {
@@ -134,9 +125,6 @@
   .dashboard-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .business-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 520px) {
   .metrics-grid {
@@ -157,8 +145,7 @@
     font-size: 0.875rem;
   }
 }
-.search-selected-row,
-.product-panel tr:focus {
+.search-selected-row {
   background: #edf2ff;
   outline: 2px solid #455bff;
   outline-offset: -2px;

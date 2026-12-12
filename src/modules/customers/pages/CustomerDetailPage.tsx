@@ -43,15 +43,16 @@ type Payment = {
   recordedAt: string
   receivableIds: number[]
 }
+type UnmetRow = {
+  lineId: number
+  orderId: number
+  sku: string
+  partName: string
+  missingQty: number
+  storeName: string
+}
+
 type Data = {
-  unmetDemand?: {
-    sku: string
-    partName: string
-    missingQty: number
-    salesOrderId: number
-    storeId: number
-    storeName: string
-  }[]
   customer: Customer
   debts: Debt[]
   orders: {
@@ -83,8 +84,7 @@ const status: Record<string, string> = {
   ORDER_PAYMENT: 'Thanh toán đơn bán',
   DEBT_PAYMENT: 'Thu nợ',
   DEPOSIT: 'Tiền cọc',
-  DEPOSIT_PAYMENT: 'Thu tiền cọc',
-  DEPOSIT_FORFEIT: 'Mất cọc',
+  DEPOSIT_REFUND: 'Trả lại tiền cọc',
   REFUND: 'Hoàn tiền',
   CREDIT_SALE: 'Mua chịu',
   OPENING_BALANCE: 'Nợ đầu kỳ',
@@ -107,6 +107,16 @@ export default function CustomerDetailPage() {
   const debtResource = useInventoryData<DebtDetail>(
     '/customers/' + id + '/debts',
     {},
+    revision,
+    !!id && ['OWNER', 'BRANCH_MANAGER'].includes(user?.role ?? ''),
+  )
+  // Đơn còn chờ hàng là trạng thái WAITING và READY, đúng mặc định của màn Đơn chưa đáp ứng đủ.
+  const unmetResource = useInventoryData<{
+    items: UnmetRow[]
+    totalItems: number
+  }>(
+    '/unmet-demand',
+    { customerId: id, state: 'WAITING,READY', size: 20 },
     revision,
     !!id && ['OWNER', 'BRANCH_MANAGER'].includes(user?.role ?? ''),
   )
@@ -178,10 +188,6 @@ export default function CustomerDetailPage() {
                 <dd>{c.phone || '—'}</dd>
               </div>
               <div>
-                <dt>Người liên hệ</dt>
-                <dd>Chưa có thông tin</dd>
-              </div>
-              <div>
                 <dt>Mã số thuế</dt>
                 <dd>{c.taxCode || '—'}</dd>
               </div>
@@ -244,36 +250,48 @@ export default function CustomerDetailPage() {
           <PaymentTable rows={data.payments} total={data.paymentCount} />
           <section className="cp-panel">
             <h2>Đơn chưa đáp ứng đủ</h2>
-            {data.unmetDemand?.length ? (
-              <div className="cp-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>SKU</th>
-                      <th>Phụ tùng</th>
-                      <th>Số lượng thiếu</th>
-                      <th>Đơn gốc</th>
-                      <th>Cửa hàng</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.unmetDemand.map((row, index) => (
-                      <tr key={index}>
-                        <td>{row.sku}</td>
-                        <td>{row.partName}</td>
-                        <td>{row.missingQty}</td>
-                        <td>{documentCode('SO', row.salesOrderId)}</td>
-                        <td>{row.storeName}</td>
+            {unmetResource.data?.items.length ? (
+              <>
+                <div className="cp-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>Phụ tùng</th>
+                        <th>Số lượng thiếu</th>
+                        <th>Đơn gốc</th>
+                        <th>Cửa hàng</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {unmetResource.data.items.map((row) => (
+                        <tr key={row.lineId}>
+                          <td>{row.sku}</td>
+                          <td>{row.partName}</td>
+                          <td>{row.missingQty}</td>
+                          <td>
+                            <Link to={`/sales-orders/${row.orderId}`}>
+                              {documentCode('SO', row.orderId)}
+                            </Link>
+                          </td>
+                          <td>{row.storeName}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="cp-note">
+                  <Link to={`/unmet-demand?customerId=${id}`}>Xem tất cả</Link>
+                </p>
+              </>
             ) : (
               <p className="cp-empty">
-                {data.unmetDemand == null
-                  ? 'Chưa có dữ liệu đơn chưa đáp ứng đủ.'
-                  : 'Khách chưa có đơn nào chưa đáp ứng đủ.'}
+                {unmetResource.data
+                  ? 'Khách chưa có đơn nào chưa đáp ứng đủ.'
+                  : (unmetResource.error ??
+                    (unmetResource.loading
+                      ? 'Đang tải…'
+                      : 'Chưa có dữ liệu đơn chưa đáp ứng đủ.'))}
               </p>
             )}
           </section>

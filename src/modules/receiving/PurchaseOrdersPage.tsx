@@ -258,6 +258,11 @@ function isoDate(date: Date) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
 }
 
+/** Tab dùng 30 ngày mặc định của BE khi để trống ngày (mọi tab trừ Đang mở, Sai lệch và Nháp). */
+function usesRecentRange(view: string) {
+  return view !== 'OPEN' && view !== 'DISCREPANCY_OPEN' && view !== 'DRAFT'
+}
+
 /** Khoảng ngày BE thật sự áp dụng khi ô ngày để trống, để ô ngày không hiện trống mà danh sách vẫn bị lọc. */
 function appliedCreatedRange(from: string, to: string, today = new Date()) {
   const end = to || isoDate(today)
@@ -746,6 +751,7 @@ export default function PurchaseOrdersPage() {
             </FilterField>
           </FilterBar>
         )}
+        {staffClosed && <p className="mf-list-note">Để trống = 30 ngày gần nhất.</p>}
         {!staff && (
           <>
             <SegmentTabs
@@ -845,6 +851,9 @@ export default function PurchaseOrdersPage() {
                 </>
               )}
             </FilterBar>
+            {usesRecentRange(view) && (
+              <p className="mf-list-note">Để trống = 30 ngày gần nhất.</p>
+            )}
           </>
         )}
         {dateRangeError && (

@@ -16,7 +16,6 @@ import {
 } from '../services/dashboardService'
 import type { DashboardData, DashboardProduct } from '../types/dashboardTypes'
 import AdminDashboardOverview from '../components/AdminDashboardOverview'
-import BusinessOverview from '../components/BusinessOverview'
 import { roleLabel } from '../../../shared/utils/roles'
 
 /** DashboardPage: Điều phối dữ liệu và nội dung dashboard theo role phù hợp; ô tìm kiếm và các khối tổng quan. */
@@ -154,15 +153,13 @@ export default function DashboardPage() {
           !loading &&
           !error &&
           data &&
-          (role === 'ADMIN' ? (
+          role === 'ADMIN' && (
             <AdminDashboardOverview
               data={data}
               selectedAccount={selectedAccount}
               onClear={() => setSelectedAccount(null)}
             />
-          ) : (
-            <BusinessOverview data={data} user={user!} role={role} />
-          ))
+          )
         )}
       </main>
     </>

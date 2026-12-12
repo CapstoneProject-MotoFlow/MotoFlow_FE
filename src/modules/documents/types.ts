@@ -116,6 +116,13 @@ export type PrintParty = {
   phone: string | null
   ownerPhone?: string | null
   taxCode: string | null
+  /** Mã địa điểm kinh doanh (HKD): chỉ có ở cửa hàng. */
+  businessLocationCode?: string | null
+}
+
+export type PrintTransport = {
+  delivererName: string | null
+  vehiclePlateNo: string | null
 }
 
 export type PrintLayout = 'SMALL' | 'LARGE'
@@ -182,6 +189,8 @@ export type DocumentPrint = {
   note: string | null
   title: string | null
   layout: PrintLayout | null
+  /** Phiếu giao hàng chuyển kho: người giao và xe; null ở các mẫu khác. */
+  transport?: PrintTransport | null
 }
 
 type Person = { id: number; fullName: string }
