@@ -26,6 +26,7 @@ import {
   matchesStockView,
   sortStock,
   stockKey,
+  sellableOf,
   stockTotals,
   type StockDisplay,
 } from './stockGrouping'
@@ -36,9 +37,9 @@ import './stock-screen.css'
 
 /** Mức "sắp hết" theo ví dụ của cô Hoài (còn dưới 20-30 sản phẩm); người dùng vẫn tự nhập khoảng khác. */
 const NEAR_OUT_LEVEL = 30
-/** Số lượng gợi ý giống nút "Thêm phụ tùng dưới ngưỡng" của BE: đủ lại ngưỡng, ít nhất 1. */
+/** Số lượng gợi ý giống nút "Thêm phụ tùng dưới ngưỡng" của BE: đủ lại ngưỡng theo số có thể bán, ít nhất 1. */
 const suggestedQty = (row: StockRow) =>
-  Math.max((row.lowStockThreshold ?? 0) - row.availableQty, 1)
+  Math.max((row.lowStockThreshold ?? 0) - sellableOf(row), 1)
 const parseQty = (value: string) =>
   value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0
     ? Math.floor(Number(value))
@@ -329,8 +330,21 @@ export default function InventoryPage() {
     const lows = rows.filter((row) => row.lowStock).length
     return (
       <>
-        <td className="stock-numeric mf-num stock-available">
-          {number.format(totals.availableQty)}
+        <td
+          className="stock-numeric mf-num stock-available"
+          title={
+            totals.sellableQty !== totals.availableQty
+              ? `Tồn khả dụng ${number.format(totals.availableQty)}` +
+                (totals.reservedQty
+                  ? `, đơn bán đang giữ ${number.format(totals.reservedQty)}`
+                  : '') +
+                (totals.availableQty - totals.reservedQty > totals.sellableQty
+                  ? ', còn lại là hàng hết hạn'
+                  : '')
+              : undefined
+          }
+        >
+          {number.format(totals.sellableQty)}
         </td>
         <td
           className={
@@ -359,14 +373,14 @@ export default function InventoryPage() {
           <div className="mf-badges">
             <StatusBadge
               tone={
-                lows ? 'warning' : totals.availableQty ? 'success' : 'muted'
+                lows ? 'warning' : totals.sellableQty ? 'success' : 'muted'
               }
             >
               {lows
                 ? group
                   ? `${lows} kho đang dưới ngưỡng`
                   : 'Dưới ngưỡng'
-                : totals.availableQty
+                : totals.sellableQty
                   ? 'Đủ hàng'
                   : 'Hết hàng'}
             </StatusBadge>

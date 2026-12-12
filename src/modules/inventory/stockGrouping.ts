@@ -50,9 +50,13 @@ export const unavailableQty = (row: StockRow) =>
   row.wrongItemQty +
   row.damagedQty +
   row.awaitingSupplierReturnQty
+/** "Có thể bán" của một dòng: sellableQty của BE (#162), hoặc availableQty với BE cũ. */
+export const sellableOf = (row: StockRow) => row.sellableQty ?? row.availableQty
 export function stockTotals(rows: StockRow[]) {
   return {
     availableQty: rows.reduce((sum, row) => sum + row.availableQty, 0),
+    sellableQty: rows.reduce((sum, row) => sum + sellableOf(row), 0),
+    reservedQty: rows.reduce((sum, row) => sum + (row.reservedQty ?? 0), 0),
     unavailableQty: rows.reduce((sum, row) => sum + unavailableQty(row), 0),
     inTransitQty: rows.reduce((sum, row) => sum + row.inTransitQty, 0),
     onHandQty: rows.reduce((sum, row) => sum + row.onHandQty, 0),

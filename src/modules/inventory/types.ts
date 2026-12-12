@@ -17,6 +17,13 @@ export type StockRow = {
   binLocation: string | null
   lowStockThreshold: number | null
   availableQty: number
+  /**
+   * BE #162: "Có thể bán" = khả dụng − hàng hết hạn − hàng đơn bán mở đang giữ; lowStock tính theo số này.
+   * Thiếu (BE cũ) thì dùng availableQty.
+   */
+  sellableQty?: number
+  /** BE #162: phần đơn bán mở của kho này đang giữ. */
+  reservedQty?: number
   awaitingInspectionQty: number
   wrongItemQty: number
   damagedQty: number
