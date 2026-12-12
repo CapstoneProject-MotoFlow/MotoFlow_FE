@@ -44,6 +44,23 @@ test('sales pricing rounds each discounted unit before multiplying quantity', ()
     null,
   )
 })
+test('discounted unit price rounds half up in integers, like the BE', () => {
+  // 250 × 0.93 = 232.4999… trong float; BE HALF_UP cho 233.
+  assert.equal(discountedPrice(250, 7), 233)
+  const prices = [1, 99, 250, 1_000, 12_345, 999_999, 25_000_000]
+  const discounts = [0, 0.5, 1, 7, 12.5, 33.33, 99.99, 100]
+  for (const price of prices)
+    for (const discount of discounts) {
+      const rate = BigInt(Math.round(discount * 100))
+      const expected =
+        (BigInt(price) * (10000n - rate) + 5000n) / 10000n
+      assert.equal(
+        discountedPrice(price, discount),
+        Number(expected),
+        `price=${price} discount=${discount}`,
+      )
+    }
+})
 test('cancellation requires zero net receipts and an unfinished order', () => {
   assert.equal(mayCancel({ status: 'CONFIRMED', netPaid: 0 }), true)
   for (const status of ['COMPLETED', 'CANCELLED'])

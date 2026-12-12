@@ -27,6 +27,23 @@ export const roundingNames: Record<string, string> = {
   UP_500: 'Làm tròn lên 500 ₫',
   UP_1000: 'Làm tròn lên 1.000 ₫',
 }
+export const initialRounding = (
+  config: { roundingRule?: RoundingRule | null } | null,
+): RoundingRule => config?.roundingRule ?? 'NONE'
+export const markupPayload = (
+  roundingRule: RoundingRule,
+  rates: Record<number, string>,
+  products: { id: number; rate: string }[],
+) => ({
+  roundingRule,
+  categories: Object.entries(rates)
+    .filter(([, v]) => v !== '')
+    .map(([id, v]) => ({ categoryId: Number(id), markupRate: Number(v) })),
+  products: products.map((p) => ({
+    productId: p.id,
+    markupRate: Number(p.rate),
+  })),
+})
 export type Price = {
   productId: number
   sku: string

@@ -4,16 +4,20 @@ import SearchableFilter from '../../shared/ui/SearchableFilter'
 import { inventoryError, useInventoryData } from '../inventory/api'
 import { InventoryNotice } from '../inventory/components'
 import type { Page } from '../inventory/types'
-import { ListCard } from '../../shared/ui/list'
+import { FilterBar, FilterField, ListCard } from '../../shared/ui/list'
 import {
   date,
   money,
   today,
   percentValid,
   flattenCategories,
+  initialRounding,
+  markupPayload,
+  roundingNames,
   type Config,
   type Category,
   type Preview,
+  type RoundingRule,
 } from './model'
 
 type ProductOption = { id: number; sku: string; partName: string }
@@ -46,7 +50,10 @@ export default function SuggestionRules({
           vehicleType: c.vehicleType,
         })),
     ]
-  const [rates, setRates] = useState<Record<number, string>>(() =>
+  const [rounding, setRounding] = useState<RoundingRule>(() =>
+      initialRounding(config),
+    ),
+    [rates, setRates] = useState<Record<number, string>>(() =>
       Object.fromEntries(
         config?.categories.map((c) => [c.categoryId, String(c.markupRate)]) ??
           [],
@@ -88,16 +95,7 @@ export default function SuggestionRules({
     (Object.values(rates).some((v) => v !== '') || products.length > 0) &&
     Object.values(rates).every((v) => v === '' || percentValid(v, 999.99)) &&
     products.every((p) => percentValid(p.rate, 999.99))
-  const payload = {
-      roundingRule: 'NONE',
-      categories: Object.entries(rates)
-        .filter(([, v]) => v !== '')
-        .map(([id, v]) => ({ categoryId: Number(id), markupRate: Number(v) })),
-      products: products.map((p) => ({
-        productId: p.id,
-        markupRate: Number(p.rate),
-      })),
-    },
+  const payload = markupPayload(rounding, rates, products),
     key = JSON.stringify(payload)
   const [preview, setPreview] = useState<{
     key: string
@@ -153,6 +151,23 @@ export default function SuggestionRules({
       }}
     >
       <fieldset className="pricing-suggestion-left" disabled={busy}>
+        <ListCard title="Làm tròn giá gợi ý">
+          <FilterBar>
+            <FilterField label="Cách làm tròn">
+              <select
+                id="suggestion-rounding"
+                value={rounding}
+                onChange={(e) => setRounding(e.target.value as RoundingRule)}
+              >
+                {Object.entries(roundingNames).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+          </FilterBar>
+        </ListCard>
         <ListCard
           title={
             <>

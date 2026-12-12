@@ -14,6 +14,8 @@ import HeaderSearch from '../../../shared/ui/HeaderSearch'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import ConfirmDialog from '../../../shared/ui/ConfirmDialog'
 import axios from 'axios'
+import { apiError } from '../../../shared/api/apiError'
+import { phoneError } from '../accountValidation'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import { default as DashboardIcon } from '../../../shared/ui/Icon'
 import type { AuthUser } from '../../../shared/types/auth'
@@ -282,6 +284,11 @@ export default function AccountsPage() {
     setFormError('')
     if (['STAFF', 'BRANCH_MANAGER'].includes(form.role) && !form.storeId) {
       setFormError('Vui lòng chọn cửa hàng làm việc.')
+      return
+    }
+    const phoneMessage = phoneError(form.phone)
+    if (phoneMessage) {
+      setFormError(phoneMessage)
       return
     }
     setSaving(true)
@@ -1146,7 +1153,9 @@ export default function AccountsPage() {
 function getErrorMessage(error: unknown, fallback: string) {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as
-      { message?: unknown; detail?: unknown } | undefined
+      { message?: unknown; detail?: unknown; fieldErrors?: object } | undefined
+    if (data?.fieldErrors && Object.keys(data.fieldErrors).length)
+      return apiError(error)
     if (typeof data?.message === 'string') return data.message
     if (typeof data?.detail === 'string') return data.detail
   }

@@ -102,6 +102,20 @@ export type PurchaseOrderFormLine = {
 const purchaseNumber = new Intl.NumberFormat('vi-VN')
 
 /**
+ * Nháp cũng cần NCC, kho và ≥1 dòng (D2): BE chặn nháp thiếu, nên kiểm trước để báo đúng ô còn thiếu.
+ */
+export function purchaseDraftFormError(form: {
+  supplier: boolean
+  store: boolean
+  lineCount: number
+}) {
+  if (!form.supplier) return 'Vui lòng chọn nhà cung cấp.'
+  if (!form.store) return 'Vui lòng chọn kho nhận.'
+  if (!form.lineCount) return 'Vui lòng thêm ít nhất một phụ tùng.'
+  return ''
+}
+
+/**
  * Mục 1 (PM 19/11): popup "Lập đơn nhập hàng" (từ yêu cầu bổ sung) và màn "Tạo đơn nhập hàng" báo cùng một kiểu
  * câu, chỉ đúng ô còn thiếu hoặc sai, thay cho câu chung hoặc bong bóng của trình duyệt. Hợp lệ thì trả chuỗi rỗng.
  */
@@ -110,9 +124,12 @@ export function purchaseOrderFormError(form: {
   store: boolean
   lines: PurchaseOrderFormLine[]
 }) {
-  if (!form.supplier) return 'Vui lòng chọn nhà cung cấp.'
-  if (!form.store) return 'Vui lòng chọn kho nhận.'
-  if (!form.lines.length) return 'Vui lòng thêm ít nhất một phụ tùng.'
+  const missing = purchaseDraftFormError({
+    supplier: form.supplier,
+    store: form.store,
+    lineCount: form.lines.length,
+  })
+  if (missing) return missing
   for (const line of form.lines) {
     if (line.productId !== undefined && !(line.productId > 0))
       return `Vui lòng chọn phụ tùng ${line.label}.`
@@ -134,6 +151,14 @@ export function purchaseOrderFormError(form: {
   return ''
 }
 
+/** Số dòng hàng thừa chưa chọn Chấp nhận/Từ chối. */
+export function excessUndecidedCount(
+  rows: { id: number }[],
+  decisions: Record<number, string>,
+) {
+  return rows.filter((row) => !decisions[row.id]).length
+}
+
 /**
  * W-02 (R3 UC-45): Owner chấp nhận hoặc từ chối từng dòng hàng thừa; từ chối bắt buộc có lý do (BE trả 400 nếu thiếu).
  * Trả body gửi POST excess-decision, hoặc câu lỗi nếu có dòng từ chối thiếu lý do.
@@ -150,6 +175,7 @@ export function excessDecisionBody(
   for (const row of rows) {
     const decision = decisions[row.id] ?? ''
     const reason = (reasons[row.id] ?? '').trim()
+    if (!decision) return 'Còn dòng chưa chọn cách xử lý.'
     if (decision === 'REJECTED' && !reason)
       return 'Vui lòng nhập lý do không nhận phần hàng thừa.'
     lines.push({

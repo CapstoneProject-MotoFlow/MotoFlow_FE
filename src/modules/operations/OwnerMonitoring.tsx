@@ -16,11 +16,13 @@ import { formatMoney } from '../../shared/utils/format'
 import TodayCollections from './TodayCollections'
 import Icon, { type IconName } from '../../shared/ui/Icon'
 import EmptyState from '../../shared/ui/EmptyState'
+import { useOwnerDebtTotals } from './ownerMetrics'
 import {
-  COLLECTED_DETAIL_LIMIT,
-  useOwnerDebtTotals,
-  useOwnerSalesPeriod,
-} from './ownerMetrics'
+  ownerSalesCards,
+  storeSalesFigures,
+  type SalesFigures,
+  type SalesSummary,
+} from './salesSummary'
 import { documentCode } from '../../shared/utils/documentCode'
 import './operations.css'
 type Store = { id: number; storeName: string; status: string }
@@ -86,7 +88,10 @@ function Kpi({
 export default function OwnerMonitoring() {
   const [period, setPeriod] = useState<Period>('TODAY')
   const range = periodRange(period)
-  const sales = useOwnerSalesPeriod(range.from, range.to)
+  const sales = useInventoryData<SalesSummary>('/sales-orders/summary', {
+    from: range.from,
+    to: range.to,
+  })
   const debt = useOwnerDebtTotals()
   const counts = useInventoryData<CountList>(
       '/stock-counts',
@@ -154,6 +159,7 @@ export default function OwnerMonitoring() {
     .slice(0, 5)
   const loading = counts.loading || excess.loading || replenishments.loading,
     error = counts.error || excess.error || replenishments.error
+  const cards = sales.data ? ownerSalesCards(sales.data.total) : undefined
   const salesLink = `/sales-orders?tab=COMPLETED&from=${range.from}&to=${range.to}`
   const periodLabel = periods.find((p) => p.value === period)!.label
   return (
@@ -162,7 +168,7 @@ export default function OwnerMonitoring() {
         <header className="owner-card-head">
           <div>
             <h2>Kết quả bán hàng</h2>
-            <p>Tính theo đơn bán đã hoàn tất, tạo trong kỳ đang chọn.</p>
+            <p>Tính theo đơn bán hoàn tất trong kỳ đang chọn.</p>
           </div>
           <div className="owner-period" role="group" aria-label="Chọn kỳ">
             {periods.map((p) => (
@@ -188,44 +194,27 @@ export default function OwnerMonitoring() {
             icon="trend"
             tone="blue"
             label="Doanh thu"
-            value={sales.data ? formatMoney(sales.data.revenue) : '—'}
+            value={cards ? formatMoney(cards.revenue) : '—'}
             href={salesLink}
           />
           <Kpi
             icon="receipt"
             tone="slate"
             label="Số đơn bán được"
-            value={count(sales.data?.orders, 'đơn')}
+            value={count(cards?.completedOrders, 'đơn')}
             href={salesLink}
           />
           <Kpi
             icon="cash"
             tone="green"
             label="Tiền đã thu"
-            value={
-              sales.data
-                ? sales.data.collected == null
-                  ? '—'
-                  : formatMoney(sales.data.collected)
-                : '—'
-            }
-            note={
-              sales.data && sales.data.collected == null
-                ? `Kỳ có hơn ${COLLECTED_DETAIL_LIMIT} đơn, chọn kỳ ngắn hơn`
-                : undefined
-            }
+            value={cards ? formatMoney(cards.collectedAtSale) : '—'}
           />
           <Kpi
             icon="wallet"
             tone="amber"
             label="Bán chịu (ghi nợ)"
-            value={
-              sales.data
-                ? sales.data.credit == null
-                  ? '—'
-                  : formatMoney(sales.data.credit)
-                : '—'
-            }
+            value={cards ? formatMoney(cards.creditSales) : '—'}
             href="/receivables"
           />
         </div>
@@ -355,7 +344,11 @@ export default function OwnerMonitoring() {
                   <StoreLine
                     key={s.id}
                     store={s}
-                    sales={sales.data?.stores.get(s.id)}
+                    sales={
+                      sales.data
+                        ? storeSalesFigures(sales.data, s.id)
+                        : undefined
+                    }
                     salesLoaded={!!sales.data}
                   />
                 ))}
@@ -372,7 +365,7 @@ function StoreLine({
   salesLoaded,
 }: {
   store: Store
-  sales?: { revenue: number; orders: number }
+  sales?: SalesFigures
   salesLoaded: boolean
 }) {
   const debt = useOwnerDebtTotals(store.id)
@@ -392,7 +385,7 @@ function StoreLine({
         {salesLoaded ? formatMoney(sales?.revenue ?? 0) : '—'}
       </td>
       <td className="mf-num">
-        {salesLoaded ? number.format(sales?.orders ?? 0) : '—'}
+        {salesLoaded ? number.format(sales?.completedOrders ?? 0) : '—'}
       </td>
       <td className="mf-num" title={debt.error}>
         {debtCell(debt.data?.debt)}

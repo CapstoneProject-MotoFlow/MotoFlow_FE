@@ -88,7 +88,7 @@ export function suggestedPickingQty(requested: number, sellableQty?: number | nu
   return Math.max(0, Math.min(requested, sellableQty ?? requested))
 }
 export function discountedPrice(price: number, discount: number) {
-  return Math.round(price * (1 - discount / 100))
+  return Math.floor((price * (10000 - Math.round(discount * 100)) + 5000) / 10000)
 }
 export function salesTotal(
   lines: { quantity: number; price: number | null }[],
