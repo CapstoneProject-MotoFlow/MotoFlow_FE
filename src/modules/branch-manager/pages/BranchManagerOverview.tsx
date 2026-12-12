@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon, { type IconName } from '../../../shared/ui/Icon'
 import { loadBranchHome, type BranchHome } from '../services/branchHomeService'
-import { homeShortcutTotal } from '../services/branchHomeCounts'
+import { homeShortcutTotal, showHomeCard } from '../services/branchHomeCounts'
 import { useQuietRefresh } from '../../../shared/live/useLiveReload'
 import './branch-overview.css'
 const cards: {
@@ -142,11 +142,7 @@ export default function BranchManagerOverview() {
         aria-busy={loading}
       >
         {cards
-          .filter(
-            (card) =>
-              !card.keys.includes('REPLENISHMENTS_AWAITING_COORDINATION') ||
-              coordinator,
-          )
+          .filter((card) => showHomeCard(card.keys, data?.shortcuts))
           .map((card) => {
           const content = (
             <>

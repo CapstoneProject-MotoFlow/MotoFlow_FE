@@ -17,7 +17,7 @@ const { outputText } = ts.transpileModule(
     },
   },
 )
-const { homeShortcutTotal } = await import(
+const { homeShortcutTotal, showHomeCard } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
 
@@ -69,4 +69,18 @@ test('a card whose keys are missing from /home shows no count', () => {
     homeShortcutTotal(centralHome, ['REPLENISHMENTS_OPEN']),
     undefined,
   )
+})
+
+test('the replenishment card shows for the central and the branch BM, the others always (review #126 R-01)', () => {
+  const central = [{ key: 'REPLENISHMENTS_AWAITING_COORDINATION', count: 1 }]
+  const branch = [{ key: 'REPLENISHMENTS_OPEN', count: 1 }]
+  assert.equal(showHomeCard(replenishment, central), true)
+  assert.equal(showHomeCard(replenishment, branch), true)
+  assert.equal(
+    showHomeCard(replenishment, [{ key: 'STOCK_COUNTS_OPEN', count: 0 }]),
+    false,
+  )
+  assert.equal(showHomeCard(replenishment, undefined), false)
+  assert.equal(showHomeCard(receiving, undefined), true)
+  assert.equal(showHomeCard(['ADJUSTMENTS_PENDING'], branch), true)
 })
