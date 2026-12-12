@@ -196,7 +196,7 @@ export default function LotsPage() {
               value={filters.source}
               options={[
                 { value: '', label: 'Mọi nguồn' },
-                ...['RECEIPT', 'OPENING', 'COUNT_SURPLUS'].map((value) => ({
+                ...['RECEIPT', 'OPENING', 'COUNT_SURPLUS', 'DISCREPANCY'].map((value) => ({
                   value,
                   label: sourceNames[value],
                 })),
