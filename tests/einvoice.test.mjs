@@ -908,7 +908,7 @@ test('history labels a re-export that changes the buyer type or leaves the walk-
   ]
   assert.deepEqual(einvoiceHistoryLabels(events), [
     'Xuất lại HĐĐT (đổi sang cá nhân)',
-    null,
+    'Xuất lại HĐĐT (có MST)',
     'Xuất riêng HĐĐT (có MST)',
     null,
     null,
@@ -940,7 +940,7 @@ test('history labels a re-export that changes the buyer type or leaves the walk-
     ]),
     [null, null],
   )
-  // Records before 11/12 have no buyer type on the first export: nothing to compare, default label.
+  // A first export recorded before 11/12 has no buyer type: only companies were exported on their own then.
   assert.deepEqual(
     einvoiceHistoryLabels([
       {
@@ -950,6 +950,22 @@ test('history labels a re-export that changes the buyer type or leaves the walk-
       },
       { text: 'EINVOICE_EXPORTED', at: '2026-12-10T10:00:00', buyerType: null },
     ]),
-    [null, null],
+    ['Xuất lại HĐĐT (đổi sang cá nhân)', null],
+  )
+  // Same buyer type again: the type is still shown.
+  assert.deepEqual(
+    einvoiceHistoryLabels([
+      {
+        text: 'EINVOICE_REEXPORTED',
+        at: '2026-12-12T11:00:00',
+        buyerType: 'INDIVIDUAL',
+      },
+      {
+        text: 'EINVOICE_EXPORTED',
+        at: '2026-12-12T10:00:00',
+        buyerType: 'INDIVIDUAL',
+      },
+    ]),
+    ['Xuất lại HĐĐT (cá nhân)', 'Xuất HĐĐT (cá nhân)'],
   )
 })

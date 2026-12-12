@@ -172,6 +172,7 @@ export default function PartsSearchPage() {
             <button
               className="mf-btn mf-btn--secondary"
               aria-expanded={expanded}
+              aria-controls="bm-product-filters"
               onClick={() => setExpanded((value) => !value)}
             >
               <Icon name="sliders" />
@@ -188,7 +189,7 @@ export default function PartsSearchPage() {
             </span>
           </FilterBar>
           {expanded && (
-            <FilterBar>
+            <FilterBar id="bm-product-filters">
               <ProductFacetFilters
                 categories={categories}
                 models={models}

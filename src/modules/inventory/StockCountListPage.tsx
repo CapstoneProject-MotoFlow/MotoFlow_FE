@@ -166,7 +166,7 @@ export default function StockCountListPage() {
           tabs={countTabs.map(([value, label]) => ({
             value,
             label,
-            count: tabTotals[value] ?? null,
+            count: tabTotals[value] ?? '—',
           }))}
           onChange={(value) => scope.filter({ status: value })}
         />

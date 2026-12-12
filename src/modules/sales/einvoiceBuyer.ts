@@ -230,7 +230,8 @@ export function switchTaxCode(
 /**
  * einvoiceHistoryLabel: nhãn lịch sử của một lần xuất HĐĐT, theo loại người mua của lần này và lần xuất riêng
  * hoặc gom đợt ngay trước đó. Đổi giữa có MST và cá nhân: "Xuất lại HĐĐT (đổi sang ...)". Đơn đã gom vào file
- * khách lẻ rồi xuất riêng: "Xuất riêng HĐĐT (...)". Bản ghi cũ không có loại người mua: giữ nhãn mặc định.
+ * khách lẻ rồi xuất riêng: "Xuất riêng HĐĐT (...)". Xuất lại cùng loại: "Xuất lại HĐĐT (cá nhân / có MST)".
+ * Xuất lại trong file khách lẻ (không có loại người mua): giữ nhãn mặc định.
  */
 export function einvoiceHistoryLabel(
   event: { text: string; buyerType?: string | null },
@@ -245,12 +246,13 @@ export function einvoiceHistoryLabel(
   if (previous === 'CONSUMER') return 'Xuất riêng HĐĐT (' + kind + ')'
   if (previous && previous !== type)
     return 'Xuất lại HĐĐT (đổi sang ' + kind + ')'
-  return null
+  return 'Xuất lại HĐĐT (' + kind + ')'
 }
 
 /**
  * einvoiceHistoryLabels: nhãn của từng bước lịch sử (cùng thứ tự với events, null là dùng nhãn mặc định).
- * events từ BE xếp mới nhất trước; loại trước đó lấy từ bước xuất gần nhất cũ hơn (gom đợt là CONSUMER).
+ * events từ BE xếp mới nhất trước; loại trước đó lấy từ bước xuất gần nhất cũ hơn (gom đợt là CONSUMER). Bước xuất
+ * đầu tiên ghi trước 11/12 không có loại người mua: khi đó chỉ xuất riêng cho đơn vị có MST, nên tính là COMPANY.
  */
 export function einvoiceHistoryLabels(
   events: ReadonlyArray<{
@@ -273,11 +275,9 @@ export function einvoiceHistoryLabels(
   for (const { event, index } of order) {
     labels[index] = einvoiceHistoryLabel(event, previous)
     if (event.text === 'EINVOICE_BATCHED') previous = 'CONSUMER'
-    else if (
-      (event.text === 'EINVOICE_EXPORTED' ||
-        event.text === 'EINVOICE_REEXPORTED') &&
-      event.buyerType
-    )
+    else if (event.text === 'EINVOICE_EXPORTED')
+      previous = event.buyerType ?? 'COMPANY'
+    else if (event.text === 'EINVOICE_REEXPORTED' && event.buyerType)
       previous = event.buyerType
   }
   return labels
