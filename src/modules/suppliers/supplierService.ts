@@ -48,8 +48,14 @@ export const supplierService = {
     ),
 }
 export function apiMessage(error: unknown) {
-  return (
-    (error as { response?: { data?: { message?: string } } }).response?.data
-      ?.message || 'Không thực hiện được. Vui lòng thử lại.'
-  )
+  const data = (
+    error as {
+      response?: {
+        data?: { message?: string; fieldErrors?: Record<string, string> }
+      }
+    }
+  ).response?.data
+  const fields = Object.values(data?.fieldErrors ?? {})
+  if (fields.length) return fields.join(' ')
+  return data?.message || 'Không thực hiện được. Vui lòng thử lại.'
 }

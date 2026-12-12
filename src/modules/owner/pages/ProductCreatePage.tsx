@@ -10,6 +10,7 @@ import ProductImageUrls from '../../catalog/components/ProductImageUrls'
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
+import { apiError } from '../../../shared/api/apiError'
 import '../owner.css'
 import './products.css'
 import './product-create.css'
@@ -166,6 +167,7 @@ export default function ProductCreatePage() {
     const partName = String(form.get('partName') ?? '').trim()
     const sku = String(form.get('sku') ?? '').trim()
     const baseUnit = String(form.get('baseUnit') ?? '').trim()
+    const brand = String(form.get('brand') ?? '').trim()
     const catId = Number(form.get('categoryId') || parent)
     if (!partName) {
       setError('Vui lòng nhập tên phụ tùng.')
@@ -181,6 +183,10 @@ export default function ProductCreatePage() {
     }
     if (!baseUnit) {
       setError('Vui lòng nhập đơn vị tính.')
+      return
+    }
+    if (!brand) {
+      setError('Vui lòng nhập nhà sản xuất.')
       return
     }
     setSaving(true)
@@ -204,11 +210,18 @@ export default function ProductCreatePage() {
       })
       navigate(`${base}/${id || response.data.id}`)
     } catch (err) {
-      const response = (err as { response?: { data?: { message?: string } } })
-        .response
+      const data = (
+        err as {
+          response?: {
+            data?: { message?: string; fieldErrors?: Record<string, string> }
+          }
+        }
+      ).response?.data
       setError(
-        response?.data?.message ||
-          'Không lưu được phụ tùng. Vui lòng kiểm tra thông tin và thử lại.',
+        Object.keys(data?.fieldErrors ?? {}).length
+          ? apiError(err)
+          : data?.message ||
+              'Không lưu được phụ tùng. Vui lòng kiểm tra thông tin và thử lại.',
       )
     } finally {
       setSaving(false)

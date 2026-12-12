@@ -20,6 +20,8 @@ const {
   receiptDatesInFuture,
   purchaseOrderFormError,
   excessDecisionBody,
+  excessUndecidedCount,
+  purchaseDraftFormError,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -203,5 +205,33 @@ test('W-02: Owner từ chối hàng thừa phải có lý do; chấp nhận thì
         { lineId: 2, decision: 'ACCEPTED', reason: null },
       ],
     },
+  )
+})
+test('draft purchase order needs supplier, store and at least one line, with the submit messages', () => {
+  assert.equal(
+    purchaseDraftFormError({ supplier: false, store: true, lineCount: 1 }),
+    'Vui lòng chọn nhà cung cấp.',
+  )
+  assert.equal(
+    purchaseDraftFormError({ supplier: true, store: false, lineCount: 1 }),
+    'Vui lòng chọn kho nhận.',
+  )
+  assert.equal(
+    purchaseDraftFormError({ supplier: true, store: true, lineCount: 0 }),
+    'Vui lòng thêm ít nhất một phụ tùng.',
+  )
+  assert.equal(
+    purchaseDraftFormError({ supplier: true, store: true, lineCount: 2 }),
+    '',
+  )
+})
+test('excess decisions must be chosen for every line before saving', () => {
+  const rows = [{ id: 1 }, { id: 2 }]
+  assert.equal(excessUndecidedCount(rows, {}), 2)
+  assert.equal(excessUndecidedCount(rows, { 1: 'ACCEPTED' }), 1)
+  assert.equal(excessUndecidedCount(rows, { 1: 'ACCEPTED', 2: 'REJECTED' }), 0)
+  assert.equal(
+    excessDecisionBody(rows, { 1: 'ACCEPTED' }, {}),
+    'Còn dòng chưa chọn cách xử lý.',
   )
 })

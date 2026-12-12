@@ -1,39 +1,14 @@
 import { useEffect, useState } from 'react'
-import { isAxiosError } from 'axios'
 import axiosClient from '../../shared/api/axiosClient'
+import { apiError } from '../../shared/api/apiError'
 import { useAuth } from '../../shared/hooks/useAuth'
 import { useQuietRefresh } from '../../shared/live/useLiveReload'
 import { useSearchParams } from 'react-router-dom'
 import type { DashboardStore } from '../../shared/types/store'
 
 export type Query = Record<string, string | number | boolean | undefined>
-export function inventoryError(error: unknown) {
-  if (
-    isAxiosError<{
-      message?: string
-      code?: string
-      fieldErrors?: Record<string, string>
-    }>(error)
-  ) {
-    if (error.response?.data?.code === 'MSG70')
-      return 'Chức năng hiện chưa sẵn sàng. Vui lòng thử lại sau.'
-    const fields = error.response?.data?.fieldErrors
-    if (fields && Object.keys(fields).length)
-      return Object.values(fields).join(' ')
-    const status = error.response?.status
-    if (error.code === 'ERR_NETWORK' || [502, 503, 504].includes(status ?? 0))
-      return 'Kết nối đến máy chủ bị gián đoạn.'
-    if (status === 500 && error.config?.method?.toLowerCase() === 'get')
-      return 'Không tải được dữ liệu do lỗi máy chủ. Vui lòng thử lại sau.'
-    return (
-      error.response?.data?.message ??
-      'Không tải được dữ liệu. Vui lòng thử lại.'
-    )
-  }
-  return error instanceof Error
-    ? error.message
-    : 'Không thực hiện được. Vui lòng thử lại.'
-}
+/** Giữ tên cũ để các màn đang import không phải sửa. */
+export const inventoryError = apiError
 
 export function useInventoryData<T>(
   path: string,

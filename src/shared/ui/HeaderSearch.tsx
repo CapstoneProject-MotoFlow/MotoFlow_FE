@@ -21,20 +21,27 @@ export default function HeaderSearch({
   placeholder,
   loading = false,
   onClear,
+  onQueryChange,
 }: {
   items: SearchItem[]
   placeholder: string
   loading?: boolean
   onClear?: () => void
+  /** Có prop này thì màn hình tự tìm và đưa kết quả vào items; HeaderSearch không lọc lại. */
+  onQueryChange?: (query: string) => void
 }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const target = useContext(HeaderSearchTarget)
   if (!target) return null
   const text = query.trim()
-  const matches = items
-    .filter((item) => matchesSearch(query, [item.label, item.meta].join(' ')))
-    .slice(0, 10)
+  const matches = (
+    onQueryChange
+      ? items
+      : items.filter((item) =>
+          matchesSearch(query, [item.label, item.meta].join(' ')),
+        )
+  ).slice(0, 10)
   return createPortal(
     <div
       className="account-search"
@@ -52,6 +59,7 @@ export default function HeaderSearch({
         onChange={(event) => {
           setQuery(event.target.value)
           setOpen(true)
+          onQueryChange?.(event.target.value)
           if (!event.target.value.trim()) onClear?.()
         }}
         onKeyDown={(event) => {
