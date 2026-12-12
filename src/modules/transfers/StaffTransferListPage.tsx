@@ -51,7 +51,7 @@ export default function StaffTransferListPage() {
           ]}
           onChange={(value) => scope.filter({ status: value })}
         />
-        <InventoryNotice loading={r.loading} error={r.error} />
+        <InventoryNotice loading={r.loading} error={r.error} onRetry={r.retry} />
         <div className="mf-table-scroll">
           <table className="mf-table">
             <colgroup>

@@ -24,6 +24,7 @@ import {
   money,
   date,
   priceValid,
+  MAX_RETAIL_PRICE,
   flattenCategories,
   stateNames,
   roundingNames,
@@ -151,6 +152,10 @@ export default function PriceListPage() {
         <InventoryNotice
           loading={prices.loading}
           error={prices.error || cats.error}
+          onRetry={() => {
+            prices.retry()
+            cats.retry()
+          }}
         />
         {diff && (
           <p className="pricing-note">
@@ -362,7 +367,7 @@ function PriceHistory({ row, onClose }: { row: Price; onClose: () => void }) {
       onClose={onClose}
     >
       <div className="pricing-dialog">
-        <InventoryNotice loading={h.loading} error={h.error} />
+        <InventoryNotice loading={h.loading} error={h.error} onRetry={h.retry} />
         <div className="pricing-table">
           <table>
             <thead>
@@ -533,6 +538,11 @@ function PriceEditor({
                 setSuggested(false)
               }}
             />
+            {/^\d+$/.test(value) && Number(value) > MAX_RETAIL_PRICE && (
+              <p role="alert" className="pricing-negative">
+                Giá bán lẻ tối đa 10.000.000.000 ₫.
+              </p>
+            )}
             {row.suggestedPrice != null && (
               <button
                 type="button"

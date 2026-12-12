@@ -38,9 +38,14 @@ export const supplierService = {
         { params: { ...params, status: params.status || undefined, size: 20 } },
       )
     ).data,
-  save: async (id: number | undefined, values: object) =>
+  // expectedUpdatedAt: BE từ chối (409 MSG391) khi người khác đã sửa trước; chỉ áp dụng khi sửa.
+  save: async (
+    id: number | undefined,
+    values: object,
+    expectedUpdatedAt?: string,
+  ) =>
     id
-      ? axiosClient.put(`/suppliers/${id}`, values)
+      ? axiosClient.put(`/suppliers/${id}`, { ...values, expectedUpdatedAt })
       : axiosClient.post('/suppliers', values),
   status: async (supplier: Supplier) =>
     axiosClient.post(

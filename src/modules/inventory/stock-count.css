@@ -23,7 +23,7 @@
 .count-submit-reason {
   align-self: center;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .count-form {
   display: grid;
@@ -58,7 +58,7 @@
   margin-top: 4px;
 }
 .count-form label > span {
-  color: #d92d20;
+  color: #c33440;
 }
 .count-form input:not([type='radio']),
 .count-form select,
@@ -190,7 +190,7 @@
   padding-top: 12px;
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .count-progress li.done {
   border-color: #465fff;
@@ -216,7 +216,7 @@
 }
 .count-lot {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 6px;
 }
 .count-sticky {
@@ -264,7 +264,7 @@
 .count-record-head {
   background: #f9fafb;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   border-bottom: 1px solid #eaecf0;
 }
 .count-record-row {
@@ -317,7 +317,7 @@
   .count-mobile-label {
     display: block;
     margin-bottom: 6px;
-    font-size: 12px;
+    font-size: 14px;
     color: #667085;
   }
 }
@@ -391,7 +391,7 @@
     display: block;
     margin-bottom: 6px;
     color: #667085;
-    font-size: 12px;
+    font-size: 14px;
     content: attr(data-label);
   }
   .count-workspace .stock-table.count-record-table td.count-cell-qty input {
@@ -442,7 +442,7 @@
     display: block;
     margin-bottom: 4px;
     color: #667085;
-    font-size: 12px;
+    font-size: 14px;
     content: attr(data-label);
   }
 }
@@ -571,7 +571,7 @@
 .opening-count-add > p {
   margin: 0;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .count-workspace .opening-count-add input[role='combobox'],
 .count-workspace .opening-count-table input[type='date'],
@@ -632,7 +632,7 @@
   display: block;
   margin-top: 4px;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .count-reason-badge {
   display: inline-block;
@@ -654,5 +654,5 @@
   border-radius: 6px;
   background: var(--mf-border-soft);
   color: var(--mf-text-2);
-  font-size: 11px;
+  font-size: 14px;
 }

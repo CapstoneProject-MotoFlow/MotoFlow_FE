@@ -43,6 +43,12 @@ test('prices reject unsafe integers, fractions and zero while percentage policie
   assert.equal(priceValid('125000'), true)
   for (const v of ['', '0', '-1', '1.5', 'NaN', '9007199254740992'])
     assert.equal(priceValid(v), false)
+})
+test('priceValid caps the retail price at 10 billion VND', () => {
+  assert.equal(priceValid('10000000000'), true)
+  assert.equal(priceValid('10000000001'), false)
+})
+test('percentage policies accept zero and reject out-of-range or malformed values', () => {
   for (const v of ['0', '100', '99.99']) assert.equal(percentValid(v), true)
   for (const v of ['', '-1', '100.01', '1.234', '1e2'])
     assert.equal(percentValid(v), false)

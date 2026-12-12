@@ -190,6 +190,12 @@ export default function InventoryMovementsPage() {
                 lotCollection.error ??
                 depletedLots.error)
           }
+          onRetry={() => {
+            movements.retry()
+            scope.retryStores()
+            products.retry()
+            product.retry()
+          }}
         />
         {movements.data && <MovementTable rows={movements.data.items} />}
         <Pagination

@@ -123,7 +123,7 @@
 .sd-lead {
   margin: 0;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-facts {
   display: flex;
@@ -169,7 +169,7 @@
 }
 .sd-field > span {
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .sd-field :is(input, select, textarea) {
@@ -274,7 +274,7 @@
 }
 .sd-field-label {
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .supplier-discrepancy-page .mf-btn:disabled {
@@ -289,7 +289,7 @@
 .sd-dialog-subtitle {
   margin: 0 0 12px;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-form {
   display: grid;
@@ -310,7 +310,7 @@
   border-radius: var(--mf-radius);
   background: #f6f7f9;
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-dialog-facts b {
   color: var(--mf-text);
@@ -374,7 +374,7 @@
   border-radius: var(--mf-radius);
   background: var(--mf-primary-soft);
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-request-block {
   display: grid;
@@ -390,7 +390,7 @@
 }
 .sd-request-block p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-request-block .mf-btn {
   justify-self: start;
@@ -448,7 +448,7 @@
 .sd-timeline-note {
   margin: 4px 0 0;
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-timeline-files {
   display: flex;
@@ -456,7 +456,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ---------- Bảng gộp xử lý sai lệch của cả phiếu ---------- */
@@ -542,7 +542,7 @@
   padding-bottom: 10px;
   background: #f6f8fb;
   color: var(--mf-text-2);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   vertical-align: bottom;
 }
@@ -550,7 +550,7 @@
   padding-top: 10px;
   padding-bottom: 5px;
   color: var(--mf-text-2);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   border-bottom: 0;
 }
@@ -626,14 +626,14 @@
   display: block;
 }
 .sd-cell-part b {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 .sd-cell-part span {
   margin-top: 2px;
   font-weight: 400;
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .sd-cell-part small {
@@ -643,7 +643,7 @@
   font-weight: 500;
 }
 .sd-qty-zero {
-  color: #64748b;
+  color: #5b6b82;
 }
 .sd-qty-on {
   color: var(--mf-text);
@@ -651,7 +651,7 @@
 }
 .sd-grid select {
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-grid input[type='number'] {
   width: 100%;
@@ -669,7 +669,7 @@
 }
 .sd-cell-decision > span {
   display: block;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
 }
@@ -694,7 +694,7 @@
   min-height: 24px;
   margin-top: 4px;
   padding-inline: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-cell-progress ul {
   display: grid;
@@ -702,7 +702,7 @@
   margin: 6px 0 0;
   padding: 0;
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
   list-style: none;
 }
@@ -732,7 +732,7 @@
 .supplier-discrepancy-page .sd-next-link {
   min-height: 24px;
   padding-inline: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sd-grid tr.is-editing > :is(td, th) {
   background: #fcfdff;
@@ -776,14 +776,14 @@
   border-radius: 999px;
   background: var(--mf-primary-soft);
   color: var(--mf-primary);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 .sd-savebar-hint {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ---------- Hàng thừa ---------- */
@@ -977,7 +977,7 @@
     display: block;
     margin-bottom: 3px;
     color: var(--mf-muted);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     content: attr(data-label);
   }

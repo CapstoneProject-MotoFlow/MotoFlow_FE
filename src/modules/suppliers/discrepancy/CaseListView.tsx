@@ -335,7 +335,14 @@ export default function CaseListView({
 
       {error && (
         <p className="sd-alert" role="alert">
-          {error}
+          {error}{' '}
+          <button
+            type="button"
+            className="mf-btn mf-btn--sm mf-btn--secondary"
+            onClick={() => setLiveRevision((n) => n + 1)}
+          >
+            Thử lại
+          </button>
         </p>
       )}
 

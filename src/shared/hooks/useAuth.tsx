@@ -10,6 +10,8 @@ export type AuthContextValue = {
   user: AuthUser | null
   // true sau khi người dùng bấm Đăng xuất (đến khi đăng nhập lại): trang đang mở không được ghi làm điểm quay lại.
   signedOutByChoice?: boolean
+  // Lý do phiên kết thúc giữa chừng (hết hạn, bị khóa), hiện ở trang đăng nhập; trống khi không có.
+  sessionEndedMessage?: string
   signIn: (user: AuthUser) => void
   signOut: () => Promise<void>
   finishPasswordChange: () => void

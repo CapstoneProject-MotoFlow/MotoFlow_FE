@@ -4,6 +4,7 @@ import {
   salesOrderStatusLabels,
   transferStatusLabels,
 } from '../../shared/labels/status'
+import type { DocumentLink } from './types'
 import {
   adjustmentStatusTones,
   goodsReceiptStatusTones,
@@ -70,7 +71,19 @@ export const historyLabels: Record<string, string> = {
   TRANSFER_WRONG_ITEM_CONFIRMED: 'Đã xác nhận xử lý hàng giao sai',
   TRANSFER_WRONG_ITEM_RETURN_CONFIRMED: 'Đã xác nhận hoàn trả hàng giao sai',
   TRANSFER_WRONG_ITEM_RECEIVED: 'Đã nhận hàng giao sai thành phụ tùng',
+  TRANSFER_WRONG_ITEM_RECORDED: 'Đã ghi nhận hàng giao sai',
+  TRANSFER_WRONG_ITEM_REJECTED: 'Đã từ chối kết quả xử lý hàng giao sai',
+  TRANSFER_WRONG_ITEM_RETURN_REJECTED: 'Đã từ chối nhận hàng giao sai trả về',
+  TRANSFER_ORDER_DISPATCH_PREPARED: 'Đã ghi số hàng chuẩn bị xuất',
+  TRANSFER_RETURN_ARRIVED: 'Đã ghi nhận hàng trả về kho xuất',
+  TRANSFER_DISCREPANCY_DECIDED: 'Đã quyết định xử lý sai lệch',
+  TRANSFER_RECEIVER_MISCOUNT: 'Đã ghi nhận bên nhận đếm sai',
+  TRANSFER_RECONCILIATION_REQUESTED: 'Đã yêu cầu đối soát sai lệch',
   TRANSFER_IN: 'Nhập hàng điều chuyển',
+  SALES_ORDER_EXPECTED_DATE_CHANGED: 'Đã đổi ngày dự kiến có hàng',
+  SALES_ORDER_DEPOSIT_EXPIRY_CHANGED: 'Đã đổi hạn giữ cọc',
+  OPENING_DEBT_RECORDED: 'Đã ghi nợ đầu kỳ',
+  CORRECTION_VALUES: 'Đã ghi các giá trị cần sửa',
   SALES_ORDER_PAYMENT_REJECTED: 'Đã từ chối khoản thanh toán',
   DEBT_PAYMENT_RECORDED: 'Đã ghi nhận thu nợ',
   PAYMENT_REALLOCATED: 'Đã phân bổ lại khoản thu',
@@ -126,6 +139,46 @@ export function documentStatusTone(type: DocumentType, status: string) {
 
 export function isDocumentType(type?: string): type is DocumentType {
   return !!type && Object.hasOwn(documentTypes, type)
+}
+
+// Giữ riêng với paymentTypeLabels của print/PrintSheetStandard.tsx (cách gọi trên phiếu in trang trọng
+// hơn): model.ts chỉ là logic thuần, không kéo theo JSX, để còn kiểm bằng tệp .mjs đơn giản.
+const recordTypeLabels: Record<string, string> = {
+  ...documentTypes,
+  ORDER_PAYMENT: 'Thanh toán đơn bán',
+  DEBT_PAYMENT: 'Thu nợ',
+  SUPPLIER_DELIVERY: 'Nhận từ nhà cung cấp',
+  TRANSFER_IN: 'Nhận hàng điều chuyển',
+  RETURN_TO_SOURCE: 'Hàng trả về kho xuất',
+  DISCREPANCY_CASE: 'Hồ sơ sai lệch',
+  DEPOSIT: 'Tiền cọc',
+  DEPOSIT_PAYMENT: 'Thu tiền cọc',
+  DEPOSIT_FORFEIT: 'Mất cọc',
+  DEPOSIT_REFUND: 'Trả lại tiền cọc',
+  REFUND: 'Hoàn tiền',
+  RECEIVABLE: 'Khoản nợ',
+  PURCHASE_ORDER: 'Đơn nhập hàng',
+  GOODS_RECEIPT_NOTE: 'Phiếu nhập kho',
+  REPLENISHMENT_REQUEST: 'Yêu cầu bổ sung hàng',
+  ADJUSTMENT_REQUEST: 'Yêu cầu điều chỉnh',
+}
+
+/**
+ * Chữ hiện cho một "Chứng từ gốc"/"Bản ghi phát sinh": số chứng từ (number) khi BE có, hoặc tên loại
+ * tiếng Việt khi không (BE trả lại chính mã loại trong number, ví dụ "ORDER_PAYMENT", lúc không có số
+ * chứng từ riêng — không hiện mã thô đó, và không để trống khi number rỗng).
+ */
+export function recordLabel(record: DocumentLink) {
+  if (record.number && record.number !== record.recordType) return record.number
+  return recordTypeLabels[record.recordType] ?? record.recordType
+}
+
+/** Dòng phụ cạnh số: BE trả mã loại thu trong note (ví dụ "DEBT_PAYMENT"); không có note thì hiện tên loại bản ghi. */
+export function recordNote(record: DocumentLink) {
+  if (record.note) return recordTypeLabels[record.note] ?? record.note
+  return record.number?.startsWith('#')
+    ? recordTypeLabels[record.recordType]
+    : undefined
 }
 
 export function documentPath(type: DocumentType, id: number | string) {

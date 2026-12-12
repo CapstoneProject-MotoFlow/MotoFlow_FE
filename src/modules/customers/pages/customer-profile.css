@@ -19,7 +19,7 @@
   font-size: 22px;
 }
 .cp-heading nav {
-  font-size: 12px;
+  font-size: 14px;
   color: #526681;
 }
 .cp-heading a {
@@ -70,8 +70,8 @@
   margin: 0;
 }
 .cp-summary h2 small {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
   font-weight: 400;
   margin-left: 8px;
 }
@@ -90,7 +90,7 @@
   color: #203954;
   padding: 8px 12px;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   text-decoration: none;
 }
@@ -114,12 +114,12 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .cp-fields dt {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
   margin-bottom: 7px;
 }
 .cp-fields dd {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -130,14 +130,14 @@
   display: inline-block;
   background: #f1f3f7;
   color: #33445f;
-  font-size: 11px;
+  font-size: 14px;
   border-radius: 15px;
   padding: 3px 8px;
   white-space: nowrap;
 }
 .cp-badge.eligible {
   background: #ecfcf3;
-  color: #008263;
+  color: #157a4f;
 }
 .cp-badge.revoked {
   background: #fff1f1;
@@ -145,7 +145,7 @@
 }
 .cp-debt > div {
   padding: 20px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .cp-debt > div > strong {
   font-size: 26px;
@@ -159,8 +159,8 @@
 }
 .cp-debt small {
   display: block;
-  color: #74849a;
-  font-size: 11px;
+  color: #5b6b82;
+  font-size: 14px;
   line-height: 1.6;
 }
 .cp-table {
@@ -171,17 +171,17 @@
   border-collapse: collapse;
   text-align: left;
   min-width: 500px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .cp-table th {
   font-weight: 500;
   color: #526681;
   background: #f8fafc;
-  padding: 12px 16px;
+  padding: 12px;
   white-space: nowrap;
 }
 .cp-table td {
-  padding: 13px 16px;
+  padding: 13px 12px;
   border-top: 1px solid #edf0f4;
 }
 .cp-table td:nth-last-child(2) {
@@ -190,23 +190,23 @@
 .cp-table small,
 .cp-history small {
   display: block;
-  color: #64748b;
-  font-size: 11px;
+  color: #5b6b82;
+  font-size: 14px;
   margin-top: 5px;
 }
 .cp-empty {
   padding: 45px 20px;
   text-align: center;
-  font-size: 13px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
 }
 .cp-panel > .cp-empty {
   margin: 0;
   padding: 24px 20px;
 }
 .cp-note {
-  font-size: 11px;
-  color: #74849a;
+  font-size: 14px;
+  color: #5b6b82;
   margin: 0;
   padding: 12px 18px;
   line-height: 1.6;
@@ -224,12 +224,12 @@
   border-radius: 5px;
   background: #f1f3f7;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 12px;
   cursor: pointer;
 }
 .cp-tabs button[aria-pressed='true'] {
-  color: #4b5eff;
+  color: #3f51f2;
   background: #edf2ff;
 }
 .cp-tabs button:disabled {
@@ -238,7 +238,7 @@
 }
 .cp-history {
   padding: 14px 20px;
-  font-size: 12px;
+  font-size: 14px;
   border-bottom: 1px solid #edf0f4;
   margin: 0;
 }

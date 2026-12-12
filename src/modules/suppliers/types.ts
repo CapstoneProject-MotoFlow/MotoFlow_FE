@@ -12,4 +12,6 @@ export type Supplier = {
   address: string | null
   taxCode: string | null
   status: 'ACTIVE' | 'INACTIVE'
+  /** Dùng làm expectedUpdatedAt khi sửa, để BE phát hiện người khác đã sửa trước (MSG391). */
+  updatedAt?: string
 }

@@ -195,9 +195,10 @@ export default function ProductDetailPage() {
         )}
       </header>
       {error && <p role="alert">{error}</p>}
-      {!data ? (
+      {!data && !error ? (
         <p>Đang tải…</p>
       ) : (
+        data && (
         <div className="product-detail-grid">
           <div className="product-detail-left">
             <section className="product-detail-panel product-gallery">
@@ -517,6 +518,7 @@ export default function ProductDetailPage() {
             )}
           </div>
         </div>
+        )
       )}
       {settings && (
         <StockSettingsDialog

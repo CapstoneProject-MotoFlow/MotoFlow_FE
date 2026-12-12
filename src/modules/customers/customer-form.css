@@ -18,7 +18,7 @@
   min-width: 0;
 }
 .customer-edit-form b {
-  color: #ed4747;
+  color: #c33440;
 }
 .customer-edit-form input {
   display: block;
@@ -38,7 +38,7 @@
 }
 .customer-edit-form input:disabled {
   background: #f8fafc;
-  color: #94a3b8;
+  color: #5b6b82;
 }
 .customer-edit-form p[role='alert'] {
   color: #b42318;

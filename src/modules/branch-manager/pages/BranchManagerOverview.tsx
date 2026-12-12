@@ -60,9 +60,10 @@ const cards: {
     color: 'orange',
   },
   {
-    label: 'Điều chỉnh chưa gửi',
+    label: 'Điều chỉnh chờ duyệt',
+    href: '/adjustments',
     icon: 'sliders',
-    keys: [],
+    keys: ['ADJUSTMENTS_PENDING'],
     color: 'orange',
   },
 ]
@@ -97,16 +98,19 @@ export default function BranchManagerOverview() {
       })
       .catch(() => {})
   }, true)
-  const work = useBranchWork(
-    !!data?.shortcuts.some(
-      (s) => s.key === 'REPLENISHMENTS_AWAITING_COORDINATION',
-    ),
+  const coordinator = !!data?.shortcuts.some(
+    (s) => s.key === 'REPLENISHMENTS_AWAITING_COORDINATION',
   )
+  const work = useBranchWork(coordinator)
   function count(keys: string[]) {
     if (keys.includes('BM_COUNTS_OPEN'))
       return work.countError
         ? '—'
         : (work.countTotal?.toLocaleString('vi-VN') ?? '—')
+    if (keys.includes('ADJUSTMENTS_PENDING'))
+      return work.pendingAdjustmentsError
+        ? '—'
+        : (work.pendingAdjustmentsTotal?.toLocaleString('vi-VN') ?? '—')
     if (
       loading ||
       error ||
@@ -149,7 +153,13 @@ export default function BranchManagerOverview() {
         aria-label="Việc cần xử lý"
         aria-busy={loading}
       >
-        {cards.map((card) => {
+        {cards
+          .filter(
+            (card) =>
+              !card.keys.includes('REPLENISHMENTS_AWAITING_COORDINATION') ||
+              coordinator,
+          )
+          .map((card) => {
           const content = (
             <>
               <span className={'bm-card-icon ' + card.color}>

@@ -54,7 +54,7 @@
   z-index: 5;
 }
 .sales-footer span {
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
   flex: 1;
 }
@@ -63,7 +63,7 @@
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   background: #eef4ff;
@@ -75,7 +75,7 @@
 }
 .sales-einvoice-note {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mf-muted);
 }
 /* Form HĐĐT: cùng kiểu ô nhập với popup thanh toán (font, viền, đệm), ghi lại vì popup nằm ngoài sales-workspace. */
@@ -132,7 +132,7 @@
   grid-column: 1 / -1;
 }
 .sales-einvoice-dialog .sales-required {
-  color: #f04438;
+  color: #c33440;
   margin-left: 2px;
 }
 .sales-einvoice-dialog .sales-einvoice-result {
@@ -256,7 +256,7 @@
   border-color: transparent;
   background: transparent;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-price-actions > button[type='button']:hover {
   color: #344054;
@@ -282,7 +282,7 @@
   font-variant-numeric: tabular-nums;
 }
 .sales-price-card p {
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
   margin: 0;
 }
@@ -316,7 +316,7 @@
   max-width: none;
   margin-inline: auto;
   gap: 20px;
-  padding-top: 4px;
+  padding-top: 20px;
 }
 .sales-workspace:has(.sales-detail-layout) > .stock-heading small {
   display: none;
@@ -364,7 +364,7 @@
 .sales-version {
   display: inline-block;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 14px;
   padding: 3px 8px;
   white-space: nowrap;
   background: #f2f4f7;
@@ -372,7 +372,7 @@
 }
 .sales-status {
   background: #eef4ff;
-  color: #465fff;
+  color: #3f51f2;
 }
 .sales-status-COMPLETED {
   background: #ecfdf3;
@@ -393,7 +393,7 @@
   border-radius: 8px;
   background: #fffaeb;
   color: #93370d;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .sales-detail-actions {
@@ -405,7 +405,7 @@
 .sales-detail-actions button,
 .sales-detail-actions a {
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   border: 1px solid #d0d5dd;
   border-radius: 6px;
   background: white;
@@ -418,7 +418,7 @@
 }
 .sales-detail-actions button[data-danger='true'] {
   border-color: #fecdca;
-  color: #d92d20;
+  color: #c33440;
   margin-left: auto;
 }
 .sales-detail-actions .sales-action-primary {
@@ -439,13 +439,13 @@
 .sales-payment-row-actions button {
   border: 0;
   background: transparent;
-  color: #465fff;
+  color: #3f51f2;
   font: inherit;
   cursor: pointer;
 }
 .sales-payment-row-actions a {
-  color: #465fff;
-  font-size: 13px;
+  color: #3f51f2;
+  font-size: 14px;
   text-decoration: none;
 }
 .sales-progress {
@@ -459,7 +459,7 @@
 .sales-progress li {
   padding-top: 10px;
   border-top: 4px solid #e4e7ec;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-progress li.reached {
@@ -475,12 +475,12 @@
   padding-top: 18px;
 }
 .sales-detail-facts dt {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-bottom: 7px;
 }
 .sales-detail-facts dd {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 .sales-detail-products table {
@@ -488,13 +488,13 @@
   min-width: 580px;
 }
 .sales-detail-products .stock-table th {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   padding: 14px 16px;
 }
 .sales-detail-products .stock-table td {
   padding: 14px 16px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-detail-products .stock-table th:not(:first-child),
 .sales-detail-products .stock-table td:not(:first-child) {
@@ -504,11 +504,11 @@
   min-width: 190px;
 }
 .sales-detail-products .stock-table small {
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 5px;
 }
 .sales-short {
-  color: #d92d20;
+  color: #c33440;
 }
 .sales-detail-totals {
   width: min(380px, 100%);
@@ -522,7 +522,7 @@
   align-items: baseline;
   gap: 16px;
   padding: 9px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-detail-totals dt {
   color: #475467;
@@ -555,7 +555,7 @@
   position: relative;
   display: flex;
   gap: 12px;
-  font-size: 13px;
+  font-size: 14px;
   padding-bottom: 24px;
   line-height: 1.6;
 }
@@ -576,10 +576,10 @@
   flex: none;
   border-radius: 50%;
   background: #eef4ff;
-  color: #465fff;
+  color: #3f51f2;
 }
 .sales-detail-history small {
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 5px;
 }
 .sales-payment-card ul {
@@ -593,7 +593,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 20px;
-  font-size: 13px;
+  font-size: 14px;
   border-bottom: 1px solid #eaecf0;
 }
 .sales-payment-card li strong {
@@ -603,7 +603,7 @@
 .sales-payment-card p,
 .sales-detail-history > p {
   padding: 18px 20px;
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
   margin: 0;
 }
@@ -615,7 +615,7 @@
 }
 .sales-versions-open .secondary-button {
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
 }
 .ui-form-dialog.sales-versions-dialog {
   width: min(960px, calc(100vw - 32px));
@@ -623,7 +623,7 @@
 }
 .sales-versions-message {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-versions-message[role='alert'] {
@@ -652,7 +652,7 @@
   font-weight: 600;
 }
 .sales-versions h3 small {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   color: #667085;
 }
@@ -662,7 +662,7 @@
   gap: 4px 16px;
   margin: 0;
   padding: 0 16px 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
 }
 .sales-versions-facts .changed {
@@ -676,7 +676,7 @@
 .sales-versions-table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-versions-table th,
 .sales-versions-table td {
@@ -685,7 +685,7 @@
   white-space: nowrap;
 }
 .sales-versions-table thead th {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #667085;
   background: #f9fafb;
@@ -713,14 +713,14 @@
 }
 .sales-versions-table small {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-versions-added td {
   background: #ecfdf3;
 }
 .sales-versions-removed td {
-  color: #98a2b3;
+  color: #5b6b82;
 }
 .sales-versions-removed td:not(:nth-child(2)),
 .sales-versions-removed td > span {
@@ -735,7 +735,7 @@
   color: #b54708;
 }
 .sales-versions-old {
-  color: #98a2b3;
+  color: #5b6b82;
 }
 @media (max-width: 950px) {
   .sales-detail-layout {
@@ -757,11 +757,11 @@
   }
   .sales-detail-actions button,
   .sales-detail-actions a {
-    font-size: 12px;
+    font-size: 14px;
     padding: 7px 9px;
   }
   .sales-progress li {
-    font-size: 10px;
+    font-size: 14px;
   }
   .sales-payment-card li {
     align-items: flex-start;
@@ -772,7 +772,7 @@
   max-width: none;
   margin-inline: auto;
   gap: 20px;
-  padding-top: 4px;
+  padding-top: 20px;
 }
 .sales-workspace:has(.sales-pick-screen) > .stock-heading small {
   display: none;
@@ -804,7 +804,7 @@
   color: #344054;
   padding: 9px 13px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -813,7 +813,7 @@
   width: 100%;
 }
 .sales-pick-screen .stock-table th {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   padding: 13px 20px;
 }
@@ -847,7 +847,7 @@
   cursor: pointer;
 }
 .sales-pick-screen .stock-table small {
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 5px;
 }
 .sales-pick-screen .sales-pick-complete {
@@ -877,7 +877,7 @@
   background: #fff;
 }
 .sales-pick-footer p {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
   color: #475467;
 }
@@ -904,7 +904,7 @@
 }
 .sales-pick-screen p[role='alert'] {
   padding: 0 20px;
-  color: #d92d20;
+  color: #c33440;
 }
 @media (max-width: 640px) {
   .sales-pick-screen .stock-panel-heading {
@@ -957,7 +957,7 @@
     display: block;
     margin-bottom: 4px;
     color: #667085;
-    font-size: 12px;
+    font-size: 14px;
     content: attr(data-label);
   }
   .sales-pick-screen .stock-table td input[type='number'] {
@@ -986,7 +986,7 @@
 .sales-unmet-description {
   padding: 0 20px 18px;
   margin: 0 !important;
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
   line-height: 1.6;
 }
@@ -998,7 +998,7 @@
 }
 .sales-unmet-choice {
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-unmet .stock-notice {
   margin: 0 20px 12px;
@@ -1088,7 +1088,7 @@
 .sales-confirm-table th {
   background: #f9fafb;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   text-align: right;
   padding: 12px 16px;
@@ -1100,7 +1100,7 @@
 }
 .sales-confirm-table td {
   padding: 14px 16px;
-  font-size: 13px;
+  font-size: 14px;
   border-bottom: 1px solid #f2f4f7;
   text-align: right;
   vertical-align: middle;
@@ -1118,7 +1118,7 @@
 .sales-confirm-table small {
   display: block;
   color: #667085;
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 4px;
 }
 .sales-confirm-table input:not([type='checkbox']) {
@@ -1139,7 +1139,7 @@
   background: #f9fafb;
   border-radius: 9px;
   padding: 12px 14px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: #475467;
 }
@@ -1154,7 +1154,7 @@
   display: grid;
   align-content: start;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-confirm-summary dl > div {
   display: flex;
@@ -1176,7 +1176,7 @@
   font-size: 15px;
 }
 .sales-confirm-summary .payable dd {
-  color: #465fff;
+  color: #3f51f2;
   font-size: 16px;
   font-weight: 700;
 }
@@ -1186,7 +1186,7 @@
   border-radius: 8px;
   background: #fffaeb;
   color: #b54708;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .sales-confirm-shortage {
@@ -1197,14 +1197,14 @@
 }
 .sales-confirm-agreement {
   padding: 0 24px 20px;
-  font-size: 13px !important;
+  font-size: 14px !important;
   line-height: 1.5;
 }
 .sales-transaction-dialog .stock-error {
   padding: 12px 18px;
   background: #fef3f2;
   color: #b42318;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-transaction-dialog .stock-error button {
   display: block;
@@ -1261,7 +1261,7 @@
   margin: 0;
 }
 .sales-payment-overview dt {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-bottom: 7px;
 }
@@ -1291,7 +1291,7 @@
 }
 .sales-split-part legend {
   padding: 0 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #344054;
 }
@@ -1301,7 +1301,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-split-change strong {
@@ -1316,7 +1316,7 @@
   padding: 12px 14px;
   border-radius: 8px;
   background: #f9fafb;
-  font-size: 13px;
+  font-size: 14px;
   color: #344054;
 }
 .sales-split-total p {
@@ -1350,18 +1350,18 @@
 }
 .sales-payment-dialog .sales-required {
   display: contents;
-  color: #f04438;
+  color: #c33440;
 }
 .sales-payment-dialog footer {
   gap: 8px;
   flex-wrap: wrap;
 }
 .sales-payment-dialog footer button {
-  font-size: 12px;
+  font-size: 14px;
   padding: 9px 11px;
 }
 .sales-payment-dialog .sales-form > label:has(input[type='checkbox']) {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 @media (max-width: 440px) {
@@ -1373,7 +1373,7 @@
     padding: 12px;
   }
   .sales-payment-overview dd {
-    font-size: 12px;
+    font-size: 14px;
   }
   .sales-payment-overview > div:last-child dd {
     font-size: 14px;
@@ -1408,13 +1408,13 @@
   gap: 18px;
 }
 .sales-assignment-summary dt {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-bottom: 7px;
 }
 .sales-assignment-summary dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .sales-assignment-people {
@@ -1424,7 +1424,7 @@
   min-width: 0;
 }
 .sales-assignment-people legend {
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
   margin-bottom: 10px;
 }
@@ -1456,13 +1456,13 @@
   width: 32px;
   height: 32px;
   background: #eef0ff;
-  color: #465fff;
-  font-size: 12px;
+  color: #3f51f2;
+  font-size: 14px;
   font-weight: 600;
   flex: none;
 }
 .sales-assignment-name {
-  font-size: 13px;
+  font-size: 14px;
   flex: 1;
   min-width: 0;
 }
@@ -1478,12 +1478,12 @@
 .sales-assignment-count small,
 .sales-assignment-name small {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   color: #667085;
   margin-top: 3px;
 }
 .sales-assignment-history {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-assignment-history summary {
@@ -1494,10 +1494,10 @@
   line-height: 1.7;
 }
 .sales-assignment-dialog footer button {
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-assignment-people > p {
-  font-size: 13px;
+  font-size: 14px;
   color: #667085;
   line-height: 1.5;
 }
@@ -1543,7 +1543,7 @@
 .sales-demand-product small {
   display: block;
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-demand-summary {
@@ -1556,18 +1556,18 @@
   border-radius: 8px;
 }
 .sales-demand-summary dt {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-bottom: 6px;
 }
 .sales-demand-summary dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
 }
 .sales-demand-dialog label {
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-demand-dialog input[type='number'] {
   width: 100%;
@@ -1575,7 +1575,7 @@
   font-variant-numeric: tabular-nums;
 }
 .sales-demand-hint {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: #667085;
   margin: 0;
@@ -1585,7 +1585,7 @@
   color: #027a48;
   padding: 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 0;
 }
@@ -1594,11 +1594,11 @@
   color: #b42318;
   padding: 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 .sales-demand-dialog footer button {
-  font-size: 13px;
+  font-size: 14px;
 }
 @media (max-width: 440px) {
   .sales-demand-dialog .ui-form-body {
@@ -1680,7 +1680,7 @@
   border-radius: 6px;
   color: var(--mf-muted);
   background: #f6f8fb;
-  font: 600 12px var(--font-sans);
+  font: 600 14px var(--font-sans);
 }
 .pos-results {
   position: absolute;
@@ -1742,7 +1742,7 @@
 }
 .sales-workspace .pos-result-name small {
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .pos-result-price {
   color: var(--mf-text);
@@ -1751,7 +1751,7 @@
 }
 .pos-result-debt {
   color: var(--mf-warning);
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .pos-table-wrap {
@@ -1766,7 +1766,7 @@
   padding: 10px 8px;
   background: #f7f8fb;
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
 }
@@ -1821,11 +1821,11 @@
 .sales-workspace .pos-line-meta {
   margin-top: 3px;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .pos-line-meta code {
   font:
-    500 12px ui-monospace,
+    500 14px ui-monospace,
     'SFMono-Regular',
     Consolas,
     monospace;
@@ -1833,13 +1833,13 @@
 }
 .sales-workspace .pos-line-warn {
   margin-top: 3px;
-  color: #d4380d;
-  font-size: 13px;
+  color: #c33440;
+  font-size: 14px;
 }
 .sales-workspace .pos-old-price {
   display: block;
-  color: #8a96a8;
-  font-size: 12px;
+  color: #5b6b82;
+  font-size: 14px;
 }
 .sales-workspace.pos-page .pos-qty {
   width: 76px;
@@ -1862,7 +1862,7 @@
 .pos-empty svg {
   width: 34px;
   height: 34px;
-  color: #a7b1c2;
+  color: #5b6b82;
 }
 .pos-empty p {
   margin: 0;
@@ -2028,7 +2028,7 @@
   border-radius: 999px;
   color: var(--mf-text-2);
   background: #eef1f6;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .pos-info {
@@ -2188,12 +2188,12 @@
 .sales-action-reason {
   align-self: center;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* GVHD 20/11 (PR #54 sửa review) */
 .sales-split-from {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--mf-text-2);
   white-space: nowrap;
 }
@@ -2205,13 +2205,13 @@
   border-radius: 6px;
   background: var(--mf-primary-soft);
   color: var(--mf-primary);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .sales-settle-note {
   margin: 0 0 12px;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-settle-choice {
   display: flex;
@@ -2321,10 +2321,10 @@
   align-items: center;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   background: #eef4ff;
-  color: #465fff;
+  color: #3f51f2;
   white-space: nowrap;
 }
 .sales-deposit-chip.is-danger {
@@ -2338,7 +2338,7 @@
 .sales-deposit-meta {
   margin: 0;
   padding: 10px 20px 0;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .sales-deposit-facts {
@@ -2351,7 +2351,7 @@
   align-items: baseline;
   gap: 16px;
   padding: 9px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sales-deposit-facts dt {
   color: #475467;
@@ -2368,10 +2368,10 @@
 }
 .sales-deposit-history {
   padding: 0 20px 12px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .sales-deposit-history h3 {
-  font-size: 13px;
+  font-size: 14px;
   margin: 8px 0;
   font-weight: 600;
 }
@@ -2411,7 +2411,7 @@
   border-radius: 10px;
   background: #fef3f2;
   color: #b42318;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* GVHD 24/11: màn Đơn chưa đáp ứng đủ theo 4 trạng thái đơn chờ; ngày dự kiến quá hạn tô đỏ. */
@@ -2424,7 +2424,7 @@
 }
 .sales-expected-overdue,
 .sales-unmet td.sales-expected-overdue small {
-  color: #d92d20;
+  color: #c33440;
   font-weight: 600;
 }
 .sales-expected-ready {
@@ -2437,7 +2437,7 @@
 .sales-expected-ready label {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
 }
 /* Review 25/11 (R-13): lỗi ngày dự kiến nằm riêng một dòng dưới ô ngày và nút, không bị ép cạnh nút. */
 .sales-expected-ready .sales-expected-error {

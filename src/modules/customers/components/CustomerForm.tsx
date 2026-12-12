@@ -32,9 +32,11 @@ export default function CustomerForm({
     if (busy) return
     if (!validation.check(event.currentTarget)) return
     const form = new FormData(event.currentTarget)
-    const body = Object.fromEntries(
+    const body: Record<string, unknown> = Object.fromEntries(
       [...form].map(([key, value]) => [key, String(value).trim()]),
     )
+    // Người khác có thể đã sửa cùng khách hàng trong lúc form này mở (MSG391).
+    if (customer) body.expectedUpdatedAt = customer.updatedAt
     setBusy(true)
     setError('')
     setPhoneError('')

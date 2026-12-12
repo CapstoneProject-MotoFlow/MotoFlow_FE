@@ -14,8 +14,12 @@ export const date = (s: string | null | undefined) =>
   s ? s.slice(0, 10).split('-').reverse().join('/') : '—'
 export const percentValid = (v: string, max = 100) =>
   /^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= max
+export const MAX_RETAIL_PRICE = 10_000_000_000
 export const priceValid = (v: string) =>
-  /^\d+$/.test(v) && Number.isSafeInteger(Number(v)) && Number(v) > 0
+  /^\d+$/.test(v) &&
+  Number.isSafeInteger(Number(v)) &&
+  Number(v) > 0 &&
+  Number(v) <= MAX_RETAIL_PRICE
 export const stateNames: Record<string, string> = {
   ACTIVE: 'Đang áp dụng',
   SCHEDULED: 'Chờ áp dụng',

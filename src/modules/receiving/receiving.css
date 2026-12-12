@@ -109,7 +109,7 @@
 
 .receiving-heading > span {
   color: #536078;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .receiving-breadcrumb {
@@ -118,7 +118,7 @@
   align-items: center;
   gap: 0.4rem;
   color: #536078;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .receiving-breadcrumb a {
@@ -131,7 +131,7 @@
 }
 
 .receiving-breadcrumb [aria-hidden='true'] {
-  color: #76839a;
+  color: #5b6b82;
 }
 
 .receiving-panel-head {
@@ -167,7 +167,7 @@
   padding: 0.15rem 0.5rem;
   border-radius: 1rem;
   white-space: nowrap;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .receiving-status {
@@ -300,7 +300,7 @@
 
 .receiving-receipt-card-info :is(span, small) {
   color: #52627a;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .receiving-panel .receiving-timeline {
@@ -694,7 +694,7 @@
 }
 
 .receiving-staff-inspection .receiving-arrival-control label b {
-  color: #d92d20;
+  color: #c33440;
 }
 
 .receiving-staff-inspection .receiving-arrival-control input {
@@ -719,7 +719,7 @@
 }
 
 .receiving-staff-no-file {
-  color: #6a7890;
+  color: #5b6b82;
   font-size: 0.875rem;
 }
 

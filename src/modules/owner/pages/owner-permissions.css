@@ -23,8 +23,8 @@
   height: 34px;
   border-radius: 50%;
   background: #edf2ff;
-  color: #4f5cff;
-  font-size: 12px;
+  color: #3f51f2;
+  font-size: 14px;
   font-weight: 600;
 }
 .permission-account strong {
@@ -33,9 +33,9 @@
 }
 .permission-account small {
   display: block;
-  color: #6d7f96;
+  color: #5b6b82;
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .permission-central {
   margin-top: 5px;
@@ -50,7 +50,7 @@
   align-items: center;
   gap: 14px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
   color: #526681;
   position: relative;
 }
@@ -125,40 +125,40 @@
   height: 25px;
   border-radius: 50%;
   background: #ecfcf3;
-  color: #39ad77;
+  color: #157a4f;
 }
 .is-revoked .permission-event-icon {
   background: #fff2f2;
-  color: #f16a6a;
+  color: #c33440;
 }
 .permission-history p {
   margin: 2px 0 5px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .permission-history small {
   color: #526681;
-  font-size: 11px;
+  font-size: 14px;
 }
 .permission-history blockquote {
   margin: 8px 0 0;
   padding: 8px 10px;
   background: #f7f9fb;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .permission-history .permission-history-empty,
 .permission-history .permission-history-note {
   padding: 14px 20px;
-  color: #74849a;
-  font-size: 12px;
+  color: #5b6b82;
+  font-size: 14px;
   margin: 0;
 }
 .permission-history .permission-history-note {
   border-top: 1px solid #edf0f4;
-  font-size: 11px;
+  font-size: 14px;
 }
 #manager-permissions label {
   display: grid;

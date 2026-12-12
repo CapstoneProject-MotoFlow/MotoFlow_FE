@@ -41,7 +41,13 @@ export function refreshSession() {
           [401, 403].includes(error.response?.status ?? 0)
         ) {
           clearAccessToken()
-          window.dispatchEvent(new Event('auth-session-expired'))
+          // Trang đăng nhập hiện đúng lý do (MSG06 hết phiên, MSG10 khóa tài khoản…) khi BE có gửi.
+          const message = error.response?.data?.message
+          window.dispatchEvent(
+            new CustomEvent('auth-session-expired', {
+              detail: typeof message === 'string' ? message : undefined,
+            }),
+          )
         }
         throw error
       })

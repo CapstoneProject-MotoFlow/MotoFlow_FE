@@ -54,7 +54,7 @@
 }
 .suppliers-api-note {
   margin: 12px 22px;
-  color: #65748c;
+  color: #5b6b82;
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -93,7 +93,7 @@
 .suppliers-panel .suppliers-empty {
   padding: 48px 22px;
   text-align: center;
-  color: #748198;
+  color: #5b6b82;
 }
 .suppliers-page .secondary-button {
   min-height: 44px;
@@ -109,7 +109,7 @@
   font-size: 1rem;
 }
 .supplier-form b {
-  color: #ed4a53;
+  color: #c33440;
 }
 .supplier-form input,
 .supplier-form select {

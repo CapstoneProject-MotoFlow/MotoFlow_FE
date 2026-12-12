@@ -312,7 +312,11 @@ export function SalesOrderListPage({
           }
           loading={false}
         />
-        <InventoryNotice loading={resource.loading} error={resource.error} />
+        <InventoryNotice
+          loading={resource.loading}
+          error={resource.error}
+          onRetry={resource.retry}
+        />
         <div className="mf-table-scroll">
           <table className="mf-table">
             <thead>
@@ -375,7 +379,7 @@ export function SalesOrderListPage({
                           className="mf-btn mf-btn--sm mf-btn--primary"
                           to={'/sales-orders/' + order.id + '/pick'}
                         >
-                          Ghi số đã nhặt
+                          Ghi số đã lấy
                         </Link>
                       ) : (
                         <Link
@@ -411,7 +415,7 @@ export function SalesOrderListPage({
                 </tr>
                 )
               })}
-              {!matches.length && (
+              {!matches.length && !resource.loading && !resource.error && (
                 <tr>
                   <td colSpan={scope.owner ? 7 : 6} className="mf-table-empty">
                     Chưa có dữ liệu đơn bán để hiển thị.
@@ -554,11 +558,12 @@ function SalesOrderDetailContent() {
     window.addEventListener('sales-changed', changed)
     return () => window.removeEventListener('sales-changed', changed)
   }, [])
+  const valid = !!id && /^[1-9]\d*$/.test(id)
   const resource = useInventoryData<OrderDto>(
     '/sales-orders/' + id,
     {},
     revision,
-    !!id && /^[1-9]\d*$/.test(id),
+    valid,
     { live: true },
   )
   return (
@@ -574,14 +579,22 @@ function SalesOrderDetailContent() {
           )}
         </p>
       )}
-      <InventoryNotice loading={resource.loading} error={resource.error} />
-      <SalesOrderDetailView
-        key={JSON.stringify(resource.data ?? id)}
-        order={resource.data ? orderFromDto(resource.data) : undefined}
-        id={id}
-        role={scope.user?.role ?? ''}
-        onEInvoice={(next) => setEInvoiceOrder(next)}
+      <InventoryNotice
+        loading={resource.loading}
+        error={valid ? resource.error : 'Không tìm thấy đơn bán.'}
+        onRetry={resource.retry}
       />
+      {!valid || (resource.error && !resource.data) ? (
+        <PageBackLink to="/sales-orders" />
+      ) : (
+        <SalesOrderDetailView
+          key={JSON.stringify(resource.data ?? id)}
+          order={resource.data ? orderFromDto(resource.data) : undefined}
+          id={id}
+          role={scope.user?.role ?? ''}
+          onEInvoice={(next) => setEInvoiceOrder(next)}
+        />
+      )}
       {eInvoiceOrder && (
         <EInvoiceDialog
           order={eInvoiceOrder}
@@ -945,7 +958,7 @@ export function SalesOrderDetailView({
                     className="sales-action-primary"
                     to={'/sales-orders/' + order.id + '/pick'}
                   >
-                    Ghi số đã nhặt
+                    Ghi số đã lấy
                   </Link>
                 )}
               </div>
@@ -1337,20 +1350,29 @@ export function SalesOrderDetailView({
 }
 export function RecordPickedPage() {
   const { id } = useParams()
+  const valid = !!id && /^[1-9]\d*$/.test(id)
   const resource = useInventoryData<OrderDto>(
     '/sales-orders/' + id,
     {},
     0,
-    !!id && /^[1-9]\d*$/.test(id),
+    valid,
   )
   return (
     <>
-      <InventoryNotice loading={resource.loading} error={resource.error} />
-      <RecordPickedView
-        key={JSON.stringify(resource.data ?? id)}
-        id={id}
-        order={resource.data ? orderFromDto(resource.data) : undefined}
+      <InventoryNotice
+        loading={resource.loading}
+        error={valid ? resource.error : 'Không tìm thấy đơn bán.'}
+        onRetry={resource.retry}
       />
+      {!valid || (resource.error && !resource.data) ? (
+        <PageBackLink to="/sales-orders" />
+      ) : (
+        <RecordPickedView
+          key={JSON.stringify(resource.data ?? id)}
+          id={id}
+          order={resource.data ? orderFromDto(resource.data) : undefined}
+        />
+      )}
     </>
   )
 }
@@ -1919,6 +1941,12 @@ export function UnmetDemandPage() {
               ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
               : undefined)
           }
+          onRetry={() => {
+            data.retry()
+            scope.retryStores()
+            selectedProduct.retry()
+            selectedCustomer.retry()
+          }}
         />
         <p className="sales-unmet-description">
           Chỉ gồm đơn khách đồng ý chờ hàng. Hàng về được chia cho đơn chờ

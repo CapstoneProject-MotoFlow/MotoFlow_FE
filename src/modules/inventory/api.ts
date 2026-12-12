@@ -119,6 +119,7 @@ export function useInventoryScope() {
     filter,
     stores: stores.data ?? [],
     storesError: stores.error,
+    retryStores: stores.retry,
     storeId,
     warehouse: owner
       ? (stores.data?.find((store) => String(store.id) === storeId)

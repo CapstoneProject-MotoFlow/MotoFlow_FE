@@ -14,14 +14,14 @@
 }
 .pos-deposit-hint {
   margin: 0;
-  color: #465fff;
-  font-size: 13px;
+  color: #3f51f2;
+  font-size: 14px;
 }
 .pos-deposit-field {
   display: grid;
   gap: 4px;
   color: var(--mf-text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .pos-deposit-field input {
@@ -35,14 +35,14 @@
 .pos-deposit-total {
   margin: 0;
   color: var(--mf-text);
-  font-size: 13px;
+  font-size: 14px;
 }
 .pos-deposit-check {
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--mf-text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .pos-deposit input[type='checkbox'],

@@ -20,6 +20,8 @@ const {
   receiptDatesInFuture,
   purchaseOrderFormError,
   excessDecisionBody,
+  manufactureDateError,
+  expiredGoodsError,
   excessUndecidedCount,
   purchaseDraftFormError,
 } = await import(
@@ -207,6 +209,32 @@ test('W-02: Owner từ chối hàng thừa phải có lý do; chấp nhận thì
     },
   )
 })
+
+test('manufactureDateError rejects today or a future manufacture date (MSG389)', () => {
+  assert.equal(
+    manufactureDateError('2026-12-12', '2026-12-12'),
+    'Ngày sản xuất phải trước ngày hôm nay.',
+  )
+  assert.equal(
+    manufactureDateError('2026-12-13', '2026-12-12'),
+    'Ngày sản xuất phải trước ngày hôm nay.',
+  )
+  assert.equal(manufactureDateError('2026-12-11', '2026-12-12'), null)
+  assert.equal(manufactureDateError('', '2026-12-12'), null)
+})
+
+test('expiredGoodsError blocks expired stock only when some of it is still marked good (MSG388)', () => {
+  assert.equal(
+    expiredGoodsError('2026-12-11', '2026-12-12', 3),
+    'Hàng đã hết hạn, không được nhận vào kho. Ghi số này vào cột hư hỏng để trả nhà cung cấp.',
+  )
+  // Hết hạn nhưng đã ghi hết vào hư hỏng (Đạt = 0): không chặn.
+  assert.equal(expiredGoodsError('2026-12-11', '2026-12-12', 0), null)
+  // Còn hạn: không chặn dù còn Đạt.
+  assert.equal(expiredGoodsError('2026-12-12', '2026-12-12', 3), null)
+  assert.equal(expiredGoodsError(null, '2026-12-12', 3), null)
+})
+
 test('draft purchase order needs supplier, store and at least one line, with the submit messages', () => {
   assert.equal(
     purchaseDraftFormError({ supplier: false, store: true, lineCount: 1 }),

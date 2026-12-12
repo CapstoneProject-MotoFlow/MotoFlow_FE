@@ -27,7 +27,7 @@ export function ReplenishmentDetailPage() {
   const scope = useInventoryScope()
   // Góp ý cô Hoài: tạo yêu cầu xong phải thấy ngay cửa hàng nào và các phụ tùng đã yêu cầu.
   const created = (useLocation().state as { created?: string } | null)?.created
-  const { data, loading, error } = useInventoryData<Replenishment>(
+  const { data, loading, error, retry } = useInventoryData<Replenishment>(
     '/replenishment-requests/' + id,
     {},
     revision,
@@ -64,7 +64,7 @@ export function ReplenishmentDetailPage() {
       {created && (
         <Hint>{created} Danh sách phụ tùng đã yêu cầu ở bảng bên dưới.</Hint>
       )}
-      <InventoryNotice loading={loading} error={error} />
+      <InventoryNotice loading={loading} error={error} onRetry={retry} />
       {data && (
         <>
           <ReplenishmentProgress request={data}>

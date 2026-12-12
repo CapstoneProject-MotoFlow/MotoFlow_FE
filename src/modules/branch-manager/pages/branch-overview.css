@@ -58,18 +58,18 @@
 }
 .bm-card-icon.blue {
   background: #edf2ff;
-  color: #4b5eff;
+  color: #3f51f2;
 }
 .bm-card-icon.orange {
   background: #fffae9;
-  color: #f58400;
+  color: #a35200;
 }
 .bm-card-icon.cyan {
   background: #effaff;
-  color: #00a0df;
+  color: #00699e;
 }
 .bm-info {
-  color: #8796ab;
+  color: #5b6b82;
   font-size: 14px;
 }
 .bm-overview-columns {
@@ -100,7 +100,7 @@
   text-align: left;
 }
 .bm-work-table th {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #526681;
   background: #f8fafc;
@@ -112,13 +112,13 @@
 .bm-work-table .bm-unavailable {
   height: 250px;
   text-align: center;
-  color: #74849a;
+  color: #5b6b82;
   font-size: 14px;
 }
 .bm-panel footer {
   border-top: 1px solid #edf0f4;
   padding: 18px 22px;
-  font-size: 13px;
+  font-size: 14px;
   color: #526681;
 }
 .bm-monitor section {
@@ -140,8 +140,8 @@
   margin-bottom: 8px;
 }
 .bm-monitor small {
-  color: #74849a;
-  font-size: 13px;
+  color: #5b6b82;
+  font-size: 14px;
 }
 .bm-error {
   padding: 14px;
@@ -183,7 +183,7 @@ a.bm-summary-card:hover {
   font-size: 14px;
 }
 .bm-summary-card .bm-card-arrow {
-  color: #98a2b3;
+  color: #5b6b82;
   font-size: 20px;
   flex: none;
 }
@@ -192,7 +192,7 @@ a.bm-summary-card:hover {
 }
 .bm-overview .bm-work-table td {
   padding: 14px 20px;
-  font-size: 13px;
+  font-size: 14px;
   vertical-align: middle;
 }
 .bm-work-table table {
@@ -201,7 +201,7 @@ a.bm-summary-card:hover {
 .bm-work-table td small {
   display: block;
   color: #526681;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
   margin-top: 4px;
 }
@@ -228,7 +228,7 @@ a.bm-summary-card:hover {
   padding: 18px 20px;
 }
 .bm-monitor a {
-  font-size: 13px;
+  font-size: 14px;
   display: inline-block;
   margin-top: 14px;
 }
@@ -241,13 +241,13 @@ a.bm-summary-card:hover {
 }
 .bm-monitor-card .bm-monitor-more {
   color: #4f56ff;
-  font-size: 13px;
+  font-size: 14px;
 }
 .bm-work-empty {
   padding: 35px 20px;
   text-align: center;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .bm-summary-card:focus-visible {
   outline: 2px solid #858bff;

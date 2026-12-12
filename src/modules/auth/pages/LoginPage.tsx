@@ -18,7 +18,7 @@ import '../auth.css'
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { signIn } = useAuth()
+  const { signIn, sessionEndedMessage } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -67,6 +67,11 @@ export default function LoginPage() {
       >
         <p className="login-system-name">MotoFlow</p>
         <h1>Chào mừng trở lại</h1>
+        {sessionEndedMessage && !error && (
+          <p className="form-error" role="alert">
+            {sessionEndedMessage}
+          </p>
+        )}
         <label htmlFor="username">
           Tên đăng nhập <span className="required">*</span>
         </label>

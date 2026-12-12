@@ -17,6 +17,7 @@ import { clearAllSalesTabs } from '../modules/sales/salesTabsStore'
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [signedOutByChoice, setSignedOutByChoice] = useState(false)
+  const [sessionEndedMessage, setSessionEndedMessage] = useState('')
   const currentUser = useRef(user)
   currentUser.current = user
   const navigate = useNavigate()
@@ -65,9 +66,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
   useEffect(() => {
-    const expired = () => {
+    const expired = (event: Event) => {
       if (!currentUser.current) return
       setUser(null)
+      // Giữ lý do ở đây, không ở state của route: RequireAuth cũng chuyển về /login và sẽ ghi đè state đó.
+      setSessionEndedMessage(
+        (event as CustomEvent<string | undefined>).detail ||
+          'Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.',
+      )
       // Phiên hết hạn giữa chừng: đăng nhập lại xong thì quay về đúng trang đang mở.
       navigate('/login', {
         replace: true,
@@ -106,8 +112,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       signedOutByChoice,
+      sessionEndedMessage,
       signIn: (nextUser: AuthUser) => {
         setSignedOutByChoice(false)
+        setSessionEndedMessage('')
         setUser(nextUser)
       },
       signOut: async () => {
@@ -123,6 +131,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
           }
           // Cùng một lần render: user = null và cờ đăng xuất chủ động, nên trang cũ không ghi làm điểm quay lại.
           setSignedOutByChoice(true)
+          setSessionEndedMessage('')
           setUser(null)
           navigate('/login')
         }
@@ -134,7 +143,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         navigate(homePath(user))
       },
     }),
-    [user, signedOutByChoice, navigate],
+    [user, signedOutByChoice, sessionEndedMessage, navigate],
   )
   if (restoring)
     return (

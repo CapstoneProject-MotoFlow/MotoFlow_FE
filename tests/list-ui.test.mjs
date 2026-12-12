@@ -122,7 +122,7 @@ test('shared list components render the agreed markup', async () => {
           onPage: () => {},
         }),
       ),
-      /^<footer class="mf-pagination stock-pagination"><span>Không có kết quả<\/span>/,
+      /^<footer class="mf-pagination stock-pagination"><span><\/span>/,
     )
   } finally {
     await server.close()

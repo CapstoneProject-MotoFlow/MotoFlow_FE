@@ -179,11 +179,12 @@ export default function TransferDetailPage() {
     navigate('/transfer-orders/' + id + '/receipts/' + receiptId, {
       state: { assignNow: true },
     })
+  const valid = !!id && /^\d+$/.test(id)
   const r = useInventoryData<Transfer>(
       '/transfer-orders/' + id,
       {},
       revision,
-      !!id && /^\d+$/.test(id),
+      valid,
       { live: true },
     ),
     d = r.data,
@@ -403,7 +404,11 @@ export default function TransferDetailPage() {
           <h1>Lệnh điều chuyển {documentCode('DC', id)}</h1>
         </div>
       </header>
-      <InventoryNotice loading={r.loading} error={r.error} />
+      <InventoryNotice
+        loading={r.loading}
+        error={valid ? r.error : 'Không tìm thấy phiếu chuyển kho.'}
+        onRetry={r.retry}
+      />
       {success && (
         <p className="tf-success-notice" role="status">
           {success}

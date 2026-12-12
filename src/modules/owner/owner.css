@@ -34,7 +34,7 @@
 .owner-panel small {
   display: block;
   margin-top: 4px;
-  color: #65748c;
+  color: #5b6b82;
 }
 .owner-dashboard .dashboard-role-caption {
   display: none;
@@ -64,11 +64,11 @@
   height: 18px;
 }
 .owner-icon-amber {
-  color: #f07800;
+  color: #a35200;
   background: #fff9e9;
 }
 .owner-icon-red {
-  color: #fa4545;
+  color: #c33440;
   background: #fff2f2;
 }
 .owner-icon-slate {
@@ -155,7 +155,7 @@
 .owner-panel .owner-empty {
   margin: 0;
   padding: 40px 18px;
-  color: #748198;
+  color: #5b6b82;
   font-size: 1rem;
   text-align: center;
   border-bottom: 0;
@@ -279,11 +279,11 @@
   padding: 0 7px;
   border-radius: 999px;
   color: #fff;
-  background: #e07a00;
-  font-size: 13px;
+  background: #a35200;
+  font-size: 14px;
 }
 .owner-waiting-chip.is-static strong {
-  background: #8a97ab;
+  background: #5b6b82;
 }
 .owner-waiting-empty {
   display: inline-flex;
@@ -318,7 +318,7 @@
 .owner-card-head p {
   margin: 2px 0 0;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .owner-period {
   display: inline-flex;
@@ -383,7 +383,7 @@
   background: var(--mf-success-soft);
 }
 .owner-kpi-icon--amber {
-  color: #c26a00;
+  color: #a35200;
   background: #fff3e0;
 }
 .owner-kpi-icon--slate {
@@ -407,8 +407,8 @@
   white-space: nowrap;
 }
 .owner-kpi-note {
-  color: #7a879b;
-  font-size: 12px;
+  color: #5b6b82;
+  font-size: 14px;
 }
 .owner-two-columns {
   display: grid;

@@ -49,7 +49,7 @@ export default function SupplierForm({
         setError('Tên nhà cung cấp đã tồn tại. Vui lòng kiểm tra lại.')
         return
       }
-      await supplierService.save(supplier?.id, values)
+      await supplierService.save(supplier?.id, values, supplier?.updatedAt)
       saved = true
       if (supplier && status !== supplier.status)
         await supplierService.status(supplier)

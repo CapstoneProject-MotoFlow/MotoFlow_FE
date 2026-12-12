@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #6b7890;
+  color: #5b6b82;
   font-size: 0.9375rem;
 }
 .breadcrumbs a {
@@ -103,7 +103,7 @@
 }
 .stores-placeholder {
   height: 90px;
-  color: #77849a !important;
+  color: #5b6b82 !important;
   text-align: center;
 }
 .edit-store-button {
@@ -155,7 +155,7 @@
   height: 30px;
   border: 0;
   border-radius: 7px;
-  color: #66748a;
+  color: #5b6b82;
   background: transparent;
   font-size: 1.625rem;
   cursor: pointer;
@@ -176,11 +176,11 @@
   color: #35445d;
 }
 .store-form .store-required {
-  color: #ed4a53;
+  color: #c33440;
 }
 .store-form .store-field-hint {
-  color: #6b7a90;
-  font-size: 0.8125rem;
+  color: #5b6b82;
+  font-size: 0.875rem;
   font-weight: 400;
 }
 .store-form input:not([type='checkbox']),
@@ -309,7 +309,7 @@
 }
 .store-copy-options p {
   margin: 10px 0 0;
-  color: #748198;
+  color: #5b6b82;
   font-size: 1rem;
 }
 .store-copy-note {
@@ -525,7 +525,7 @@
     display: block;
     margin-bottom: 3px;
     color: #667085;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     content: attr(data-label);
   }

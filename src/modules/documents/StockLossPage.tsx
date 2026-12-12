@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useUnsavedGuard } from '../../shared/hooks/useUnsavedGuard'
 import axiosClient from '../../shared/api/axiosClient'
 import { uploadAttachment } from '../../shared/api/upload'
 import { stockStatusLabels } from '../../shared/labels/status'
@@ -46,6 +47,15 @@ export default function StockLossPage() {
   const [busy, setBusy] = useState<'preview' | 'send'>()
   const [error, setError] = useState('')
   const validation = useFormValidation()
+  const { dialog: unsavedDialog, allowLeave } = useUnsavedGuard([
+    warehouse,
+    incident,
+    part,
+    selected,
+    quantity,
+    reason,
+    files,
+  ])
   const sourceProduct = useInventoryData<ProductOption>(
     '/products/' + sourceProductId,
     {},
@@ -180,6 +190,7 @@ export default function StockLossPage() {
         ...body,
         attachments,
       })
+      allowLeave()
       navigate(adjustmentPath(data.id), { replace: true })
     } catch (failure) {
       setError(inventoryError(failure))
@@ -200,6 +211,7 @@ export default function StockLossPage() {
         onSubmit={execute}
         onInput={validation.onInput}
       >
+        {unsavedDialog}
         <div className="docs-split">
           <Card
             title={

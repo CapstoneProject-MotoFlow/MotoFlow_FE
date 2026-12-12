@@ -65,7 +65,7 @@
   margin: 0;
   padding: 16px 20px 0;
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 /* Hàng lọc đặt thẳng trong trang, ngoài khung (trang báo cáo, dưới tiêu đề trang): không đệm. */
@@ -112,7 +112,7 @@
 }
 .mf-filter-label {
   color: var(--mf-text-2);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -180,6 +180,15 @@
   border-bottom: 1px solid var(--mf-border-soft);
   background: #f9fafb;
   white-space: nowrap;
+}
+/* Màn rộng: tiêu đề cột được xuống dòng để bảng nhiều cột vừa khung, không cuộn ngang ở 1440px. */
+@media (min-width: 1200px) {
+  .mf-table th {
+    white-space: normal;
+  }
+  .mf-table :is(th, td):not(:first-child) {
+    padding-inline: 12px;
+  }
 }
 /* Căn trái mặc định với độ ưu tiên thấp nhất: class căn phải của từng cột (mf-num, cột tiền, cột thao tác) vẫn thắng. */
 :where(.mf-table) th {

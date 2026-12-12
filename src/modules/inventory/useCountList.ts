@@ -78,6 +78,7 @@ export function useCountList(
     data?: CountList
     error?: string
   }>()
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!enabled || !grouped) return
     const controller = new AbortController()
@@ -95,7 +96,7 @@ export function useCountList(
       clearTimeout(timer)
       controller.abort()
     }
-  }, [key, enabled, grouped])
+  }, [key, enabled, grouped, attempt])
   useQuietRefresh(
     (signal) => {
       const k = key
@@ -115,6 +116,10 @@ export function useCountList(
         data: enabled && result?.key === key ? result.data : undefined,
         error: enabled && result?.key === key ? result.error : undefined,
         loading: enabled && result?.key !== key,
+        retry() {
+          setResult(undefined)
+          setAttempt((previous) => previous + 1)
+        },
       }
     : normal
 }

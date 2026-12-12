@@ -11,7 +11,7 @@
   font-size: 24px;
 }
 .supplier-redesign nav {
-  font-size: 13px;
+  font-size: 14px;
   color: #526681;
 }
 .supplier-redesign nav a {
@@ -47,8 +47,8 @@
 }
 .supplier-profile header small {
   display: block;
-  color: #64748b;
-  font-size: 13px;
+  color: #5b6b82;
+  font-size: 14px;
   margin-top: 6px;
 }
 .supplier-avatar {
@@ -58,7 +58,7 @@
   height: 48px;
   border-radius: 50%;
   background: #edf2ff;
-  color: #4b5eff;
+  color: #3f51f2;
   font-size: 14px;
   font-weight: 600;
 }
@@ -71,8 +71,8 @@
   padding: 20px 0;
 }
 .supplier-profile dt {
-  font-size: 12px;
-  color: #64748b;
+  font-size: 14px;
+  color: #5b6b82;
   margin-bottom: 8px;
 }
 .supplier-profile dd {
@@ -84,12 +84,12 @@
   border-radius: 15px;
   background: #f1f3f7;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .supplier-state.active {
   background: #ecfcf3;
-  color: #008263;
+  color: #157a4f;
 }
 .supplier-state.inactive {
   background: #fff1f1;
@@ -116,12 +116,12 @@
   border-radius: 6px;
   padding: 9px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 .supplier-data-note {
   display: block;
-  font-size: 12px;
-  color: #74849a;
+  font-size: 14px;
+  color: #5b6b82;
   padding: 12px 20px;
   margin: 0;
 }
@@ -192,7 +192,7 @@
 }
 .supplier-redesign .suppliers-table a,
 .supplier-redesign .suppliers-table a:visited {
-  color: #4b5eff;
+  color: #3f51f2;
   text-decoration: none;
 }
 .supplier-redesign .suppliers-table a:hover {
@@ -202,7 +202,7 @@
 .supplier-redesign .suppliers-table .supplier-name-link:visited,
 .supplier-redesign .suppliers-table .supplier-name-link:hover,
 .supplier-redesign .suppliers-table .supplier-name-link:active {
-  color: #4b5eff;
+  color: #3f51f2;
   text-decoration: none;
 }
 .supplier-redesign .supplier-name-link:focus-visible {
@@ -288,14 +288,14 @@
 .supplier-detail-page .supplier-avatar {
   width: 42px;
   height: 42px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .supplier-detail-page .supplier-profile header strong {
   font-size: 14px;
   font-weight: 600;
 }
 .supplier-detail-page .supplier-profile header small {
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 4px;
 }
 .supplier-detail-page .supplier-profile dl {
@@ -303,20 +303,20 @@
   gap: 16px;
 }
 .supplier-detail-page .supplier-profile dt {
-  font-size: 11px;
+  font-size: 14px;
   margin-bottom: 6px;
 }
 .supplier-detail-page .supplier-profile dd {
-  font-size: 13px;
+  font-size: 14px;
 }
 .supplier-detail-page .supplier-profile .supplier-data-note {
   padding: 4px 0;
-  font-size: 11px;
+  font-size: 14px;
 }
 .supplier-detail-page .supplier-profile .secondary-button {
   min-height: 32px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .supplier-detail-page .supplier-transactions > header {
   padding: 14px 18px;
@@ -331,34 +331,34 @@
 .supplier-detail-page .supplier-filter select {
   padding: 7px 10px;
   min-width: 120px;
-  font-size: 12px;
+  font-size: 14px;
   border-color: #ccd5e3;
 }
 .supplier-detail-page .suppliers-table th {
-  font-size: 11px;
+  font-size: 14px;
   padding: 11px 16px;
 }
 .supplier-detail-page .suppliers-table td {
-  font-size: 12px;
+  font-size: 14px;
   padding: 12px 16px;
 }
 .supplier-detail-page .suppliers-table td:nth-child(2) {
   min-width: 150px;
 }
 .supplier-detail-page .supplier-data-note {
-  font-size: 11px;
+  font-size: 14px;
   padding: 9px 18px;
 }
 .supplier-state.order-receiving {
-  color: #0079b8;
+  color: #00699e;
   background: #edf9ff;
 }
 .supplier-state.order-awaiting_delivery {
-  color: #aa6500;
+  color: #a35200;
   background: #fff8e8;
 }
 .supplier-state.order-fully_received {
-  color: #008263;
+  color: #157a4f;
   background: #ecfcf3;
 }
 .supplier-state.order-cancelled {
@@ -371,7 +371,7 @@
   }
 }
 .supplier-hidden-notice {
-  font-size: 12px;
+  font-size: 14px;
   color: #526681;
   line-height: 1.6;
 }
@@ -380,7 +380,7 @@
   border: 0;
   background: none;
   font: inherit;
-  color: #4b5eff;
+  color: #3f51f2;
   cursor: pointer;
 }
 .supplier-hidden-notice button:hover {

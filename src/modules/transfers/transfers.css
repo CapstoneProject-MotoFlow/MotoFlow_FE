@@ -52,7 +52,7 @@
 }
 .tf-field-error {
   color: #b42318;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
 }
 .tf-page input,
@@ -106,7 +106,7 @@
 .tf-table th {
   padding: 14px 20px;
   background: #f9fafb;
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
   font-weight: 500;
 }
@@ -117,7 +117,7 @@
 }
 .tf-table small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-top: 5px;
 }
@@ -129,7 +129,7 @@
   color: #3641f5;
   padding: 4px 10px;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-note {
   padding: 12px 20px;
@@ -287,7 +287,7 @@
   background: #eef2ff;
 }
 .tf-purchase-note {
-  font-size: 13px;
+  font-size: 14px;
   background: #f9fafb;
   padding: 12px;
   border-radius: 8px;
@@ -304,7 +304,7 @@
   margin: 0;
 }
 .tf-repl-create > header nav {
-  font-size: 13px;
+  font-size: 14px;
   color: #475467;
 }
 .tf-repl-create form > fieldset {
@@ -336,13 +336,13 @@
   gap: 8px;
 }
 .tf-general-grid label > span {
-  color: #f04438;
+  color: #c33440;
 }
 .tf-general-grid label > .tf-field-label {
   color: inherit;
 }
 .tf-field-label b {
-  color: #f04438;
+  color: #c33440;
 }
 .tf-repl-create .tf-general-grid :is(select, textarea):focus-visible {
   outline: 2px solid #465fff;
@@ -400,7 +400,7 @@
 .tf-repl-create .tf-table td,
 .tf-repl-create .tf-table th {
   padding: 12px 20px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-repl-create .tf-table td:nth-child(2),
 .tf-repl-create .tf-table td:nth-child(3) {
@@ -413,13 +413,13 @@
   flex-wrap: wrap;
 }
 .tf-add-row button {
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-part-choice input {
-  font-size: 13px !important;
+  font-size: 14px !important;
 }
 .tf-part-choice .searchable-filter-menu {
-  font-size: 13px;
+  font-size: 14px;
   white-space: normal;
 }
 .tf-order-create .tf-part-choice .searchable-filter-menu {
@@ -445,7 +445,7 @@
   width: 65%;
 }
 .tf-origin-note {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: #475467;
 }
@@ -480,7 +480,7 @@
 }
 .tf-detail-meta span,
 .tf-detail-meta small {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .tf-detail-meta strong {
@@ -495,7 +495,7 @@
   flex: 1;
   border-top: 4px solid #e4e7ec;
   padding-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .tf-stage-track span.is-active {
@@ -519,7 +519,7 @@
 }
 .tf-order-history span {
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .tf-empty-lots {
   margin: 0;
@@ -561,7 +561,7 @@
   color: #b54708;
 }
 p.tf-validation-hint {
-  font-size: 13px;
+  font-size: 14px;
   padding: 0 20px;
 }
 .tf-page fieldset:disabled input {
@@ -605,7 +605,7 @@ p.tf-validation-hint {
 }
 .tf-head-meta {
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-coord-manager-note {
   flex-basis: 100%;
@@ -699,13 +699,13 @@ p.tf-validation-hint {
   border-radius: 999px;
   background: #eef2ff;
   color: #3646ed;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
 .tf-receipt-card-date {
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
   text-align: right;
   white-space: nowrap;
 }
@@ -713,7 +713,7 @@ p.tf-validation-hint {
 .tf-receipt-card-docs {
   grid-column: 1 / -1;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .tf-receipt-docs .tf-detail-meta {
@@ -721,7 +721,7 @@ p.tf-validation-hint {
   margin: 0;
 }
 .tf-receipt-docs dt {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
 }
 .tf-receipt-docs dd {
@@ -899,7 +899,7 @@ p.tf-validation-hint {
   border-bottom: 1px solid #edf0f5;
   background: #fff;
   color: #475467;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-work-table--receipt th,
 .tf-work-table--receipt tfoot th,
@@ -1050,7 +1050,7 @@ p.tf-validation-hint {
   border: 0;
   color: var(--mf-primary);
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1076,7 +1076,7 @@ p.tf-validation-hint {
 }
 .tf-part-more {
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-store-name {
   font-weight: 600;
@@ -1092,7 +1092,7 @@ p.tf-validation-hint {
 .tf-excess-hint {
   margin: 0 20px 12px;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-excess-receipt {
   display: grid;
@@ -1104,11 +1104,11 @@ p.tf-validation-hint {
 }
 .tf-excess-stores {
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-excess-blocked {
   color: #b42318;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* PM 23/11: hàng giao sai và "Bên nhận kiểm sai" trên chi tiết lệnh điều chuyển. */
@@ -1132,7 +1132,7 @@ p.tf-validation-hint {
 .tf-wrong-item header span,
 .tf-wrong-item-hint {
   color: var(--mf-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-wrong-item-hint {
   margin: 0;
@@ -1140,14 +1140,14 @@ p.tf-validation-hint {
 .tf-line-flag {
   display: block;
   color: #b54708;
-  font-size: 12px;
+  font-size: 14px;
 }
 .tf-close-summary {
   display: grid;
   gap: 4px;
   margin: 0 0 12px;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* Test 23/11 T-04: nút Owner xác nhận nằm cuối dòng phiếu giao sai. */
@@ -1214,7 +1214,7 @@ section .tf-info-banner {
 .tf-discrepancy-wrap th,
 .tf-discrepancy-wrap td {
   padding: 11px 8px;
-  font-size: 13px;
+  font-size: 14px;
   vertical-align: top;
 }
 .tf-detail-lines-table th:first-child,
@@ -1232,7 +1232,7 @@ section .tf-info-banner {
 .tf-detail-lines-table th,
 .tf-discrepancy-wrap th,
 .tf-pending-wrong-table th {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.35;
   text-wrap: balance;
   white-space: normal;
@@ -1285,7 +1285,7 @@ section .tf-info-banner {
 .tf-table .tf-events-cell ul {
   margin: 6px 0 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: 14px;
   color: #475467;
   display: grid;
   gap: 4px;
@@ -1295,7 +1295,7 @@ section .tf-info-banner {
 .tf-pending-wrong-table th,
 .tf-pending-wrong-table td {
   padding: 12px 12px;
-  font-size: 13px;
+  font-size: 14px;
   vertical-align: top;
 }
 .tf-pending-wrong-table td:first-child {
@@ -1305,14 +1305,14 @@ section .tf-info-banner {
   display: block;
   margin-top: 4px;
   color: #475467;
-  font-size: 12px;
+  font-size: 14px;
   white-space: normal;
 }
 .tf-kind-tag {
   display: inline-block;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   vertical-align: baseline;
@@ -1381,7 +1381,7 @@ section .tf-info-banner {
   .tf-pending-wrong-table tbody td::before {
     content: attr(data-label);
     color: #475467;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     text-align: left;
     flex: 0 0 auto;
@@ -1412,13 +1412,13 @@ section .tf-info-banner {
 .tf-dispatch-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tf-dispatch-table th {
   padding: 9px 12px;
   background: #f8fafc;
   color: #526681;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
@@ -1433,7 +1433,7 @@ section .tf-info-banner {
   display: block;
   margin-top: 2px;
   color: #526681;
-  font-size: 12px;
+  font-size: 14px;
 }
 .tf-dispatch-short {
   color: #b42318;

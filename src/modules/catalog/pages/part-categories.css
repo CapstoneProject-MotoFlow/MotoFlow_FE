@@ -35,7 +35,7 @@
 .category-name small {
   color: #526681;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
 }
 .category-expand {
   border: 0;
@@ -64,7 +64,7 @@
 .category-message {
   padding: 30px;
   text-align: center;
-  color: #74849a;
+  color: #5b6b82;
 }
 .category-form fieldset {
   border: 0;
@@ -76,7 +76,7 @@
   margin-bottom: 10px;
 }
 .category-form b {
-  color: #ed4747;
+  color: #c33440;
 }
 .category-radio-grid {
   display: grid;
@@ -97,7 +97,7 @@
 .category-radio-grid label.selected {
   border-color: #4b5eff;
   background: #edf2ff;
-  color: #4b5eff;
+  color: #3f51f2;
 }
 .category-radio-grid input {
   accent-color: #4b5eff;
@@ -122,7 +122,7 @@
 .category-description {
   border: 0;
   background: none;
-  color: #4b5eff;
+  color: #3f51f2;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -134,7 +134,7 @@
     flex-direction: column;
   }
   .category-heading nav {
-    font-size: 12px;
+    font-size: 14px;
   }
   .category-radio-grid {
     grid-template-columns: 1fr;

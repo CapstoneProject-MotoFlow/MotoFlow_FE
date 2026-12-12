@@ -80,17 +80,17 @@
 .rv-table th {
   background: #f7f9fc;
   color: #58677a;
-  font-size: 13px;
+  font-size: 14px;
 }
 .rv-table small {
   display: block;
   margin-top: 5px;
-  color: #697586;
+  color: #5b6b82;
 }
 .rv-empty {
   padding: 32px;
   text-align: center;
-  color: #697586;
+  color: #5b6b82;
 }
 .rv-form {
   display: grid;
@@ -104,7 +104,7 @@
   min-width: 0;
 }
 .rv-form table {
-  font-size: 13px;
+  font-size: 14px;
   white-space: normal;
 }
 .rv-form td,
@@ -482,7 +482,7 @@
 }
 .rv-opening-form label > span,
 .rv-evidence > label > span {
-  color: #f04438;
+  color: #c33440;
 }
 .rv-opening-form input:not(.localized-file-input-native),
 .rv-opening-form select,
@@ -503,13 +503,13 @@
 }
 .rv-opening-form small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: #475467;
   margin-top: 6px;
   font-weight: 400;
 }
 .rv-opening-form .rv-warning {
-  color: #dc6803;
+  color: #a35200;
 }
 .rv-money-input {
   position: relative;
@@ -559,7 +559,7 @@
   width: 36px;
   height: 40px;
   background: #ecf3ff;
-  color: #465fff;
+  color: #3f51f2;
   border-radius: 8px;
 }
 .rv-opening-choices {
@@ -658,7 +658,7 @@
   gap: 20px;
 }
 .rv-detail .rv-customer-card dt {
-  font-size: 13px;
+  font-size: 14px;
 }
 .rv-detail .rv-customer-card dd {
   font-size: 18px;
@@ -673,7 +673,7 @@
   margin: 16px 20px;
 }
 .rv-detail .rv-table th {
-  font-size: 13px;
+  font-size: 14px;
   padding: 12px 20px;
 }
 .rv-detail .rv-table td {
@@ -682,7 +682,7 @@
   vertical-align: middle;
 }
 .rv-detail .rv-table td small {
-  font-size: 12px;
+  font-size: 14px;
   max-width: 200px;
   white-space: normal;
 }
@@ -692,7 +692,7 @@
   max-width: 220px;
 }
 .rv-detail .rv-badge {
-  font-size: 12px;
+  font-size: 14px;
   padding: 3px 9px;
 }
 .rv-detail .rv-debt-PARTIALLY_PAID {
@@ -808,7 +808,7 @@
     display: block;
     margin-bottom: 4px;
     color: #667085;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     content: attr(data-label);
   }
@@ -866,7 +866,7 @@
   align-self: center;
   margin-right: 12px;
   color: #667085;
-  font-size: 13px;
+  font-size: 14px;
 }
 .rv-payment-form fieldset {
   border: 0;
@@ -891,7 +891,7 @@
   margin-bottom: 8px;
 }
 .rv-payment-form label > span {
-  color: #f04438;
+  color: #c33440;
 }
 .rv-payment-form input:not([type='checkbox']):not([type='radio']),
 .rv-payment-form select {
@@ -943,7 +943,7 @@
 }
 .rv-payment-table th {
   background: #f8fafc;
-  font-size: 12px;
+  font-size: 14px;
   color: #475467;
   padding: 12px 14px;
   font-weight: 500;
@@ -964,7 +964,7 @@
 }
 .rv-payment-table td small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: #475467;
   white-space: normal;
   max-width: 150px;
@@ -1029,7 +1029,7 @@
 }
 .rv-payment-evidence .localized-file-input-label > small {
   max-width: 140px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .rv-payment-evidence .localized-file-input > button {
   min-height: 38px;
@@ -1052,7 +1052,7 @@
 }
 .rv-payment-evidence .rv-file > span {
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 14px;
 }
 .rv-payment-evidence > small {
   flex: 0 0 100%;
@@ -1085,7 +1085,7 @@
 }
 .rv-evidence-list {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   white-space: normal;
   max-width: 240px;
 }
@@ -1110,7 +1110,7 @@
 .rv-evidence-list small,
 .rv-payment-evidence small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   margin-top: 5px;
 }
@@ -1120,7 +1120,7 @@
   color: #667085;
 }
 .rv-ledger-note {
-  font-size: 12px;
+  font-size: 14px;
   color: #667085;
   padding: 0 20px;
 }
@@ -1147,7 +1147,7 @@
   color: var(--mf-danger, #c4320a);
 }
 .rv-list-page .rv-overview small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .rv-list-page .rv-stat-icon {
   width: 40px;
@@ -1200,7 +1200,7 @@
 .rv-payment-allocations small {
   display: block;
   color: #667085;
-  font-size: 12px;
+  font-size: 14px;
 }
 .rv-payment-none {
   margin: 0;
