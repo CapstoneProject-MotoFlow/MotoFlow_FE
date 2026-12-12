@@ -236,13 +236,16 @@ export default function CustomerListPage({
                 />
               )}
             </div>
-            <Pagination
-              total={totalItems}
-              page={page}
-              size={20}
-              loading={loading}
-              onPage={setPage}
-            />
+            {/* Như trước: chỉ hiện phân trang khi có hơn một trang (trên 20 khách). */}
+            {totalItems > 20 && (
+              <Pagination
+                total={totalItems}
+                page={page}
+                size={20}
+                loading={loading}
+                onPage={setPage}
+              />
+            )}
           </>
         )}
       </ListCard>

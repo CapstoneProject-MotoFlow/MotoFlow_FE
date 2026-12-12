@@ -49,11 +49,14 @@ export function ListCard({
 
 /** FilterBar: hàng lọc, các ô xếp ngang, tự xuống dòng khi hẹp. */
 export function FilterBar({
+  id,
   className,
   label,
   hidden,
   children,
 }: {
+  /** Cho nút mở/thu bộ lọc trỏ tới (aria-controls). */
+  id?: string
   className?: string
   label?: string
   /** Ẩn hàng lọc nhưng giữ trạng thái các ô (như thuộc tính hidden của HTML). */
@@ -62,6 +65,7 @@ export function FilterBar({
 }) {
   return (
     <div
+      id={id}
       className={'mf-filters' + (className ? ' ' + className : '')}
       role={label ? 'group' : undefined}
       aria-label={label}

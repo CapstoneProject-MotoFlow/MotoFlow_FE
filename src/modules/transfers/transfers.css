@@ -184,50 +184,14 @@
   padding-top: 20px;
   gap: 20px;
 }
-.tf-repl-list > header h1 {
-  font-size: 22px;
-  font-weight: 600;
-  margin: 0;
-}
-.tf-repl-list > header nav {
-  font-size: 13px;
-  color: #475467;
-}
-.tf-repl-list .tf-table th {
-  font-size: 12px;
-  padding: 12px 16px;
-}
-.tf-repl-list .tf-table td {
-  font-size: 13px;
-  padding: 16px;
-  vertical-align: middle;
-  white-space: normal;
-}
-.tf-repl-list .tf-table td:first-child,
-.tf-repl-list .tf-table td:nth-child(4) {
-  white-space: nowrap;
-}
 .tf-requested-parts {
   min-width: 145px;
   max-width: 350px;
   line-height: 1.6;
 }
-.tf-repl-list .tf-badge {
-  font-size: 11px;
-  white-space: nowrap;
-  padding: 3px 8px;
-}
 .tf-transfer-ref {
   display: block;
   margin: 3px 0;
-}
-@media (max-width: 800px) {
-  .tf-repl-list > header nav {
-    display: none;
-  }
-  .tf-repl-list .tf-table table {
-    min-width: 600px;
-  }
 }
 .tf-purchase-dialog {
   width: min(960px, calc(100vw - 32px));
@@ -605,18 +569,11 @@ p.tf-validation-hint {
   color: #667085;
   cursor: not-allowed;
 }
-.tf-staff-list > header h1 {
-  font-size: 22px;
-  margin: 0;
-}
-.tf-staff-list > header nav {
-  font-size: 13px;
-  color: #667085;
-}
 .tf-staff-list h2 {
   font-size: 16px;
 }
-.tf-staff-list .tf-table table {
+/* Bảng việc của Staff giữ cột cố định và 740px như trước (thắng min-width 960px của bộ dùng chung). */
+.tf-staff-list .mf-list-card > .mf-table-scroll > .mf-table {
   min-width: 740px;
   table-layout: fixed;
 }
@@ -628,58 +585,6 @@ p.tf-validation-hint {
 }
 .tf-staff-actions-col {
   width: 23%;
-}
-.tf-staff-list .tf-table td,
-.tf-staff-list .tf-table th {
-  font-size: 13px;
-  padding: 14px 16px;
-}
-.tf-staff-list .tf-table td {
-  white-space: normal;
-}
-.tf-staff-list .tf-table td:first-child:not(:only-child) {
-  white-space: nowrap;
-}
-.tf-staff-list .tf-badge {
-  font-size: 11px;
-}
-@media (max-width: 800px) {
-  .tf-staff-list > header nav {
-    display: none;
-  }
-}
-.tf-manager-list > header h1 {
-  font-size: 22px;
-  margin: 0;
-}
-.tf-manager-list > header nav {
-  font-size: 13px;
-  color: #475467;
-}
-.tf-manager-list .tf-table td,
-.tf-manager-list .tf-table th {
-  font-size: 13px;
-  padding: 14px 16px;
-}
-.tf-manager-list .tf-table td {
-  white-space: normal;
-}
-.tf-manager-list .tf-table td:first-child,
-.tf-manager-list .tf-table td:nth-child(2),
-.tf-manager-list .tf-table td:nth-child(5) {
-  white-space: nowrap;
-}
-.tf-manager-list .tf-badge {
-  font-size: 11px;
-  white-space: nowrap;
-}
-@media (max-width: 800px) {
-  .tf-manager-list > header nav {
-    display: none;
-  }
-  .tf-manager-list .tf-table table {
-    min-width: 1000px;
-  }
 }
 /* Thanh thao tác của lệnh điều chuyển: nằm ở góc phải tiêu đề thẻ, nút chính nền xanh, nút phụ viền rõ. */
 .tf-detail-head {
@@ -722,7 +627,7 @@ p.tf-validation-hint {
   padding: 0;
   border: 0;
 }
-.tf-detail-title .tf-badge {
+.tf-detail-title :is(.tf-badge, .mf-badge) {
   flex-shrink: 0;
   font-weight: 600;
 }
@@ -955,9 +860,6 @@ p.tf-validation-hint {
 .tf-replenishment-documents .tf-note {
   margin: 0;
   border-top: 1px solid #f2f4f7;
-}
-.tf-branch-list .tf-table td {
-  padding: 14px 16px;
 }
 
 /* Compact, balanced layout for transfer receipt inspection. */

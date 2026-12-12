@@ -441,7 +441,7 @@ export default function TransferDetailPage() {
                   ? 'Chờ đóng lệnh'
                   : states[d.status]
               }
-              statusClass={'tf-status-' + d.status}
+              statusValue={d.status}
             >
               {actions.map((act) => (
                 <HeadButton key={act.key} action={act} />

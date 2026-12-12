@@ -722,6 +722,7 @@ export function SalesOrderDetailView({
     PAYMENT_REJECTED: 'Từ chối thanh toán',
     COMPLETED: 'Hoàn tất đơn',
     CANCELLED: 'Đã hủy',
+    // Bước xuất riêng đầu tiên; có loại người mua thì einvoiceHistoryLabels ghi rõ (có MST / cá nhân).
     EINVOICE_EXPORTED: 'Xuất HĐĐT (có MST)',
     EINVOICE_BATCHED: 'Gom vào file khách lẻ',
     EINVOICE_REEXPORTED: 'Xuất lại HĐĐT',

@@ -260,12 +260,6 @@
     min-width: 760px;
   }
 }
-.dashboard-content.rv-page.rv-list-page > header.stock-heading h1 {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-  margin: 0;
-}
 .owner-overview .owner-metrics {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }

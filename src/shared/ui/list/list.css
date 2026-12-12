@@ -223,6 +223,11 @@
 }
 
 /* ---------- Phân trang (nút 34px nằm trong ui.css) ---------- */
+/* Nút trang trước/sau bị khóa mờ như ở Đơn bán cũ (0.5), cả khi có class stock-pagination của kho. */
+.mf-pagination.mf-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .mf-pagination {
   display: flex;
   align-items: center;
