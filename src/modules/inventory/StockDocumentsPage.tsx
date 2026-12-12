@@ -21,6 +21,12 @@ import SegmentTabs from '../../shared/ui/SegmentTabs'
 import { useInventoryData, useInventoryScope } from './api'
 import { InventoryNotice, InventoryPanel } from './components'
 import { dateTime, number } from './presentation'
+import {
+  inKinds,
+  kindLabels,
+  outKinds,
+  stockDocumentSource,
+} from './stockDocumentModel'
 import type { Page } from './types'
 import './inventory-screens.css'
 
@@ -64,71 +70,9 @@ type StockDocumentLine = {
   value?: number
 }
 
-const kindLabels: Record<string, string> = {
-  SALE: 'Xuất bán',
-  SUPPLIER_RECEIPT: 'Nhập nhà cung cấp',
-  SUPPLIER_RETURN: 'Trả nhà cung cấp',
-  TRANSFER_DISPATCH: 'Xuất điều chuyển',
-  TRANSFER_RECEIPT: 'Nhận điều chuyển',
-  TRANSFER_RETURN: 'Nhận hàng trả về kho nguồn',
-  TRANSFER_EXCESS_DISPATCH: 'Xuất hàng thừa điều chuyển',
-  ADJUSTMENT: 'Điều chỉnh tồn',
-  STOCK_COUNT: 'Kiểm kê',
-}
-const inKinds = [
-  'SUPPLIER_RECEIPT',
-  'TRANSFER_RECEIPT',
-  'TRANSFER_RETURN',
-  'ADJUSTMENT',
-  'STOCK_COUNT',
-]
-const outKinds = [
-  'SALE',
-  'SUPPLIER_RETURN',
-  'TRANSFER_DISPATCH',
-  'TRANSFER_EXCESS_DISPATCH',
-  'ADJUSTMENT',
-  'STOCK_COUNT',
-]
-
 /** Review #73 (73-4) + BE #98: BE trả sẵn mã hiển thị (SO-, PN-, DC-, KK-, DCH-, TNCC-), cũng là mã tìm được bằng q. */
 function stockDocumentCode(row: Pick<StockDocument, 'code'>) {
   return row.code
-}
-
-/** Màn nghiệp vụ gốc của phiếu; null khi vai trò không mở được màn đó. */
-function stockDocumentSource(
-  row: Pick<
-    StockDocument,
-    'sourceType' | 'sourceId' | 'kind' | 'transferOrderId' | 'discrepancyReceiptId'
-  >,
-  role: string,
-): string | null {
-  const staff = role === 'STAFF'
-  switch (row.sourceType) {
-    case 'SALES_ORDER':
-      // Review #73 (73-5): Staff chỉ mở được đơn mình được giao lấy hàng (BE trả 403 với đơn khác).
-      return staff ? null : '/sales-orders/' + row.sourceId
-    case 'GOODS_RECEIPT_NOTE':
-      return row.transferOrderId != null
-        ? '/transfer-orders/' + row.transferOrderId + '/receipts/' + row.sourceId
-        : '/goods-receipt-notes/' + row.sourceId
-    case 'TRANSFER_ORDER':
-      return '/transfer-orders/' + row.sourceId
-    case 'STOCK_COUNT':
-      return '/stock-counts/' + row.sourceId
-    case 'ADJUSTMENT_REQUEST':
-      return staff ? null : '/adjustments/' + row.sourceId
-    case 'DISCREPANCY_RESOLUTION_EVENT':
-      // Review #73 (73-5): mở thẳng màn xử lý sai lệch của phiếu nhập gốc.
-      return staff
-        ? null
-        : row.discrepancyReceiptId != null
-          ? '/supplier-discrepancies?receipt=' + row.discrepancyReceiptId
-          : '/supplier-discrepancies'
-    default:
-      return null
-  }
 }
 
 function detailPath(row: StockDocument) {

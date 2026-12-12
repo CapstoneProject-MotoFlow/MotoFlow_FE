@@ -22,6 +22,7 @@ const { outputText } = ts.transpileModule(
 const {
   transferQuantitiesValid,
   receiptAcceptsResult,
+  reconcilingLabel,
   unplannedQuantity,
   purchaseQuantityLimit,
   remainingToPurchase,
@@ -293,6 +294,11 @@ test('receipt results lock after submission and unlock only for recount', () => 
   assert.equal(receiptAcceptsResult('AWAITING_RECOUNT'), true)
   assert.equal(receiptAcceptsResult('AWAITING_CONFIRMATION'), false)
   assert.equal(receiptAcceptsResult('CONFIRMED'), false)
+})
+
+test('a reconciling order in a list says it had a discrepancy, not that one is still being handled', () => {
+  assert.equal(reconcilingLabel(true), 'Có chênh lệch')
+  assert.equal(reconcilingLabel(false), 'Chờ đóng lệnh')
 })
 
 test('the reconciliation history lists who did what, oldest first (review 25/11, R-02)', () => {

@@ -14,9 +14,22 @@ const { outputText } = ts.transpileModule(
     },
   },
 )
-const { readAllStock, groupStock, stockTotals, sortStock } = await import(
+const {
+  readAllStock,
+  groupStock,
+  stockTotals,
+  sortStock,
+  keepsStockRow,
+  hidesZeroStock,
+} = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
+const display = (extra = {}) => ({
+  includeZero: false,
+  view: '',
+  storageArea: '',
+  ...extra,
+})
 const row = (productId, storeId, qty, value, extra = {}) => ({
   productId,
   storeId,
@@ -48,7 +61,7 @@ test('Owner groups the same part across every API page before summing and pagina
       size: 2,
     }
   }, new AbortController().signal)
-  const groups = groupStock(rows, rows, false, '')
+  const groups = groupStock(rows, rows, display())
   assert.deepEqual(calls, [0, 1])
   assert.equal(groups.length, 2)
   assert.equal(groups[0].rows.length, 2)
@@ -61,7 +74,7 @@ test('low-stock matching selects a product without dropping its other warehouse 
     row(1, 2, 5, 50, { lowStock: true }),
     row(2, 1, 4, 40),
   ]
-  const groups = groupStock(rows, [rows[1]], false, 'lowStock')
+  const groups = groupStock(rows, [rows[1]], display({ view: 'lowStock' }))
   assert.equal(groups.length, 1)
   assert.equal(groups[0].lowStores, 1)
   assert.equal(groups[0].totals.availableQty, 15)
@@ -107,8 +120,8 @@ test('incomplete, duplicate or changing pagination never produces partial totals
 })
 test('zero-stock display and value sorting preserve zero, unknown values and source order', () => {
   const rows = [row(1, 1, 0, 0), row(2, 1, 4, 40), row(3, 1, 2, null)]
-  assert.equal(groupStock(rows, rows, false, '').length, 2)
-  assert.equal(groupStock(rows, rows, true, '').length, 3)
+  assert.equal(groupStock(rows, rows, display()).length, 2)
+  assert.equal(groupStock(rows, rows, display({ includeZero: true })).length, 3)
   assert.deepEqual(
     sortStock(
       rows,
@@ -131,5 +144,90 @@ test('unpriced empty stock contributes zero without marking known totals incompl
   assert.equal(
     stockTotals([row(1, 1, 0, null, { inTransitQty: 1 })]).incompleteCost,
     true,
+  )
+})
+
+test('zero rows are hidden by the BE rule in every warehouse mode, with its exceptions', () => {
+  const damagedOnly = row(1, 1, 0, 0, { damagedQty: 2, onHandQty: 2 })
+  const inTransitOnly = row(1, 1, 0, 0, { inTransitQty: 3 })
+  assert.equal(keepsStockRow(damagedOnly, display()), false)
+  assert.equal(keepsStockRow(inTransitOnly, display()), false)
+  assert.equal(keepsStockRow(damagedOnly, display({ includeZero: true })), true)
+  for (const view of ['lowStock', 'unavailable', 'expiryAlert'])
+    assert.equal(keepsStockRow(damagedOnly, display({ view })), true, view)
+  assert.equal(keepsStockRow(damagedOnly, display({ minQty: 0 })), true)
+  assert.equal(keepsStockRow(damagedOnly, display({ minQty: 1 })), false)
+  assert.equal(
+    keepsStockRow(damagedOnly, display({ storageArea: 'Khu hàng lỗi' })),
+    true,
+  )
+  assert.equal(
+    keepsStockRow(damagedOnly, display({ storageArea: ' khu hàng lỗi ' })),
+    true,
+  )
+  assert.equal(
+    keepsStockRow(damagedOnly, display({ storageArea: 'Kệ A1' })),
+    false,
+  )
+  assert.equal(hidesZeroStock(display({ view: 'other' })), true)
+})
+
+test('zero-stock hiding in grouped mode groups the part that only has damaged stock the same as single-warehouse mode', () => {
+  const rows = [
+    row(1, 1, 0, 0, { damagedQty: 2, onHandQty: 2 }),
+    row(1, 2, 3, 30),
+  ]
+  const groups = groupStock(rows, rows, display())
+  assert.equal(groups.length, 1)
+  assert.deepEqual(
+    groups[0].rows.map((r) => r.storeId),
+    [2],
+  )
+  assert.equal(groups[0].totals.onHandQty, 3)
+  assert.equal(
+    groupStock(rows, rows, display({ includeZero: true }))[0].rows.length,
+    2,
+  )
+})
+
+test('quantity range keeps a warehouse row only when its own available qty is in range', () => {
+  const rows = [
+    row(1, 1, 10, 100),
+    row(1, 2, 5, 50, { lowStock: true }),
+    row(2, 1, 4, 40),
+    row(3, 1, 2, 20),
+    row(3, 2, 9, 90),
+  ]
+  const groups = groupStock(rows, rows, display({ minQty: 3, maxQty: 6 }))
+  assert.deepEqual(
+    groups.map((g) => g.product.productId),
+    [1, 2],
+  )
+  assert.deepEqual(
+    groups[0].rows.map((r) => r.storeId),
+    [2],
+  )
+  assert.equal(groups[0].totals.availableQty, 5)
+  assert.equal(groups[0].lowStores, 1)
+  assert.equal(groups[1].totals.availableQty, 4)
+})
+
+test('quantity range sums the rows that are kept, so two in-range rows make the group total', () => {
+  const rows = [row(1, 1, 2, 20), row(1, 2, 2, 20), row(1, 3, 7, 70)]
+  const groups = groupStock(rows, rows, display({ minQty: 2, maxQty: 2 }))
+  assert.equal(groups.length, 1)
+  assert.equal(groups[0].rows.length, 2)
+  assert.equal(groups[0].totals.availableQty, 4)
+  assert.equal(groups[0].totals.stockValue, 40)
+})
+
+test('quantity range with a lower bound of 0 keeps zero rows like the BE does', () => {
+  const rows = [row(1, 1, 0, 0, { damagedQty: 1 }), row(1, 2, 5, 50)]
+  const kept = groupStock(rows, rows, display({ minQty: 0, maxQty: 0 }))
+  assert.equal(kept.length, 1)
+  assert.equal(kept[0].rows.length, 1)
+  assert.equal(
+    groupStock(rows, rows, display({ minQty: 2, maxQty: 9 }))[0].rows.length,
+    1,
   )
 })

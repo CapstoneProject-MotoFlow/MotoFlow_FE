@@ -19,6 +19,7 @@ import {
   transferStatusTones,
 } from '../../shared/labels/statusTones'
 import { states, type TransferRow } from './types'
+import { reconcilingLabel } from './transferRules'
 import ReceivingAssignment from '../operations/ReceivingAssignment'
 import TransferWrongItemPendingSection from './TransferWrongItemPendingSection'
 import { documentCode as code } from '../../shared/utils/documentCode'
@@ -230,8 +231,8 @@ export default function ManagerTransferListPage() {
                         ? 'Chờ xác nhận'
                         : row.status === 'IN_TRANSIT' && receivingAssigned[row.id]
                           ? 'Chờ nhân viên nhận hàng'
-                          : row.status === 'RECONCILING' && !row.hasDiscrepancy
-                            ? 'Chờ đóng lệnh'
+                          : row.status === 'RECONCILING'
+                            ? reconcilingLabel(row.hasDiscrepancy)
                             : states[row.status]}
                     </StatusBadge>
                   </td>

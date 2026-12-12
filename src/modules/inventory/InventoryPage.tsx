@@ -22,10 +22,12 @@ import { StockSettingsDialog } from './SettingsDialogs'
 import { money, movementLink, number } from './presentation'
 import {
   groupStock,
+  keepsStockRow,
   matchesStockView,
   sortStock,
   stockKey,
   stockTotals,
+  type StockDisplay,
 } from './stockGrouping'
 import { useCompleteStock } from './useCompleteStock'
 import type { StockRow, StockSummary, Page } from './types'
@@ -71,9 +73,6 @@ export default function InventoryPage() {
   const minQty = parseQty(p.get('minQty') ?? ''),
     maxQty = parseQty(p.get('maxQty') ?? '')
   const rangeActive = minQty !== undefined || maxQty !== undefined
-  const inRange = (qty: number) =>
-    (minQty === undefined || qty >= minQty) &&
-    (maxQty === undefined || qty <= maxQty)
   const complete = useCompleteStock(
     {},
     completeRevision,
@@ -140,10 +139,15 @@ export default function InventoryPage() {
     ) ?? []
   const matching = remoteFilter ? (filtered.data ?? []) : scoped
   const keys = new Set(matching.map(stockKey))
+  const display: StockDisplay = {
+    includeZero,
+    view,
+    storageArea: filters.storageArea,
+    minQty,
+    maxQty,
+  }
   const groups = sortStock(
-    groupStock(scoped, matching, includeZero, view).filter(
-      (group) => !rangeActive || inRange(group.totals.availableQty),
-    ),
+    groupStock(scoped, matching, display),
     (group) => group.product,
     (group) => group.totals.stockValue,
     sort,
@@ -152,7 +156,7 @@ export default function InventoryPage() {
     scoped.filter(
       (row) =>
         keys.has(stockKey(row)) &&
-        (includeZero || row.onHandQty + row.inTransitQty > 0) &&
+        keepsStockRow(row, display) &&
         matchesStockView(row, view),
     ),
     (row) => row,

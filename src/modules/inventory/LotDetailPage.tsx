@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { useCompleteLots, useInventoryData, useInventoryScope } from './api'
+import { useInventoryData, useInventoryScope } from './api'
 import {
   InventoryHeader,
   InventoryNotice,
@@ -28,15 +28,6 @@ export default function LotDetailPage() {
   const lot = useInventoryData<LotDetail>('/inventory/lots/' + id, {
     storeId: scope.storeId,
   })
-  const locations = useCompleteLots({
-    q: id,
-    tab: 'IN_STOCK',
-    storeId: scope.storeId,
-    size: 100,
-  })
-  const lotLocations = locations.data?.page.items.filter(
-    (row) => row.lotId === Number(id),
-  )
   const item = lot.data
   return (
     <main className="inventory-workspace inventory-screen">
@@ -84,12 +75,6 @@ export default function LotDetailPage() {
                   </div>
                 }
               >
-                {scope.owner && (
-                  <InventoryNotice
-                    loading={locations.loading}
-                    error={locations.error}
-                  />
-                )}
                 <dl className="stock-facts">
                   <div>
                     <dt>Phụ tùng</dt>
@@ -174,7 +159,7 @@ export default function LotDetailPage() {
                 </dl>
               </InventoryPanel>
               <InventoryPanel title="Tồn theo trạng thái">
-                {scope.owner && lotLocations && lotLocations.length > 1 && (
+                {scope.owner && item.byStore.length > 1 && (
                   <div className="stock-table-scroll">
                     <table className="stock-table">
                       <thead>
@@ -185,14 +170,14 @@ export default function LotDetailPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {lotLocations.map((row) => (
+                        {item.byStore.map((row) => (
                           <tr key={row.storeId}>
                             <td>{row.storeName}</td>
                             <td>
-                              {row.remainingQty} {row.baseUnit}
+                              {row.availableQty + row.otherQty} {item.baseUnit}
                             </td>
                             <td>
-                              <Link to={lotLink(row.lotId, row.storeId)}>
+                              <Link to={lotLink(item.lotId, row.storeId)}>
                                 Xem tại kho
                               </Link>
                             </td>

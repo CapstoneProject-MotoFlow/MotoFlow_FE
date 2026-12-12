@@ -77,28 +77,50 @@ export type StockGroup = {
   totals: ReturnType<typeof stockTotals>
   lowStores: number
 }
+/** The list filters that decide which rows show, the same ones the BE gets in single-warehouse mode. */
+export type StockDisplay = {
+  includeZero: boolean
+  view: string
+  storageArea: string
+  minQty?: number
+  maxQty?: number
+}
+const stockOnlyViews = ['lowStock', 'unavailable', 'expiryAlert']
+const isDefectiveArea = (area: string) =>
+  area.normalize('NFC').trim().toLowerCase() === 'khu hàng lỗi'
+/** Mirrors BE StockSearch.hidesZeroStock and the defective area exception in InventoryServiceImpl.stockFilter. */
+export function hidesZeroStock(display: StockDisplay) {
+  return (
+    !display.includeZero &&
+    !stockOnlyViews.includes(display.view) &&
+    (display.minQty === undefined || display.minQty > 0) &&
+    !isDefectiveArea(display.storageArea)
+  )
+}
+/** A warehouse row the list keeps: not hidden as zero stock, and its own available qty inside the range. */
+export function keepsStockRow(row: StockRow, display: StockDisplay) {
+  return (
+    !(hidesZeroStock(display) && row.availableQty <= 0) &&
+    (display.minQty === undefined || row.availableQty >= display.minQty) &&
+    (display.maxQty === undefined || row.availableQty <= display.maxQty)
+  )
+}
 export function groupStock(
   rows: StockRow[],
   matchingRows: StockRow[],
-  includeZero: boolean,
-  view: string,
+  display: StockDisplay,
 ): StockGroup[] {
   const matches = new Set(
     matchingRows
       .filter(
         (row) =>
-          (includeZero || row.onHandQty + row.inTransitQty > 0) &&
-          matchesStockView(row, view),
+          keepsStockRow(row, display) && matchesStockView(row, display.view),
       )
       .map((row) => row.productId),
   )
   const groups = new Map<number, StockRow[]>()
   for (const row of rows) {
-    if (
-      !matches.has(row.productId) ||
-      (!includeZero && row.onHandQty + row.inTransitQty === 0)
-    )
-      continue
+    if (!matches.has(row.productId) || !keepsStockRow(row, display)) continue
     const group = groups.get(row.productId) ?? []
     group.push(row)
     groups.set(row.productId, group)

@@ -99,6 +99,14 @@ export type LotDetail = Omit<LotRow, 'storeId' | 'storeName'> & {
   receivedQty: number
   viewStoreId: number
   byStatus: { stockStatus: string; quantity: number }[]
+  /** Kho đang giữ lô: Owner thấy mọi kho, BM chỉ kho của mình. */
+  byStore: {
+    storeId: number
+    storeName: string
+    availableQty: number
+    otherQty: number
+    inTransitQty: number
+  }[]
   movements: Movement[]
   purchaseUnitPrice: number | null
   issueOrder: {
