@@ -7,12 +7,22 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
+import { InventoryNotice, InventoryPanel } from '../inventory/components'
 import {
-  InventoryNotice,
-  InventoryPanel,
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
   Pagination,
-  WarehouseFilter,
-} from '../inventory/components'
+  StatusBadge,
+  StoreFilter,
+} from '../../shared/ui/list'
+import SegmentTabs from '../../shared/ui/SegmentTabs'
+import {
+  salesOrderStatusTones,
+  statusTone,
+  unmetDemandStateTones,
+} from '../../shared/labels/statusTones'
 import type { Page } from '../inventory/types'
 import { money, dateTime } from '../inventory/presentation'
 import type { Customer } from '../customers/types'
@@ -64,7 +74,6 @@ import ProductQuickView from '../catalog/components/ProductQuickView'
 import { useSearchBox } from '../../shared/hooks/useSearchBox'
 import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 export { SalesOrderFormView }
-import SegmentTabs from '../../shared/ui/SegmentTabs'
 import './sales.css'
 
 /**
@@ -175,19 +184,17 @@ export function SalesOrderListPage({
               einvoiceExported: o.einvoiceExported ?? false,
             }) as SalesOrderRow,
         )
-  const createAction = (
-    <div className="sales-list-actions">
-      {['OWNER', 'BRANCH_MANAGER'].includes(scope.user?.role ?? '') && (
-        <Link className="sales-primary" to="/sales-orders/new">
-          Tạo đơn bán
-        </Link>
-      )}
-    </div>
-  )
+  const createAction = ['OWNER', 'BRANCH_MANAGER'].includes(
+    scope.user?.role ?? '',
+  ) ? (
+    <Link className="mf-btn mf-btn--primary" to="/sales-orders/new">
+      Tạo đơn bán
+    </Link>
+  ) : undefined
   const tabBar = (
     <SegmentTabs
-      className="stock-tabs"
-      label="Trạng thái đơn"
+      label={staff ? 'Việc lấy hàng' : 'Nhóm đơn bán'}
+      value={tab}
       tabs={(staff
         ? [
             ['OPEN', 'Cần lấy'],
@@ -201,7 +208,6 @@ export function SalesOrderListPage({
             ['DRAFT', 'Nháp'],
           ]
       ).map(([value, label]) => ({ value, label }))}
-      value={tab}
       onChange={(value) =>
         scope.filter({ tab: value, status: '', depositStatus: '' })
       }
@@ -209,37 +215,35 @@ export function SalesOrderListPage({
   )
   if (drafts)
     return (
-      <Shell>
-        <InventoryPanel title="Đơn nháp của tôi" action={createAction}>
+      <ListPage>
+        <ListCard title="Đơn nháp của tôi" actions={createAction}>
           {tabBar}
           <SalesDraftTab scope={scope} />
-        </InventoryPanel>
-      </Shell>
+        </ListCard>
+      </ListPage>
     )
   return (
-    <Shell>
-      <InventoryPanel
+    <ListPage>
+      <ListCard
         title={staff ? 'Việc lấy hàng của tôi' : 'Danh sách đơn bán'}
-        action={createAction}
+        actions={createAction}
       >
         {tabBar}
-        <div className="stock-filters">
-          <WarehouseFilter
+        <FilterBar>
+          <StoreFilter
             owner={scope.owner}
             stores={scope.stores}
             value={scope.storeId}
             onChange={(storeId) => scope.filter({ storeId })}
           />
-          <label>
-            Tìm đơn, khách hàng
+          <FilterField label="Tìm đơn, khách hàng" grow>
             <input
               {...search}
               placeholder="Mã đơn, tên hoặc số điện thoại…"
             />
-          </label>
+          </FilterField>
           {awaiting && (
-            <label>
-              Cọc
+            <FilterField label="Cọc">
               <select
                 value={p.get('depositStatus') ?? ''}
                 onChange={(e) => scope.filter({ depositStatus: e.target.value })}
@@ -248,11 +252,10 @@ export function SalesOrderListPage({
                 <option value="ACTIVE">{depositStatusLabels.ACTIVE}</option>
                 <option value="EXPIRED">{depositStatusLabels.EXPIRED}</option>
               </select>
-            </label>
+            </FilterField>
           )}
           {!closed && !staff && !awaiting && (
-            <label>
-              Trạng thái
+            <FilterField label="Trạng thái">
               <select
                 value={p.get('status') ?? ''}
                 onChange={(e) => scope.filter({ status: e.target.value })}
@@ -271,31 +274,29 @@ export function SalesOrderListPage({
                   </option>
                 ))}
               </select>
-            </label>
+            </FilterField>
           )}
           {closed && (
             <>
-              <label>
-                Từ ngày
+              <FilterField label="Từ ngày">
                 <input
                   type="date"
                   value={from}
                   max={to || undefined}
                   onChange={(e) => scope.filter({ from: e.target.value })}
                 />
-              </label>
-              <label>
-                Đến ngày
+              </FilterField>
+              <FilterField label="Đến ngày">
                 <input
                   type="date"
                   value={to}
                   min={from || undefined}
                   onChange={(e) => scope.filter({ to: e.target.value })}
                 />
-              </label>
+              </FilterField>
             </>
           )}
-        </div>
+        </FilterBar>
         <InventoryNotice
           error={
             scope.storesError ??
@@ -306,8 +307,8 @@ export function SalesOrderListPage({
           loading={false}
         />
         <InventoryNotice loading={resource.loading} error={resource.error} />
-        <div className="stock-table-scroll">
-          <table className="stock-table">
+        <div className="mf-table-scroll">
+          <table className="mf-table">
             <thead>
               <tr>
                 {[
@@ -340,19 +341,19 @@ export function SalesOrderListPage({
                     <SalesListTotal total={order.total} />
                   )}
                   <td>
-                    {salesStates[order.status]}
-                    {badge && (
-                      <span
-                        className={'sales-deposit-badge tone-' + badge.tone}
+                    <div className="mf-badges">
+                      <StatusBadge
+                        tone={statusTone(salesOrderStatusTones, order.status)}
                       >
-                        {badge.text}
-                      </span>
-                    )}
-                    {!staff && order.einvoiceExported && (
-                      <span className="sales-einvoice-badge">
-                        Đã xuất HĐĐT
-                      </span>
-                    )}
+                        {salesStates[order.status]}
+                      </StatusBadge>
+                      {badge && (
+                        <StatusBadge tone={badge.tone}>{badge.text}</StatusBadge>
+                      )}
+                      {!staff && order.einvoiceExported && (
+                        <StatusBadge tone="info">Đã xuất HĐĐT</StatusBadge>
+                      )}
+                    </div>
                   </td>
                   <td>
                     <div className="mf-row-actions">
@@ -406,7 +407,7 @@ export function SalesOrderListPage({
               })}
               {!matches.length && (
                 <tr>
-                  <td colSpan={scope.owner ? 7 : 6} className="stock-empty">
+                  <td colSpan={scope.owner ? 7 : 6} className="mf-table-empty">
                     Chưa có dữ liệu đơn bán để hiển thị.
                   </td>
                 </tr>
@@ -427,8 +428,8 @@ export function SalesOrderListPage({
             })
           }
         />
-      </InventoryPanel>
-    </Shell>
+      </ListCard>
+    </ListPage>
   )
 }
 type Product = SalesProduct
@@ -1810,265 +1811,260 @@ export function UnmetDemandPage() {
     !(p.get('from') && p.get('to') && p.get('from')! > p.get('to')!),
   )
   return (
-    <Shell>
-      <div
+    <ListPage>
+      <ListCard
+        title="Nhu cầu theo cửa hàng"
         className={'sales-unmet' + (scope.owner ? ' sales-unmet-owner' : '')}
       >
-        <InventoryPanel title="Nhu cầu theo cửa hàng">
-          <div className="stock-filters sales-unmet-filters">
-            <WarehouseFilter
-              owner={scope.owner}
-              stores={scope.stores}
-              value={scope.storeId}
-              onChange={(storeId) => scope.filter({ storeId })}
+        <SegmentTabs
+          label="Trạng thái đơn chờ"
+          value={tab}
+          tabs={waitingTabs}
+          onChange={(value) => scope.filter({ state: value })}
+        />
+        <FilterBar>
+          <StoreFilter
+            owner={scope.owner}
+            stores={scope.stores}
+            value={scope.storeId}
+            onChange={(storeId) => scope.filter({ storeId })}
+          />
+          <FilterField label="Tìm phụ tùng, khách hàng" grow>
+            <input
+              {...search}
+              placeholder="Tên phụ tùng, SKU hoặc khách hàng…"
             />
-            <label>
-              Tìm phụ tùng, khách hàng
-              <input
-                {...search}
-                placeholder="Tên phụ tùng, SKU hoặc khách hàng…"
-              />
-            </label>
-            <div className="stock-filter sales-unmet-choice">
-              <span>Phụ tùng</span>
-              <SearchableFilter
-                label="Phụ tùng"
-                searchPlaceholder="Tên hoặc SKU…"
-                value={p.get('productId') ?? ''}
-                options={[
-                  ...(!productSearch.trim()
-                    ? [{ value: '', label: 'Mọi phụ tùng' }]
-                    : []),
-                  ...productOptions.map((item) => ({
-                    value: String(item.id),
-                    label: item.sku + ' · ' + item.partName,
-                  })),
-                ]}
-                loading={products.loading}
-                error={products.error}
-                onSearch={(query) => setProductSearch(query ?? '')}
-                onChange={(productId) => scope.filter({ productId })}
-              />
-            </div>
-            <div className="stock-filter sales-unmet-choice">
-              <span>Khách hàng</span>
-              <SearchableFilter
-                label="Khách hàng"
-                searchPlaceholder="Tên hoặc số điện thoại…"
-                value={p.get('customerId') ?? ''}
-                options={[
-                  ...(!customerSearch.trim()
-                    ? [{ value: '', label: 'Mọi khách hàng' }]
-                    : []),
-                  ...customerOptions.map((item) => ({
-                    value: String(item.id),
-                    label: item.customerName,
-                  })),
-                ]}
-                loading={customers.loading}
-                error={customers.error}
-                onSearch={(query) => setCustomerSearch(query ?? '')}
-                onChange={(customerId) => scope.filter({ customerId })}
-              />
-            </div>
-            <label>
-              Từ ngày
-              <input
-                type="date"
-                value={p.get('from') ?? ''}
-                max={p.get('to') ?? undefined}
-                onChange={(e) => scope.filter({ from: e.target.value })}
-              />
-            </label>
-            <label>
-              Đến ngày
-              <input
-                type="date"
-                value={p.get('to') ?? ''}
-                min={p.get('from') ?? undefined}
-                onChange={(e) => scope.filter({ to: e.target.value })}
-              />
-            </label>
-          </div>
-          <InventoryNotice
-            loading={data.loading}
-            error={
-              data.error ??
-              scope.storesError ??
-              selectedProduct.error ??
-              selectedCustomer.error ??
-              products.error ??
-              customers.error ??
-              (p.get('from') && p.get('to') && p.get('from')! > p.get('to')!
-                ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
-                : undefined)
-            }
-          />
-          <SegmentTabs
-            className="sales-unmet-tabs"
-            label="Trạng thái đơn chờ"
-            tabs={waitingTabs}
-            value={tab}
-            onChange={(value) => scope.filter({ state: value })}
-          />
-          <p className="sales-unmet-description">
-            Chỉ gồm đơn khách đồng ý chờ hàng. Hàng về được chia cho đơn chờ
-            theo thứ tự tạo đơn, đơn cũ trước; đơn đủ hàng cho mọi dòng hiện
-            "Đã đủ hàng". Đơn đã lấy hàng và đã hủy mặc định 30 ngày gần nhất.
-          </p>
-          <div className="stock-table-scroll">
-            <table className="stock-table">
-              <thead>
-                <tr>
-                  <th>Đơn chờ</th>
-                  {scope.owner && <th>Cửa hàng</th>}
-                  <th>Khách hàng</th>
-                  <th>Phụ tùng</th>
-                  <th>Khách cần</th>
-                  {active && <th>Lấy được ngay</th>}
-                  <th>Ngày dự kiến có hàng</th>
-                  <th>{tab === 'CANCELLED' ? 'Ngày hủy' : 'Ngày tạo'}</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.data?.items.map((row) => (
-                  <tr
-                    key={row.orderId + '-' + row.lineId}
-                    className={row.orderReady ? 'sales-unmet-ready' : undefined}
-                  >
-                    <td>
+          </FilterField>
+          <FilterField as="div" label="Phụ tùng" className="sales-unmet-choice">
+            <SearchableFilter
+              label="Phụ tùng"
+              searchPlaceholder="Tên hoặc SKU…"
+              value={p.get('productId') ?? ''}
+              options={[
+                ...(!productSearch.trim()
+                  ? [{ value: '', label: 'Mọi phụ tùng' }]
+                  : []),
+                ...productOptions.map((item) => ({
+                  value: String(item.id),
+                  label: item.sku + ' · ' + item.partName,
+                })),
+              ]}
+              loading={products.loading}
+              error={products.error}
+              onSearch={(query) => setProductSearch(query ?? '')}
+              onChange={(productId) => scope.filter({ productId })}
+            />
+          </FilterField>
+          <FilterField as="div" label="Khách hàng" className="sales-unmet-choice">
+            <SearchableFilter
+              label="Khách hàng"
+              searchPlaceholder="Tên hoặc số điện thoại…"
+              value={p.get('customerId') ?? ''}
+              options={[
+                ...(!customerSearch.trim()
+                  ? [{ value: '', label: 'Mọi khách hàng' }]
+                  : []),
+                ...customerOptions.map((item) => ({
+                  value: String(item.id),
+                  label: item.customerName,
+                })),
+              ]}
+              loading={customers.loading}
+              error={customers.error}
+              onSearch={(query) => setCustomerSearch(query ?? '')}
+              onChange={(customerId) => scope.filter({ customerId })}
+            />
+          </FilterField>
+          <FilterField label="Từ ngày">
+            <input
+              type="date"
+              value={p.get('from') ?? ''}
+              max={p.get('to') ?? undefined}
+              onChange={(e) => scope.filter({ from: e.target.value })}
+            />
+          </FilterField>
+          <FilterField label="Đến ngày">
+            <input
+              type="date"
+              value={p.get('to') ?? ''}
+              min={p.get('from') ?? undefined}
+              onChange={(e) => scope.filter({ to: e.target.value })}
+            />
+          </FilterField>
+        </FilterBar>
+        <InventoryNotice
+          loading={data.loading}
+          error={
+            data.error ??
+            scope.storesError ??
+            selectedProduct.error ??
+            selectedCustomer.error ??
+            products.error ??
+            customers.error ??
+            (p.get('from') && p.get('to') && p.get('from')! > p.get('to')!
+              ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.'
+              : undefined)
+          }
+        />
+        <p className="sales-unmet-description">
+          Chỉ gồm đơn khách đồng ý chờ hàng. Hàng về được chia cho đơn chờ
+          theo thứ tự tạo đơn, đơn cũ trước; đơn đủ hàng cho mọi dòng hiện
+          "Đã đủ hàng". Đơn đã lấy hàng và đã hủy mặc định 30 ngày gần nhất.
+        </p>
+        <div className="mf-table-scroll">
+          <table className="mf-table">
+            <thead>
+              <tr>
+                <th>Đơn chờ</th>
+                {scope.owner && <th>Cửa hàng</th>}
+                <th>Khách hàng</th>
+                <th>Phụ tùng</th>
+                <th className="mf-num">Khách cần</th>
+                {active && <th className="mf-num">Lấy được ngay</th>}
+                <th>Ngày dự kiến có hàng</th>
+                <th>{tab === 'CANCELLED' ? 'Ngày hủy' : 'Ngày tạo'}</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.data?.items.map((row) => (
+                <tr
+                  key={row.orderId + '-' + row.lineId}
+                  className={row.orderReady ? 'sales-unmet-ready' : undefined}
+                >
+                  <td>
+                    <div className="mf-badges">
                       <Link to={'/sales-orders/' + row.orderId}>
                         SO-{row.orderId}
                       </Link>
-                      <span
-                        className={'sales-status sales-unmet-state-' + row.state}
+                      <StatusBadge
+                        tone={statusTone(unmetDemandStateTones, row.state)}
                       >
                         {waitingStateLabels[row.state]}
-                      </span>
-                    </td>
-                    {scope.owner && <td>{row.storeName}</td>}
-                    <td>
-                      {row.customerName ?? 'Khách lẻ'}
-                      {row.customerPhone && (
-                        <small>
-                          <a href={'tel:' + row.customerPhone}>
-                            {row.customerPhone}
-                          </a>
-                        </small>
+                      </StatusBadge>
+                    </div>
+                  </td>
+                  {scope.owner && <td>{row.storeName}</td>}
+                  <td>
+                    {row.customerName ?? 'Khách lẻ'}
+                    {row.customerPhone && (
+                      <small>
+                        <a href={'tel:' + row.customerPhone}>
+                          {row.customerPhone}
+                        </a>
+                      </small>
+                    )}
+                  </td>
+                  <td>
+                    {row.partName}
+                    <small>{row.sku}</small>
+                  </td>
+                  <td className="mf-num">
+                    <strong>{row.requestedQty}</strong>{' '}
+                    <span className="sales-unmet-unit">{row.baseUnit}</span>
+                  </td>
+                  {active && (
+                    <td className="mf-num">
+                      {row.readyQty}
+                      {row.readyQty < row.requestedQty && (
+                        <small>còn bán được {row.sellableQty}</small>
                       )}
                     </td>
-                    <td>
-                      {row.partName}
-                      <small>{row.sku}</small>
-                    </td>
-                    <td>
-                      <strong>{row.requestedQty}</strong>{' '}
-                      <span className="sales-unmet-unit">{row.baseUnit}</span>
-                    </td>
-                    {active && (
-                      <td>
-                        {row.readyQty}
-                        {row.readyQty < row.requestedQty && (
-                          <small>còn bán được {row.sellableQty}</small>
-                        )}
-                      </td>
-                    )}
-                    <td className={row.overdue ? 'sales-expected-overdue' : undefined}>
-                      {row.expectedReadyDate ? viewDate(row.expectedReadyDate) : '—'}
-                      {row.overdue && <small>Quá hạn</small>}
-                    </td>
-                    <td>{dateTime(row.occurredAt)}</td>
-                    <td>
-                      <div className="mf-row-actions sales-unmet-actions">
-                        {active && row.readyQty > 0 && (
-                          <button
-                            type="button"
-                            className="mf-btn mf-btn--sm mf-btn--primary"
-                            onClick={async () => {
-                              // Review 25/11 (R-08): lấy đủ dòng của đơn (có thể nằm ở trang khác), lỗi thì dùng trang đang xem.
-                              let items = (data.data?.items ?? []).filter(
-                                (item) => item.orderId === row.orderId,
+                  )}
+                  <td className={row.overdue ? 'sales-expected-overdue' : undefined}>
+                    {row.expectedReadyDate ? viewDate(row.expectedReadyDate) : '—'}
+                    {row.overdue && <small>Quá hạn</small>}
+                  </td>
+                  <td>{dateTime(row.occurredAt)}</td>
+                  <td>
+                    <div className="mf-row-actions sales-unmet-actions">
+                      {active && row.readyQty > 0 && (
+                        <button
+                          type="button"
+                          className="mf-btn mf-btn--sm mf-btn--primary"
+                          onClick={async () => {
+                            // Review 25/11 (R-08): lấy đủ dòng của đơn (có thể nằm ở trang khác), lỗi thì dùng trang đang xem.
+                            let items = (data.data?.items ?? []).filter(
+                              (item) => item.orderId === row.orderId,
+                            )
+                            try {
+                              const { data: all } = await axiosClient.get<Page<UnmetRow>>(
+                                '/unmet-demand',
+                                { params: { orderId: row.orderId, size: 100 } },
                               )
-                              try {
-                                const { data: all } = await axiosClient.get<Page<UnmetRow>>(
-                                  '/unmet-demand',
-                                  { params: { orderId: row.orderId, size: 100 } },
-                                )
-                                if (all.items.length) items = all.items
-                              } catch {
-                                // giữ số của trang đang xem
-                              }
-                              navigate(
-                                '/sales-orders/' + row.orderId + '?action=release',
-                                {
-                                  state: {
-                                    releaseQty: Object.fromEntries(
-                                      items.map((item) => [item.productId, item.readyQty]),
-                                    ),
-                                  },
+                              if (all.items.length) items = all.items
+                            } catch {
+                              // giữ số của trang đang xem
+                            }
+                            navigate(
+                              '/sales-orders/' + row.orderId + '?action=release',
+                              {
+                                state: {
+                                  releaseQty: Object.fromEntries(
+                                    items.map((item) => [item.productId, item.readyQty]),
+                                  ),
                                 },
-                              )
-                            }}
-                          >
-                            {row.orderReady ? 'Chuyển sang soạn' : 'Soạn phần có hàng'}
-                          </button>
-                        )}
-                        {active && !row.orderReady && (
-                          <button
-                            type="button"
-                            className="mf-btn mf-btn--sm mf-btn--secondary"
-                            onClick={() => setReplenishment(row)}
-                          >
-                            Yêu cầu bổ sung
-                          </button>
-                        )}
-                        {!active && (
-                          <Link
-                            className="mf-btn mf-btn--sm mf-btn--secondary"
-                            to={'/sales-orders/' + row.orderId}
-                          >
-                            Xem đơn
-                          </Link>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {data.data && !data.data.items.length && (
-                  <tr>
-                    <td
-                      colSpan={(scope.owner ? 8 : 7) + (active ? 1 : 0)}
-                      className="stock-empty"
-                    >
-                      Không có đơn chờ phù hợp.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            total={data.data?.totalItems ?? 0}
-            page={page}
-            size={20}
-            loading={data.loading}
-            onPage={(page) =>
-              scope.setParams((previous) => {
-                const next = new URLSearchParams(previous)
-                next.set('page', String(page))
-                return next
-              })
-            }
-          />
-        </InventoryPanel>
-      </div>
+                              },
+                            )
+                          }}
+                        >
+                          {row.orderReady ? 'Chuyển sang soạn' : 'Soạn phần có hàng'}
+                        </button>
+                      )}
+                      {active && !row.orderReady && (
+                        <button
+                          type="button"
+                          className="mf-btn mf-btn--sm mf-btn--secondary"
+                          onClick={() => setReplenishment(row)}
+                        >
+                          Yêu cầu bổ sung
+                        </button>
+                      )}
+                      {!active && (
+                        <Link
+                          className="mf-btn mf-btn--sm mf-btn--secondary"
+                          to={'/sales-orders/' + row.orderId}
+                        >
+                          Xem đơn
+                        </Link>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {data.data && !data.data.items.length && (
+                <tr>
+                  <td
+                    colSpan={(scope.owner ? 8 : 7) + (active ? 1 : 0)}
+                    className="mf-table-empty"
+                  >
+                    Không có đơn chờ phù hợp.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Pagination
+          total={data.data?.totalItems ?? 0}
+          page={page}
+          size={20}
+          loading={data.loading}
+          onPage={(page) =>
+            scope.setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.set('page', String(page))
+              return next
+            })
+          }
+        />
+      </ListCard>
       {replenishment && (
         <DemandReplenishment
           row={replenishment}
           onClose={() => setReplenishment(undefined)}
         />
       )}
-    </Shell>
+    </ListPage>
   )
 }

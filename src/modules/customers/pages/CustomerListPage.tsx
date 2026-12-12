@@ -8,12 +8,20 @@ import EmptyState from '../../../shared/ui/EmptyState'
 import { formatMoney } from '../../../shared/utils/format'
 import { Link } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
-import Icon from '../../../shared/ui/Icon'
 import CustomerForm from '../components/CustomerForm'
 import type { Customer } from '../types'
 import { apiMessage } from '../../suppliers/supplierService'
 import { CreditDialog } from '../../receivables/DebtDialog'
 import { creditStatusLabels } from '../../../shared/labels/status'
+import { customerCreditTones, statusTone } from '../../../shared/labels/statusTones'
+import {
+  FilterBar,
+  FilterField,
+  ListCard,
+  ListPage,
+  Pagination,
+  StatusBadge,
+} from '../../../shared/ui/list'
 import '../customer-list.css'
 type Row = Customer & { totalDebt: number; debtAtOwnStore: number | null }
 const credit = creditStatusLabels
@@ -76,25 +84,27 @@ export default function CustomerListPage({
   }, [q, creditOnly, debt, page, revision])
   const visible = rows
   return (
-    <main className="dashboard-content branch-customers">
-      <section className="branch-customers-panel">
-        <header>
-          <h2>
+    <ListPage className="branch-customers">
+      <ListCard
+        title={
+          <>
             Danh sách khách hàng{' '}
             <span title={scopeLabel} aria-label={scopeLabel}>
               ⓘ
             </span>
-          </h2>
+          </>
+        }
+        actions={
           <button
-            className="branch-customer-primary"
+            className="mf-btn mf-btn--primary"
             onClick={() => setEditing(null)}
           >
             ＋ Thêm khách hàng
           </button>
-        </header>
-        <div className="branch-customers-toolbar">
-          <label className="branch-customers-search">
-            <Icon name="search" />
+        }
+      >
+        <FilterBar>
+          <FilterField label="Tìm khách hàng" grow>
             <input
               aria-label="Tìm khách hàng"
               placeholder="Tìm tên, số điện thoại hoặc mã khách"
@@ -104,8 +114,8 @@ export default function CustomerListPage({
                 setPage(0)
               }}
             />
-          </label>
-          <label className="branch-customers-debt">
+          </FilterField>
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={creditOnly}
@@ -116,7 +126,7 @@ export default function CustomerListPage({
             />
             Chỉ khách được mua chịu
           </label>
-          <label className="branch-customers-debt">
+          <label className="mf-filter-check">
             <input
               type="checkbox"
               checked={debt}
@@ -128,7 +138,7 @@ export default function CustomerListPage({
             />
             Chỉ khách đang nợ
           </label>
-        </div>
+        </FilterBar>
         {error ? (
           <p role="alert" className="branch-customers-message">
             {error}{' '}
@@ -140,8 +150,8 @@ export default function CustomerListPage({
           </p>
         ) : (
           <>
-            <div className="branch-customers-table">
-              <table>
+            <div className="mf-table-scroll">
+              <table className="mf-table">
                 <thead>
                   <tr>
                     <th>Khách hàng</th>
@@ -161,13 +171,14 @@ export default function CustomerListPage({
                       </td>
                       <td className="mf-nowrap">{row.phone || '—'}</td>
                       <td>
-                        <span
-                          className={
-                            'branch-credit ' + row.creditStatus.toLowerCase()
-                          }
+                        <StatusBadge
+                          tone={statusTone(
+                            customerCreditTones,
+                            row.creditStatus,
+                          )}
                         >
                           {credit[row.creditStatus] || row.creditStatus}
-                        </span>
+                        </StatusBadge>
                       </td>
                       <td
                         className={
@@ -225,25 +236,16 @@ export default function CustomerListPage({
                 />
               )}
             </div>
-            {totalItems > 20 && (
-              <footer>
-                <button disabled={!page} onClick={() => setPage((x) => x - 1)}>
-                  Trang trước
-                </button>
-                <span>
-                  Trang {page + 1} / {Math.max(1, Math.ceil(totalItems / 20))}
-                </span>
-                <button
-                  disabled={(page + 1) * 20 >= totalItems}
-                  onClick={() => setPage((x) => x + 1)}
-                >
-                  Trang sau
-                </button>
-              </footer>
-            )}
+            <Pagination
+              total={totalItems}
+              page={page}
+              size={20}
+              loading={loading}
+              onPage={setPage}
+            />
           </>
         )}
-      </section>
+      </ListCard>
       {creditCustomer && (
         <CreditDialog
           action={
@@ -272,6 +274,6 @@ export default function CustomerListPage({
           }}
         />
       )}
-    </main>
+    </ListPage>
   )
 }

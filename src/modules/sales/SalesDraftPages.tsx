@@ -17,11 +17,13 @@ import {
   useInventoryData,
   type useInventoryScope,
 } from '../inventory/api'
+import { InventoryNotice } from '../inventory/components'
 import {
-  InventoryNotice,
+  FilterBar,
+  FilterField,
   Pagination,
-  WarehouseFilter,
-} from '../inventory/components'
+  StoreFilter,
+} from '../../shared/ui/list'
 import { dateTime, money } from '../inventory/presentation'
 import type { Page } from '../inventory/types'
 import type { Customer } from '../customers/types'
@@ -79,21 +81,20 @@ export function SalesDraftTab({
 
   return (
     <>
-      <div className="stock-filters">
-        <WarehouseFilter
+      <FilterBar>
+        <StoreFilter
           owner={scope.owner}
           stores={scope.stores}
           value={scope.storeId}
           onChange={(storeId) => scope.filter({ storeId })}
         />
-        <label>
-          Tìm đơn nháp
+        <FilterField label="Tìm đơn nháp" grow>
           <input
             {...search}
             placeholder="Mã đơn, tên hoặc số điện thoại khách…"
           />
-        </label>
-      </div>
+        </FilterField>
+      </FilterBar>
       <p className="sales-unmet-description">
         Nháp chỉ có ở tab này, chỉ bạn thấy và chưa giao việc lấy hàng. Mở nháp
         rồi bấm "Tạo đơn" để chốt thành đơn bán.
@@ -113,8 +114,8 @@ export function SalesDraftTab({
         error={data.error}
         onRetry={data.retry}
       />
-      <div className="stock-table-scroll">
-        <table className="stock-table">
+      <div className="mf-table-scroll">
+        <table className="mf-table">
           <thead>
             <tr>
               <th>Mã nháp</th>
@@ -156,7 +157,7 @@ export function SalesDraftTab({
             ))}
             {data.data && !data.data.items.length && (
               <tr>
-                <td colSpan={columns} className="stock-empty">
+                <td colSpan={columns} className="mf-table-empty">
                   Chưa có đơn nháp nào. Khi tạo đơn bán, bấm "Lưu nháp" để lưu
                   lại làm tiếp sau.
                 </td>

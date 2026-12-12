@@ -40,13 +40,6 @@
 .sales-workspace .stock-table input {
   width: 110px;
 }
-.sales-primary {
-  display: inline-block;
-  background: #465fff;
-  color: white !important;
-  padding: 10px 16px;
-  border-radius: 8px;
-}
 .sales-footer {
   position: sticky;
   bottom: 0;
@@ -64,27 +57,6 @@
   font-size: 13px;
   color: #667085;
   flex: 1;
-}
-.sales-deposit-badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sales-deposit-badge.tone-info {
-  background: color-mix(in srgb, var(--mf-primary) 12%, white);
-  color: var(--mf-primary);
-}
-.sales-deposit-badge.tone-danger {
-  background: color-mix(in srgb, var(--mf-danger) 12%, white);
-  color: var(--mf-danger);
-}
-.sales-deposit-badge.tone-muted {
-  background: #f2f4f7;
-  color: var(--mf-muted);
 }
 .sales-einvoice-badge {
   display: inline-block;
@@ -248,10 +220,6 @@
 @media (max-width: 640px) {
   .sales-workspace {
     gap: 16px;
-  }
-  .sales-workspace .stock-filters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
   }
   .sales-footer {
     position: static;
@@ -1012,54 +980,8 @@
     text-align: left;
   }
 }
-.sales-workspace:has(.sales-unmet) {
-  max-width: none;
-  margin-inline: auto;
-  gap: 20px;
-  padding-top: 4px;
-}
-.sales-workspace:has(.sales-unmet) > .stock-heading small {
-  display: none;
-}
-.sales-workspace:has(.sales-unmet) > .stock-heading h1 {
-  font-size: 22px;
-}
 .sales-unmet {
   min-width: 0;
-}
-.sales-unmet > .stock-panel {
-  margin: 0;
-}
-.sales-unmet .stock-panel-heading {
-  padding: 18px 20px;
-}
-.sales-unmet .stock-panel-heading h2 {
-  font-size: 16px;
-  font-weight: 600;
-}
-.sales-unmet .sales-unmet-filters {
-  display: grid;
-  grid-template-columns:
-    minmax(160px, 1.3fr) minmax(180px, 1.5fr) minmax(160px, 1.2fr)
-    minmax(130px, 1fr) minmax(130px, 1fr);
-  gap: 12px;
-  padding: 20px;
-  margin: 0;
-  align-items: end;
-}
-.sales-unmet-owner .sales-unmet-filters {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.sales-unmet-filters label {
-  min-width: 0;
-  font-size: 13px;
-}
-.sales-unmet-filters input,
-.sales-unmet-filters select {
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  font-size: 13px;
 }
 .sales-unmet-description {
   padding: 0 20px 18px;
@@ -1067,35 +989,6 @@
   font-size: 13px;
   color: #667085;
   line-height: 1.6;
-}
-.sales-unmet .stock-table {
-  min-width: 960px;
-  width: 100%;
-}
-.sales-unmet .stock-table th {
-  font-size: 12px;
-  font-weight: 500;
-  padding: 13px 16px;
-  white-space: nowrap;
-}
-.sales-unmet .stock-table td {
-  padding: 16px;
-  font-size: 13px;
-  vertical-align: middle;
-}
-.sales-unmet .stock-table td:nth-last-child(3),
-.sales-unmet .stock-table td:nth-last-child(4) {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.sales-unmet .stock-table th:nth-last-child(3),
-.sales-unmet .stock-table th:nth-last-child(4) {
-  text-align: right;
-}
-.sales-unmet .stock-table small {
-  font-size: 11px;
-  margin-top: 5px;
 }
 .sales-unmet-unit {
   color: #667085;
@@ -1110,35 +1003,9 @@
 .sales-unmet .stock-notice {
   margin: 0 20px 12px;
 }
-@media (max-width: 1050px) {
-  .sales-unmet .sales-unmet-filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .sales-unmet .sales-unmet-filters > label:first-child {
-    grid-column: span 2;
-  }
-}
 @media (max-width: 640px) {
-  .sales-unmet .sales-unmet-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 16px;
-  }
-  .sales-unmet .sales-unmet-filters > label:first-child {
-    grid-column: 1/-1;
-  }
   .sales-unmet-description {
     padding: 0 16px 16px;
-  }
-  .sales-workspace:has(.sales-unmet) > .stock-heading-actions {
-    font-size: 12px;
-  }
-}
-@media (max-width: 380px) {
-  .sales-unmet .sales-unmet-filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sales-unmet .sales-unmet-filters > label:first-child {
-    grid-column: auto;
   }
 }
 /* Dialogs are portals, so they need their own form styles outside sales-workspace. */
@@ -1749,13 +1616,6 @@
   .sales-demand-dialog footer button:last-child {
     flex: 1;
   }
-}
-.sales-list-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 14px;
 }
 
 /* ==========================================================================
@@ -2555,29 +2415,6 @@
 }
 
 /* GVHD 24/11: màn Đơn chưa đáp ứng đủ theo 4 trạng thái đơn chờ; ngày dự kiến quá hạn tô đỏ. */
-.sales-unmet-tabs {
-  margin: 4px 0 10px;
-}
-.sales-unmet .sales-status {
-  display: inline-block;
-  margin-left: 6px;
-}
-.sales-unmet-state-READY {
-  background: #ecfdf3;
-  color: #067647;
-}
-.sales-unmet-state-WAITING {
-  background: #fffaeb;
-  color: #b54708;
-}
-.sales-unmet-state-RELEASED {
-  background: #eff8ff;
-  color: #175cd3;
-}
-.sales-unmet-state-CANCELLED {
-  background: #f2f4f7;
-  color: #475467;
-}
 .sales-unmet-ready td {
   background: #f6fef9;
 }
