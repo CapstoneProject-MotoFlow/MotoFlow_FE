@@ -40,6 +40,7 @@ import {
   markTouched,
   moveNoticeShown,
   normalizeTaxCode,
+  switchTaxCode,
   reasonFieldLabel,
   saveResultMessage,
   typeChangeNotice,
@@ -202,6 +203,10 @@ function EInvoiceEditor({
     phone: data.buyer.phone ?? '',
     email: data.buyer.email ?? '',
   })
+  // MST cất tạm theo tab khi đổi tab (chỉ trong popup này): quay lại tab cũ thì điền lại.
+  const [taxCodeStash, setTaxCodeStash] = useState<
+    Partial<Record<EInvoiceTab, string>>
+  >({})
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   // dirty: ô đã được người dùng sửa; touched: ô đã sửa và đã rời. Chỉ focus/blur không tính là đã sửa.
@@ -245,9 +250,14 @@ function EInvoiceEditor({
     setFormError('')
   }
 
-  // Đổi tab giữ nguyên dữ liệu đã gõ; lỗi trả về từ tab trước không kẹt lại ở tab mới.
+  // Đổi tab giữ nguyên dữ liệu đã gõ, trừ MST không hợp tab mới (cất lại, quay lại thì điền lại);
+  // lỗi trả về từ tab trước không kẹt lại ở tab mới.
   const switchTab = (next: EInvoiceTab) => {
     if (busy || done || next === tab) return
+    const moved = switchTaxCode(tab, next, buyer.taxCode, taxCodeStash)
+    if (moved.taxCode !== buyer.taxCode)
+      setBuyer((current) => ({ ...current, taxCode: moved.taxCode }))
+    setTaxCodeStash(moved.stash)
     setTab(next)
     setServerErrors({})
     setFormError('')

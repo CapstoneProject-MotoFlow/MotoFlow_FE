@@ -188,6 +188,102 @@ export function defaultTab(data: {
 }
 
 /**
+ * taxCodeFits: MST đang có dùng được ở tab này không. Có MST: 10 số hoặc 10-3 (13 số tự chèn "-").
+ * Cá nhân: 12 số định danh hoặc 10 số MST cá nhân. Trống thì hợp với cả hai tab.
+ */
+export function taxCodeFits(tab: EInvoiceTab, value: string) {
+  const text = tab === 'COMPANY' ? normalizeTaxCode(value) : value.trim()
+  if (!text) return true
+  return tab === 'COMPANY'
+    ? companyTaxCodePattern.test(text)
+    : individualTaxCodePattern.test(text)
+}
+
+/**
+ * switchTaxCode: ô MST khi đổi tab. MST không hợp với tab mới được cất lại cho tab cũ và ô để trống; quay
+ * lại tab cũ thì điền lại. MST hợp cả hai tab (10 số) giữ nguyên. Chỉ giữ trong state của popup, không lưu đi đâu.
+ */
+export function switchTaxCode(
+  from: EInvoiceTab,
+  to: EInvoiceTab,
+  taxCode: string,
+  stash: Partial<Record<EInvoiceTab, string>>,
+): { taxCode: string; stash: Partial<Record<EInvoiceTab, string>> } {
+  if (from === to) return { taxCode, stash }
+  const kept = { ...stash }
+  if (taxCodeFits(to, taxCode)) {
+    // Ô trống mà tab mới có MST cất từ trước: điền lại.
+    if (!taxCode.trim() && kept[to]) {
+      const back = kept[to] ?? ''
+      delete kept[to]
+      return { taxCode: back, stash: kept }
+    }
+    delete kept[to]
+    return { taxCode, stash: kept }
+  }
+  kept[from] = taxCode
+  const back = kept[to] ?? ''
+  delete kept[to]
+  return { taxCode: back, stash: kept }
+}
+
+/**
+ * einvoiceHistoryLabel: nhãn lịch sử của một lần xuất HĐĐT, theo loại người mua của lần này và lần xuất riêng
+ * hoặc gom đợt ngay trước đó. Đổi giữa có MST và cá nhân: "Xuất lại HĐĐT (đổi sang ...)". Đơn đã gom vào file
+ * khách lẻ rồi xuất riêng: "Xuất riêng HĐĐT (...)". Bản ghi cũ không có loại người mua: giữ nhãn mặc định.
+ */
+export function einvoiceHistoryLabel(
+  event: { text: string; buyerType?: string | null },
+  previous: string | null,
+): string | null {
+  const type = event.buyerType ?? null
+  const kind =
+    type === 'INDIVIDUAL' ? 'cá nhân' : type === 'COMPANY' ? 'có MST' : null
+  if (event.text === 'EINVOICE_EXPORTED')
+    return type === 'INDIVIDUAL' ? 'Xuất HĐĐT (cá nhân)' : null
+  if (event.text !== 'EINVOICE_REEXPORTED' || !kind) return null
+  if (previous === 'CONSUMER') return 'Xuất riêng HĐĐT (' + kind + ')'
+  if (previous && previous !== type)
+    return 'Xuất lại HĐĐT (đổi sang ' + kind + ')'
+  return null
+}
+
+/**
+ * einvoiceHistoryLabels: nhãn của từng bước lịch sử (cùng thứ tự với events, null là dùng nhãn mặc định).
+ * events từ BE xếp mới nhất trước; loại trước đó lấy từ bước xuất gần nhất cũ hơn (gom đợt là CONSUMER).
+ */
+export function einvoiceHistoryLabels(
+  events: ReadonlyArray<{
+    text: string
+    at: string
+    buyerType?: string | null
+  }>,
+): (string | null)[] {
+  const order = events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) =>
+      a.event.at < b.event.at
+        ? -1
+        : a.event.at > b.event.at
+          ? 1
+          : b.index - a.index,
+    )
+  const labels: (string | null)[] = events.map(() => null)
+  let previous: string | null = null
+  for (const { event, index } of order) {
+    labels[index] = einvoiceHistoryLabel(event, previous)
+    if (event.text === 'EINVOICE_BATCHED') previous = 'CONSUMER'
+    else if (
+      (event.text === 'EINVOICE_EXPORTED' ||
+        event.text === 'EINVOICE_REEXPORTED') &&
+      event.buyerType
+    )
+      previous = event.buyerType
+  }
+  return labels
+}
+
+/**
  * typeChangeNotice: nhắc khi đơn đã xuất đổi loại người mua (COMPANY <-> INDIVIDUAL). Cùng loại thì ''.
  */
 export function typeChangeNotice(from: EInvoiceTab, to: EInvoiceTab) {

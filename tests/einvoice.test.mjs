@@ -27,6 +27,9 @@ const {
   defaultTab,
   typeChangeNotice,
   einvoiceTabLabels,
+  taxCodeFits,
+  switchTaxCode,
+  einvoiceHistoryLabels,
 } = await server.ssrLoadModule('/src/modules/sales/einvoiceBuyer.ts')
 const { orderFromDto } = await server.ssrLoadModule(
   '/src/modules/sales/salesApi.ts',
@@ -847,4 +850,106 @@ test('re-export header names a change of buyer type', () => {
     { causes: ['TYPE_CHANGED'], changedFields: [] },
   )
   assert.equal(rows[0][0], 'Xuất lại lần 2: đã đổi loại người mua')
+})
+
+test('a tax code fits a tab: company 10 or 10-3 digits, person 12 or 10 digits, empty fits both', () => {
+  assert.equal(taxCodeFits('COMPANY', '0123456789'), true)
+  assert.equal(taxCodeFits('COMPANY', '0123456789-001'), true)
+  assert.equal(taxCodeFits('COMPANY', '0123456789001'), true)
+  assert.equal(taxCodeFits('COMPANY', '001203004567'), false)
+  assert.equal(taxCodeFits('INDIVIDUAL', '001203004567'), true)
+  assert.equal(taxCodeFits('INDIVIDUAL', '0123456789'), true)
+  assert.equal(taxCodeFits('INDIVIDUAL', '0123456789-001'), false)
+  assert.equal(taxCodeFits('INDIVIDUAL', ' '), true)
+})
+
+test('switching tabs stashes a tax code the new tab cannot take and brings it back', () => {
+  // 10-3 digits -> Cá nhân: the box is empty, no error before typing; back -> filled again.
+  let step = switchTaxCode('COMPANY', 'INDIVIDUAL', '0123456789-001', {})
+  assert.deepEqual(step, { taxCode: '', stash: { COMPANY: '0123456789-001' } })
+  step = switchTaxCode('INDIVIDUAL', 'COMPANY', step.taxCode, step.stash)
+  assert.deepEqual(step, { taxCode: '0123456789-001', stash: {} })
+  // 12-digit ID -> Có MST and back.
+  step = switchTaxCode('INDIVIDUAL', 'COMPANY', '001203004567', {})
+  assert.deepEqual(step, { taxCode: '', stash: { INDIVIDUAL: '001203004567' } })
+  step = switchTaxCode('COMPANY', 'INDIVIDUAL', '', step.stash)
+  assert.deepEqual(step, { taxCode: '001203004567', stash: {} })
+  // 10 digits fit both tabs: kept as is.
+  assert.deepEqual(switchTaxCode('COMPANY', 'INDIVIDUAL', '0123456789', {}), {
+    taxCode: '0123456789',
+    stash: {},
+  })
+  // Typed a new value on the other tab: what was typed wins, the stash for that tab is dropped.
+  step = switchTaxCode('COMPANY', 'INDIVIDUAL', '0123456789-001', {})
+  step = switchTaxCode('INDIVIDUAL', 'COMPANY', '0987654321', step.stash)
+  assert.deepEqual(step, { taxCode: '0987654321', stash: {} })
+})
+
+test('history labels a re-export that changes the buyer type or leaves the walk-in batch', () => {
+  // BE order: newest first.
+  const events = [
+    {
+      text: 'EINVOICE_REEXPORTED',
+      at: '2026-12-12T12:00:00',
+      buyerType: 'INDIVIDUAL',
+    },
+    {
+      text: 'EINVOICE_REEXPORTED',
+      at: '2026-12-12T11:00:00',
+      buyerType: 'COMPANY',
+    },
+    {
+      text: 'EINVOICE_REEXPORTED',
+      at: '2026-12-12T10:30:00',
+      buyerType: 'COMPANY',
+    },
+    { text: 'EINVOICE_BATCHED', at: '2026-12-12T10:00:00', buyerType: null },
+    { text: 'COMPLETED', at: '2026-12-12T09:00:00', buyerType: null },
+  ]
+  assert.deepEqual(einvoiceHistoryLabels(events), [
+    'Xuất lại HĐĐT (đổi sang cá nhân)',
+    null,
+    'Xuất riêng HĐĐT (có MST)',
+    null,
+    null,
+  ])
+  assert.deepEqual(
+    einvoiceHistoryLabels([
+      {
+        text: 'EINVOICE_REEXPORTED',
+        at: '2026-12-12T11:00:00',
+        buyerType: 'COMPANY',
+      },
+      {
+        text: 'EINVOICE_EXPORTED',
+        at: '2026-12-12T10:00:00',
+        buyerType: 'INDIVIDUAL',
+      },
+    ]),
+    ['Xuất lại HĐĐT (đổi sang có MST)', 'Xuất HĐĐT (cá nhân)'],
+  )
+  // A re-export of a walk-in order inside its batch has no buyer type: default label.
+  assert.deepEqual(
+    einvoiceHistoryLabels([
+      {
+        text: 'EINVOICE_REEXPORTED',
+        at: '2026-12-12T11:00:00',
+        buyerType: null,
+      },
+      { text: 'EINVOICE_BATCHED', at: '2026-12-12T10:00:00', buyerType: null },
+    ]),
+    [null, null],
+  )
+  // Records before 11/12 have no buyer type on the first export: nothing to compare, default label.
+  assert.deepEqual(
+    einvoiceHistoryLabels([
+      {
+        text: 'EINVOICE_REEXPORTED',
+        at: '2026-12-12T11:00:00',
+        buyerType: 'INDIVIDUAL',
+      },
+      { text: 'EINVOICE_EXPORTED', at: '2026-12-10T10:00:00', buyerType: null },
+    ]),
+    [null, null],
+  )
 })
