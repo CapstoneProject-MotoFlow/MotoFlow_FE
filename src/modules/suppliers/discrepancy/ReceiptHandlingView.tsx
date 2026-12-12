@@ -4,7 +4,6 @@ import axiosClient from '../../../shared/api/axiosClient'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import EmptyState from '../../../shared/ui/EmptyState'
 import { documentCode } from '../../../shared/utils/documentCode'
-import { formatDate } from '../../../shared/utils/format'
 import { decisionLine, receiptHandlingStatus } from '../discrepancyRules'
 import AcceptanceDialog, { type AcceptanceMode } from './AcceptanceDialog'
 import CaseActionDialog, { type CaseActionMode } from './CaseActionDialog'
@@ -184,12 +183,6 @@ export default function ReceiptHandlingView({ receiptId }: { receiptId: string }
             <div>
               <dt>Kho</dt>
               <dd>{first.storeName}</dd>
-            </div>
-          )}
-          {first?.deliveryDate && (
-            <div>
-              <dt>Giao ngày</dt>
-              <dd>{formatDate(first.deliveryDate)}</dd>
             </div>
           )}
         </dl>

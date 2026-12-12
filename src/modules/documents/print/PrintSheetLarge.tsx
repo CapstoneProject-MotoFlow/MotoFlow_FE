@@ -2,7 +2,11 @@ import { formatDateTime, formatMoney } from '../../../shared/utils/format'
 import { numberToVietnameseWords } from '../../../shared/utils/numberToVietnameseWords'
 import { Table } from '../DocumentUi'
 import type { DocumentPrint } from '../types'
-import { amountAfterDeposit, settlementRows } from './printLayout'
+import {
+  amountAfterDeposit,
+  businessLocationLabel,
+  settlementRows,
+} from './printLayout'
 
 /** Phiếu bán sỉ khổ A5, đủ thông tin thuế hai bên và chữ ký. */
 export default function PrintSheetLarge({ data }: { data: DocumentPrint }) {
@@ -20,6 +24,9 @@ export default function PrintSheetLarge({ data }: { data: DocumentPrint }) {
 
       <div className="print-block">
         <p>Đơn vị bán hàng: {data.store.name}</p>
+        {data.store.businessLocationCode && (
+          <p>{businessLocationLabel(data.store)}</p>
+        )}
         <p>Mã số thuế: {data.store.taxCode ?? ''}</p>
         <p>Địa chỉ: {data.store.address ?? ''}</p>
         <p>Điện thoại: {data.store.phone ?? ''}</p>

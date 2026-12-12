@@ -74,7 +74,6 @@ export type Case = {
   partName: string
   status: string
   openedAt?: string
-  deliveryDate?: string
   /** Số nhận được lúc nhập hàng. */
   shortQty: number
   wrongItemQty: number
