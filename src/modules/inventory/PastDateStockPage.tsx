@@ -48,6 +48,7 @@ export default function PastDateStockPage() {
   const date = scope.params.get('date') ?? yesterday()
   const page = Math.max(0, Number(scope.params.get('page')) || 0)
   const q = scope.params.get('q') ?? ''
+  const includeZero = scope.params.get('includeZero') === 'true'
   const categoryId = scope.params.get('categoryId') ?? ''
   const valid =
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -56,7 +57,7 @@ export default function PastDateStockPage() {
   const filters = { date, storeId, categoryId }
   const r = useInventoryData<History>(
     '/inventory/past-date-stock',
-    { ...filters, q, page, size: 20 },
+    { ...filters, q, page, size: 20, includeZero },
     0,
     valid,
   )
@@ -123,6 +124,14 @@ export default function PastDateStockPage() {
               onChange={(e) => scope.filter({ date: e.target.value })}
             />
           </FilterField>
+          <label className="mf-filter-check">
+            <input
+              type="checkbox"
+              checked={includeZero}
+              onChange={(e) => scope.filter({ includeZero: e.target.checked })}
+            />
+            Hiện cả mã tồn bằng 0
+          </label>
           <FilterField as="div" label="Tìm phụ tùng">
             <SearchableFilter
               label="Tìm phụ tùng"

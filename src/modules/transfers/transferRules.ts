@@ -20,6 +20,13 @@ export function transferQuantitiesValid(
 export function receiptAcceptsResult(status: string | undefined) {
   return status === 'AWAITING_INSPECTION' || status === 'AWAITING_RECOUNT'
 }
+/**
+ * T2 (Vinh 12/12): nhãn lệnh đang đối soát ở danh sách. hasDiscrepancy chỉ cho biết lệnh đã từng có sai lệch
+ * (kể cả khi đã xử lý xong), nên danh sách ghi "Có chênh lệch" thay vì "Đang xử lý chênh lệch".
+ */
+export function reconcilingLabel(hasDiscrepancy: boolean) {
+  return hasDiscrepancy ? 'Có chênh lệch' : 'Chờ đóng lệnh'
+}
 type Demand = {
   requestedQty: number
   plannedQty: number

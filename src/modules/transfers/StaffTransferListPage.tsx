@@ -15,6 +15,7 @@ import {
   transferStatusTones,
 } from '../../shared/labels/statusTones'
 import { states, type Transfer, type TransferRow } from './types'
+import { reconcilingLabel } from './transferRules'
 import { useReceivingTasks } from '../operations/useReceivingTasks'
 import { receivingCreatePath } from '../operations/receivingTaskModel'
 import { documentCode } from '../../shared/utils/documentCode'
@@ -123,8 +124,8 @@ function StaffRow({
       </td>
       <td>
         <StatusBadge tone={statusTone(transferStatusTones, row.status)}>
-          {row.status === 'RECONCILING' && !row.hasDiscrepancy
-            ? 'Chờ đóng lệnh'
+          {row.status === 'RECONCILING'
+            ? reconcilingLabel(row.hasDiscrepancy)
             : (states[row.status] ?? row.status)}
         </StatusBadge>
       </td>

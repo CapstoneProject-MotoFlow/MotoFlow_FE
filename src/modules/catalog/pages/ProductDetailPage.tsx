@@ -8,12 +8,14 @@ import { AvailabilityButton } from '../../inventory/StockDetails'
  */
 import { mapConcurrent } from '../../../shared/utils/mapConcurrent'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import { canEditCatalog } from '../../../shared/utils/roles'
 import axiosClient from '../../../shared/api/axiosClient'
 import { apiMessage } from '../../suppliers/supplierService'
 import ImageViewer from '../../../shared/ui/ImageViewer'
+import { StockSettingsDialog } from '../../inventory/SettingsDialogs'
+import type { Page, StockRow } from '../../inventory/types'
 import { damagedVariantBaseSku } from '../../../shared/utils/damagedVariant'
 import './product-detail.css'
 type Stock = {
@@ -94,6 +96,16 @@ export default function ProductDetailPage() {
   const [error, setError] = useState('')
   const [image, setImage] = useState(0)
   const [viewing, setViewing] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [settings, setSettings] = useState<{
+    row: StockRow
+    mode: 'location' | 'threshold'
+    areas: string[]
+  }>()
+  const [settingsError, setSettingsError] = useState('')
+  const navigate = useNavigate()
+  const manager = user?.role === 'BRANCH_MANAGER'
+  const movementsPath = '/inventory/movements?productId=' + id
   useEffect(() => {
     let active = true
     setData(null)
@@ -134,7 +146,29 @@ export default function ProductDetailPage() {
     return () => {
       active = false
     }
-  }, [id, owner])
+  }, [id, owner, revision])
+  // Kho của tài khoản (BM) hoặc kho được chọn (Owner): tải đúng một dòng tồn để mở hộp thoại Vị trí / Ngưỡng.
+  async function openSettings(mode: 'location' | 'threshold', storeId?: number) {
+    setSettingsError('')
+    try {
+      const [rows, areas] = await Promise.all([
+        axiosClient.get<Page<StockRow>>('/inventory/stock', {
+          params: { productId: id, storeId, includeZero: true, size: 100 },
+        }),
+        axiosClient.get<string[]>('/inventory/stock/storage-areas', {
+          params: { storeId },
+        }),
+      ])
+      const row = rows.data.items[0]
+      if (!row) {
+        setSettingsError('Chưa có dữ liệu tồn tại kho này.')
+        return
+      }
+      setSettings({ row, mode, areas: areas.data })
+    } catch (e) {
+      setSettingsError(apiMessage(e))
+    }
+  }
   const unavailable = (s: Stock) =>
     s.awaitingInspectionQty +
     s.wrongItemQty +
@@ -255,17 +289,31 @@ export default function ProductDetailPage() {
                       </div>
                     </dl>
                     <StockBreakdown stock={data.stock} unit={data.baseUnit} />
-                    <div className="branch-stock-tools">
-                      <button disabled title="Chức năng đang được hoàn thiện">
-                        Lịch sử xuất nhập
-                      </button>
-                      <button disabled title="Chức năng đang được hoàn thiện">
-                        Đổi vị trí
-                      </button>
-                      <button disabled title="Chức năng đang được hoàn thiện">
-                        Đặt ngưỡng
-                      </button>
-                    </div>
+                    {manager && (
+                      <div className="branch-stock-tools">
+                        <button
+                          type="button"
+                          onClick={() => navigate(movementsPath)}
+                        >
+                          Lịch sử xuất nhập
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void openSettings('location')}
+                        >
+                          Đổi vị trí
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void openSettings('threshold')}
+                        >
+                          Đặt ngưỡng
+                        </button>
+                      </div>
+                    )}
+                    {manager && settingsError && (
+                      <p role="alert">{settingsError}</p>
+                    )}
                   </div>
                 ) : (
                   <p className="product-section-body">
@@ -349,6 +397,9 @@ export default function ProductDetailPage() {
               <section className="product-detail-panel">
                 <div className="product-stock-heading">
                   <h2>Tồn theo kho</h2>
+                  <Link className="product-stock-link" to={movementsPath}>
+                    Lịch sử xuất nhập
+                  </Link>
                   <AvailabilityButton
                     label="Tra tồn có thể bán"
                     row={{
@@ -384,6 +435,7 @@ export default function ProductDetailPage() {
                             Chưa bán được ⓘ
                           </th>
                           <th>Vị trí (khu – kệ)</th>
+                          {owner && <th>Thao tác</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -425,17 +477,58 @@ export default function ProductDetailPage() {
                                 .filter(Boolean)
                                 .join(' · ') || '—'}
                             </td>
+                            {owner && (
+                              <td>
+                                {stock && (
+                                  <div className="mf-row-actions">
+                                    <button
+                                      type="button"
+                                      className="mf-btn mf-btn--sm mf-btn--secondary"
+                                      onClick={() =>
+                                        void openSettings('location', store.id)
+                                      }
+                                    >
+                                      Vị trí
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="mf-btn mf-btn--sm mf-btn--secondary"
+                                      onClick={() =>
+                                        void openSettings('threshold', store.id)
+                                      }
+                                    >
+                                      Ngưỡng
+                                    </button>
+                                  </div>
+                                )}
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
                     </table>
                     {owner && !stocks.length && <p>Đang tải tồn theo kho…</p>}
+                    {owner && settingsError && (
+                      <p role="alert">{settingsError}</p>
+                    )}
                   </div>
                 )}
               </section>
             )}
           </div>
         </div>
+      )}
+      {settings && (
+        <StockSettingsDialog
+          row={settings.row}
+          mode={settings.mode}
+          areas={settings.areas}
+          onClose={() => setSettings(undefined)}
+          onSaved={() => {
+            setSettings(undefined)
+            setRevision((value) => value + 1)
+          }}
+        />
       )}
     </main>
   )
