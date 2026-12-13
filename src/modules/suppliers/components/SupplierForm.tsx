@@ -109,7 +109,7 @@ export default function SupplierForm({
                 required
                 title="Nhập 8–20 ký tự gồm chữ số, dấu + hoặc khoảng trắng."
                 type="tel"
-                pattern="[0-9+ ]{8,20}"
+                pattern="(?=(?:[^0-9]*[0-9]){8})[0-9+ ]{8,20}"
                 maxLength={20}
                 defaultValue={supplier?.phone || ''}
               />

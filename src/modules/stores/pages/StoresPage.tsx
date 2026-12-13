@@ -660,7 +660,7 @@ export default function StoresPage() {
                   <input
                     type="tel"
                     maxLength={20}
-                    pattern="[0-9+ ]{8,20}"
+                    pattern="(?=(?:[^0-9]*[0-9]){8})[0-9+ ]{8,20}"
                     disabled={saving}
                     placeholder="024 xxxx xxxx"
                     value={form.phone}
@@ -779,7 +779,7 @@ export default function StoresPage() {
                 Điện thoại
                 <input
                   maxLength={20}
-                  pattern="[0-9+ ]{8,20}"
+                  pattern="(?=(?:[^0-9]*[0-9]){8})[0-9+ ]{8,20}"
                   title="Nhập 8–20 chữ số, dấu + hoặc khoảng trắng."
                   value={form.phone}
                   onChange={(event) =>

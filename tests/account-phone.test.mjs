@@ -33,6 +33,9 @@ test('account phone accepts optional digits, plus and spaces only', () => {
     '0912-345-678',
     '09a12345678',
     '(028) 3822',
+    '++++++++',
+    '+ + + + +',
+    '+84 912',
   ])
     assert.equal(phoneError(value), message, value)
 })
