@@ -1,4 +1,4 @@
-const phonePattern = /^[0-9+ ]{8,20}$/
+const phonePattern = /^(?=(?:[^0-9]*[0-9]){8})[0-9+ ]{8,20}$/
 
 /** Số điện thoại không bắt buộc: để trống thì hợp lệ. */
 export function phoneError(phone: string) {

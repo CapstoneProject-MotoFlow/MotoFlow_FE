@@ -91,7 +91,7 @@ export default function CustomerForm({
                 type="tel"
                 required
                 data-required-message="Vui lòng nhập số điện thoại."
-                pattern="[0-9+ ]{8,20}"
+                pattern="(?=(?:[^0-9]*[0-9]){8})[0-9+ ]{8,20}"
                 maxLength={20}
                 title="8–20 ký tự, chỉ gồm số, dấu + và khoảng trắng"
                 placeholder="09xx xxx xxx"

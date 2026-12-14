@@ -36,7 +36,7 @@ export const einvoiceFieldLabels: Record<EInvoiceField, string> = {
 }
 
 const taxCodePattern = /^([0-9]{10}(-?[0-9]{3})?|[0-9]{12})$/
-const phonePattern = /^[0-9+ ]{8,20}$/
+const phonePattern = /^(?=(?:[^0-9]*[0-9]){8})[0-9+ ]{8,20}$/
 // Người mua cá nhân: số định danh 12 số hoặc MST cá nhân 10 số (không có đuôi -001).
 const individualTaxCodePattern = /^([0-9]{10}|[0-9]{12})$/
 // MST doanh nghiệp: 10 số hoặc 10 số kèm -000 đến -999 (chỉ dùng để mở đúng tab).
