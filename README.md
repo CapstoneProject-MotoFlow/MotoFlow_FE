@@ -1,80 +1,109 @@
-# MotoFlow Frontend
+# MotoFlow – Frontend
 
-Giao diện quản lý bán hàng và kho MotoFlow, xây dựng bằng React, TypeScript và Vite.
+**MotoFlow** là hệ thống quản lý bán hàng và kho cho chuỗi cửa hàng phụ tùng xe máy **Nga Minh** (3 cửa hàng và 1 kho tổng).
+Đây là đồ án tốt nghiệp (capstone) SEP490 nhóm G64, Đại học FPT.
 
-## Cài đặt và chạy
+Repo này là **giao diện web** của hệ thống. REST API nằm ở repo [MotoFlow_BE](https://github.com/CapstoneProject-MotoFlow/MotoFlow_BE).
 
-Cần Node.js 22 trở lên và npm. Tại thư mục `MotoFlow_FE`, chạy:
+---
+
+## Bài toán
+
+Trước MotoFlow, cửa hàng quản lý bán hàng, nhập hàng và chuyển hàng giữa các chi nhánh bằng sổ sách và Excel, nên:
+
+- không biết chính xác tồn kho từng cửa hàng tại một thời điểm;
+- khó theo dõi hàng sai, thiếu, hỏng khi nhận từ nhà cung cấp hoặc khi điều chuyển nội bộ;
+- công nợ khách hàng và giá bán theo từng cửa hàng không thống nhất.
+
+MotoFlow gom các nghiệp vụ đó vào một hệ thống chung, mỗi vai trò có màn hình và menu riêng.
+
+## Vai trò người dùng
+
+| Vai trò | Công việc chính trên giao diện |
+|---|---|
+| **Admin** | Quản lý tài khoản, cấp lại mật khẩu, xem lịch sử phân quyền |
+| **Owner** (chủ cửa hàng) | Cấu hình cửa hàng, giá bán, phân quyền cho quản lý, duyệt điều chỉnh và sai lệch, xem báo cáo |
+| **Branch Manager** (quản lý chi nhánh) | Điều hành một cửa hàng: nhập hàng, điều chuyển, kiểm kê, giao việc kho, xử lý sai lệch |
+| **Staff** (nhân viên) | Bán hàng, soạn hàng, kiểm nhận hàng, đếm kiểm kê theo việc được giao |
+
+## Chức năng chính
+
+- **Bán hàng** nhiều tab cùng lúc: bán lẻ, bán buôn, đơn nháp, đặt cọc, tách đơn, thu tiền mặt và chuyển khoản, ghi nợ, in phiếu bán lẻ và phiếu bán buôn.
+- **Danh mục:** phụ tùng (tìm theo tên, mã, mã OEM, dòng xe), khách hàng, nhà cung cấp, bảng giá.
+- **Nhập hàng:** đơn nhập hàng (DNH), nhận hàng và kiểm nhận kèm ảnh chứng từ, xử lý hàng thừa, thiếu, sai, hỏng với nhà cung cấp.
+- **Điều chuyển nội bộ:** yêu cầu bổ sung hàng, lệnh điều chuyển, soạn hàng, nhận hàng, xử lý sai lệch.
+- **Kho:** tồn kho theo lô (NSX, HSD), biến động kho, kiểm kê (nhập Excel), tồn đầu kỳ, phiếu điều chỉnh.
+- **Công nợ:** danh sách công nợ, thu nợ, quyền mua nợ.
+- **Vận hành:** trang chủ theo vai trò với việc đang chờ, giao việc kho, thông báo.
+- **Báo cáo:** doanh thu, lợi nhuận, xuất nhập tồn, thuế hộ kinh doanh, hóa đơn điện tử, xuất Excel.
+
+## Công nghệ
+
+| Thành phần | Công nghệ |
+|---|---|
+| Giao diện | React 19, TypeScript, React Router 7 |
+| Build | Vite |
+| Gọi API | Axios, JWT access token + refresh token (cookie) |
+| Khác | read-excel-file (nhập Excel kiểm kê) |
+| Kiểm tra | ESLint, Prettier, `node --test` cho logic thuần |
+| Triển khai | Cloudflare Pages (site), GitHub Actions (lint, test, build) |
+
+## Kiến trúc
+
+```
+Trình duyệt ──► MotoFlow_FE (React, Cloudflare Pages)
+                     │  HTTPS /api/v1/*  (JWT)
+                     ▼
+              MotoFlow_BE (Spring Boot) ──► PostgreSQL
+```
+
+Code trong `src/` chia ba vùng: `app/` (route, phân quyền theo vai trò, layout), `modules/<nghiệp-vụ>/` (trang và component của từng nghiệp vụ), `shared/` (API client, component và tiện ích dùng chung).
+Chi tiết cấu trúc và quy ước: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+---
+
+## Chạy project
+
+Cần Node.js 22 trở lên (CI dùng Node 24). Tại thư mục repo:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite hiện trong terminal (mặc định `http://localhost:5173`). Giữ terminal mở khi sử dụng; nhấn `Ctrl+C` để dừng.
+Mở `http://localhost:5173`. Vite chuyển các request `/api/*` tới backend ở `http://127.0.0.1:8080`, nên cần chạy backend trước theo README của [MotoFlow_BE](https://github.com/CapstoneProject-MotoFlow/MotoFlow_BE) (có sẵn dữ liệu và tài khoản demo).
 
-Frontend gửi request `/api/v1/*` đến backend tại `http://localhost:8080`. Các chức năng cần dữ liệu thật sẽ hoạt động khi backend và database đã được khởi chạy theo hướng dẫn riêng của backend. Việc chạy FE không tự tạo hay đồng bộ database.
-
-## Lệnh thường dùng
+### Lệnh thường dùng
 
 ```bash
-npm run dev       # chạy giao diện trong môi trường phát triển
+npm run dev       # chạy môi trường phát triển
 npm run lint      # kiểm tra quy tắc code
+npm test          # chạy test trong tests/
 npm run build     # kiểm tra TypeScript và tạo dist/
 npm run preview   # xem thử bản build
 ```
 
-Sau khi cập nhật code, thông thường Vite tự tải lại trang. Chạy `npm ci` lại nếu `package.json` hoặc `package-lock.json` thay đổi.
+Chạy lại `npm ci` khi `package.json` hoặc `package-lock.json` thay đổi.
 
-## Cấu trúc thư mục
+---
 
-Code nằm trong `src/` và được chia thành ba vùng. Khi tìm hoặc sửa tính năng, bắt đầu ở `modules/<tên-module>/pages/`; phần dùng chung nằm ở `shared/`, còn điều hướng và khung ứng dụng nằm ở `app/`.
+## Triển khai
 
-```text
-src/
-├── app/                 # Ghép ứng dụng: routes, guards, layouts, AuthProvider
-│   ├── routes/          # Khai báo URL và nối URL với trang
-│   ├── guards/          # Chặn người chưa đăng nhập hoặc sai vai trò
-│   └── layouts/         # Khung xác thực và khung dashboard dùng chung
-├── modules/             # Mỗi khu vực nghiệp vụ giữ trang, component, service và CSS của nó
-│   ├── auth/            # Đăng nhập, quên mật khẩu, đổi mật khẩu tạm
-│   ├── dashboard/       # Tổng quan theo role và các khối thống kê
-│   ├── admin/            # Quản lý tài khoản và lịch sử phân quyền
-│   ├── stores/           # Danh sách và biểu mẫu cửa hàng
-│   └── profile/          # Đổi mật khẩu trong hồ sơ
-└── shared/              # Thành phần, API client, hook, tiện ích và kiểu dùng chung
-    ├── api/              # Axios client và access token
-    ├── hooks/            # Hook dùng chung, gồm useAuth
-    ├── ui/               # Logo, ô mật khẩu, icon và component giao diện
-    ├── types/            # Kiểu dữ liệu dùng chung giữa các module
-    ├── utils/            # Quy tắc mật khẩu và tiện ích thuần
-    └── assets/styles/    # CSS toàn cục
-```
+- PR hoặc push vào `main`: GitHub Actions chạy `npm ci → lint → test → build`.
+- Push vào `main`: Cloudflare Pages build lại và xuất bản production. Biến `VITE_API_BASE_URL` trên Pages là gốc API, gồm `/api/v1`.
 
-### Tìm file theo việc cần làm
+Chi tiết: [docs/CICD.md](docs/CICD.md).
 
-| Việc cần sửa                       | Bắt đầu từ                            |
-| ---------------------------------- | ------------------------------------- |
-| Thêm URL hoặc đổi trang mặc định   | `src/app/routes/AppRoutes.tsx`        |
-| Đổi quyền truy cập theo role       | `src/app/guards/`                     |
-| Sửa menu, header, bố cục chung     | `src/app/layouts/DashboardLayout.tsx` |
-| Sửa đăng nhập / đổi mật khẩu tạm   | `src/modules/auth/`                   |
-| Sửa tổng quan theo từng role       | `src/modules/dashboard/`              |
-| Sửa tài khoản / lịch sử phân quyền | `src/modules/admin/`                  |
-| Sửa danh sách cửa hàng             | `src/modules/stores/`                 |
-| Sửa đổi mật khẩu từ hồ sơ          | `src/modules/profile/`                |
-| Sửa API client hoặc kiểu chia sẻ   | `src/shared/`                         |
+---
 
-## Quy ước phụ thuộc
+## Nhóm phát triển (SEP490-G64)
 
-- `app` ghép route, layout và các module; không chứa nghiệp vụ của riêng một màn hình.
-- Mỗi `modules/<module>` chứa trang và thành phần thuộc nghiệp vụ đó. Module không nhập trực tiếp trang hoặc component nội bộ của module khác.
-- Đưa thứ thật sự dùng ở nhiều nơi vào `shared`; không tạo thêm thư mục shared cho một thành phần chỉ có một nơi dùng.
-- API client dùng chung ở `shared/api/axiosClient.ts`; cấu hình proxy nằm trong `vite.config.ts`.
-- Không sửa BE hoặc database khi chỉ làm giao diện FE. API mà FE gọi cần khớp với backend hiện có.
-- Không đặt secret trong biến `VITE_*`; giá trị này có thể đọc được trong trình duyệt.
-- Khi đổi dependency, cập nhật và commit `package-lock.json` vì cài đặt dùng `npm ci`.
+| Thành viên | Vai trò |
+|---|---|
+| Vũ Xuân Trường | Project Manager |
+| Nguyễn Minh Anh | Business Analyst |
+| Nguyễn Quang Vinh | Backend, kiến trúc |
+| Dương Văn Hoàng Mạnh | Backend, môi trường test, triển khai |
+| Hoàng Bảo Linh | Frontend |
 
-## Cloudflare Pages
-
-`npm run build` tạo thư mục `dist/`. Cloudflare Pages build nhánh `main` và xuất bản site. Biến `VITE_API_BASE_URL` trên Pages là gốc API, gồm `/api/v1`. Máy local không đặt biến này: Vite chuyển `/api` tới `http://127.0.0.1:8080`.
+Tài liệu dự án (SRS, SDS, kế hoạch, test) do nhóm quản lý riêng, không nằm trong repo này.
