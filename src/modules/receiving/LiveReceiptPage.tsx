@@ -557,10 +557,10 @@ function ReceiptForm({
             <thead>
               <tr>
                 <th>Phụ tùng</th>
-                <th className="mf-num">Còn chờ nhận</th>
+                <th className={editing ? undefined : 'mf-num'}>Còn chờ nhận</th>
                 {[...inspectionCountFields, ...inspectionResultFields].map(
                   ([field, label]) => (
-                    <th key={field} className="mf-num">
+                    <th key={field} className={editing ? undefined : 'mf-num'}>
                       {label}
                     </th>
                   ),
@@ -659,7 +659,9 @@ function ReceiptForm({
                         </button>
                       )}
                     </td>
-                    <td className="mf-num">{line.expectedQty ?? '—'}</td>
+                    <td className={editing ? undefined : 'mf-num'}>
+                      {line.expectedQty ?? '—'}
+                    </td>
                     {inspectionCountFields.map(([field, label]) => (
                       <td key={field} className={editing ? undefined : 'mf-num'}>
                         {editing ? (
@@ -687,7 +689,7 @@ function ReceiptForm({
                       </td>
                     ))}
                     {inspectionResultFields.map(([field]) => (
-                      <td key={field} className="mf-num">
+                      <td key={field} className={editing ? undefined : 'mf-num'}>
                         {result?.[field] ?? '—'}
                       </td>
                     ))}

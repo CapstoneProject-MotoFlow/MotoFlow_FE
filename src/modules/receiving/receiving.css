@@ -762,6 +762,7 @@
 
 .receiving-staff-table-scroll :is(th, td):not(:first-child) {
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .receiving-staff-table-scroll th:not(:first-child) {
