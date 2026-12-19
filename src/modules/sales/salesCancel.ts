@@ -52,8 +52,6 @@ export function cancelBody(
     if (input.depositChoice === 'KEEP')
       return { body: { reason: input.reason, refund: null } }
     if (!input.verified) return { error: VERIFY_MESSAGE }
-    if (input.method === 'BANK_TRANSFER' && !reference)
-      return { error: 'Nhập mã giao dịch chuyển khoản.' }
     return {
       body: {
         reason: input.reason,

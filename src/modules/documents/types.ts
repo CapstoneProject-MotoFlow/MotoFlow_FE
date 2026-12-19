@@ -218,8 +218,8 @@ export type StockEffect = {
   manufacturerLotNo: string | null
   stockStatus: string
   quantityChange: number
-  currentQty: number
-  afterQty: number
+  currentQty: number | null
+  afterQty: number | null
   value: number | null
 }
 
@@ -227,12 +227,13 @@ type AmountEffect = {
   paymentId: number | null
   receivableId: number | null
   label: string
-  before: number
-  after: number
+  before: number | null
+  after: number | null
   amountChange: number
 }
 
 export type AdjustmentEffects = {
+  status?: string
   postingDate: string | null
   stockLines: StockEffect[]
   amountLines: AmountEffect[]

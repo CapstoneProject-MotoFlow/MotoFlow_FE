@@ -443,6 +443,9 @@
     background: white !important;
     overflow: visible !important;
   }
+  .docs-deposit-print-pair > .docs-print-sheet + .docs-print-sheet {
+    break-before: page;
+  }
   .docs-print-sheet {
     max-width: none;
     border: 0;

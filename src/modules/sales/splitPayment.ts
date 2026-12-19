@@ -2,7 +2,7 @@
  * File: modules/sales/splitPayment.ts
  * Loại: XỬ LÝ NGHIỆP VỤ THUẦN — không phải màn hình, không import React.
  * Công dụng: Quy tắc thu tiền mặt + chuyển khoản trong một lần ghi thu, phía giao diện. Mirror các kiểm tra của
- * BE (SalesOrderSettlementServiceImpl.recordSplitPayment): MSG333, MSG181, MSG182, MSG154; BE vẫn là nơi quyết định.
+ * BE (SalesOrderSettlementServiceImpl.recordSplitPayment): MSG333, MSG181, MSG182. Mã giao dịch là tùy chọn.
  */
 
 export const MAX_SPLIT_AMOUNT = 100_000_000_000
@@ -56,9 +56,7 @@ export function splitPaymentCheck(input: SplitPaymentInput): SplitPaymentCheck {
   else if (total > payable)
     errors.total = `Tổng thu không vượt số còn phải thu ${vnd.format(payable)} đ.`
 
-  if (transfer > 0 && reference === '')
-    errors.reference = 'Vui lòng nhập mã giao dịch của khoản chuyển khoản.'
-  else if (reference.length > 100)
+  if (transfer > 0 && reference.length > 100)
     errors.reference = 'Mã giao dịch tối đa 100 ký tự.'
 
   if (tendered !== null && (cash === 0 || tendered < cash))
@@ -81,7 +79,6 @@ const fieldByKey: Record<string, SplitPaymentField> = {
 }
 
 const fieldByCode: Record<string, SplitPaymentField> = {
-  MSG154: 'reference',
   MSG181: 'total',
   MSG333: 'total',
   MSG182: 'tendered',
@@ -137,7 +134,7 @@ export function splitPaymentBody(state: SplitPaymentState, payable: number) {
     cashAmount: cash,
     tenderedAmount: cash > 0 ? typedTendered : null,
     transferAmount: transfer,
-    transactionReference: transfer > 0 ? state.reference.trim() : null,
+    transactionReference: transfer > 0 ? state.reference.trim() || null : null,
     expectedPayable: payable,
     evidence: [],
   }
@@ -203,6 +200,6 @@ export function creditPrepaymentBody(
     cashAmount: cash,
     tenderedAmount: cash > 0 ? typedTendered : null,
     transferAmount: transfer,
-    transactionReference: transfer > 0 ? state.reference.trim() : null,
+    transactionReference: transfer > 0 ? state.reference.trim() || null : null,
   }
 }

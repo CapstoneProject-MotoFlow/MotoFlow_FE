@@ -169,18 +169,15 @@ test('validateSplitDeposit caps each part at 100 billion VND', () => {
   )
 })
 
-test('validateSplitDeposit requires a transfer reference only when a transfer is given', () => {
-  const message = 'Vui lòng nhập mã giao dịch chuyển khoản.'
-  for (const reference of ['', '   '])
+test('a transfer deposit permits an empty reference and sends null', () => {
+  for (const reference of ['', '   ']) {
+    const input = { ...splitBase, transfer: '300000', reference }
+    assert.equal(validateSplitDeposit(input, TODAY, notRequired), null)
     assert.equal(
-      validateSplitDeposit(
-        { ...splitBase, transfer: '300000', reference },
-        TODAY,
-        notRequired,
-      ),
-      message,
-      JSON.stringify(reference),
+      depositSplitPayload(input, 0, { withExpiry: false }).transactionReference,
+      null,
     )
+  }
   assert.equal(
     validateSplitDeposit(
       { ...splitBase, transfer: '300000', reference: 'FT123' },

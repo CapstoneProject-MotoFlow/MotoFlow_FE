@@ -41,7 +41,7 @@ export function splitDepositTotal(d: Pick<SplitDepositInput, 'cash' | 'transfer'
   return (parseMoney(d.cash) ?? 0) + (parseMoney(d.transfer) ?? 0)
 }
 
-/** Kiểm tra phía giao diện, mirror BE recordSplitDeposit (MSG333, MSG154, MSG390); BE vẫn là nơi quyết định. */
+/** Kiểm tra như recordSplitDeposit (MSG333, MSG390). Mã giao dịch là tùy chọn. */
 export function validateSplitDeposit(
   d: SplitDepositInput,
   today: string,
@@ -59,8 +59,8 @@ export function validateSplitDeposit(
     return 'Vui lòng nhập số tiền mặt hoặc tiền chuyển khoản lớn hơn 0.'
   if (cash > MAX_DEPOSIT || transfer > MAX_DEPOSIT)
     return 'Mỗi khoản cọc không được vượt 100.000.000.000 đ.'
-  if (transfer > 0 && !d.reference.trim())
-    return 'Vui lòng nhập mã giao dịch chuyển khoản.'
+  if (transfer > 0 && d.reference.trim().length > 100)
+    return 'Mã giao dịch tối đa 100 ký tự.'
   // MSG390: tổng cọc (đã xác minh + chờ xác minh + lần này) phải nhỏ hơn tổng tiền đơn.
   if (
     opts.depositHeld != null &&
@@ -98,7 +98,7 @@ export function depositSplitPayload(
   return {
     cashAmount: parseMoney(d.cash) ?? 0,
     transferAmount: transfer,
-    transactionReference: transfer > 0 ? d.reference.trim() : null,
+    transactionReference: transfer > 0 ? d.reference.trim() || null : null,
     ...(opts.withExpiry ? { depositExpiresOn: d.expiresOn } : {}),
     expectedDepositRecorded,
     evidence: [],
@@ -159,6 +159,9 @@ export function depositTarget(result: {
   )
 }
 
+/** SettlementResult: cash first, transfer second; paymentId is the legacy last receipt. */
+export type DepositResult = { paymentId: number; paymentIds?: number[] }
+
 export type DepositRoute = { to: string; notice?: string }
 
 /**
@@ -166,7 +169,7 @@ export type DepositRoute = { to: string; notice?: string }
  */
 export function afterDepositRoute(
   outcome:
-    | { ok: true; paymentId: number; verified: boolean }
+    | ({ ok: true; verified: boolean; mixed?: boolean } & DepositResult)
     | { ok: false; message: string },
   waitingId: number,
 ): DepositRoute {
@@ -180,7 +183,20 @@ export function afterDepositRoute(
     }
   }
   if (outcome.verified) {
-    return { to: '/documents/PAYMENT/' + outcome.paymentId + '/print' }
+    const ids = outcome.paymentIds?.length ? outcome.paymentIds : [outcome.paymentId]
+    if (
+      (outcome.mixed && ids.length !== 2) ||
+      ids.length > 2 ||
+      ids.some((id) => !Number.isSafeInteger(id) || id <= 0) ||
+      new Set(ids).size !== ids.length
+    ) {
+      return {
+        to: '/sales-orders/' + waitingId,
+        notice: 'Đã ghi nhận cọc nhưng chưa đủ thông tin để in. Kiểm tra phiếu thu trong đơn, không thu lại.',
+      }
+    }
+    const to = '/documents/PAYMENT/' + ids[0] + '/print'
+    return { to: ids.length === 2 ? to + '?transferReceipt=' + ids[1] + '&order=' + waitingId : to }
   }
   return {
     to: '/sales-orders/' + waitingId,
