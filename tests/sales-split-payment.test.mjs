@@ -46,15 +46,15 @@ test('only cash: records the cash, change is tendered minus cash', () => {
   assert.deepEqual(r.errors, {})
 })
 
-test('only transfer: needs a reference, no change', () => {
+test('transfer only accepts an optional reference and gives no change', () => {
   const ok = check({ transfer: 100000, transactionReference: ' FT123 ' })
   assert.equal(ok.valid, true)
   assert.equal(ok.total, 100000)
   assert.equal(ok.change, 0)
   const missing = check({ transfer: 100000 })
-  assert.equal(missing.valid, false)
-  assert.ok(missing.errors.reference)
-  assert.equal(missing.errors.total, undefined)
+  assert.equal(missing.valid, true)
+  assert.deepEqual(missing.errors, {})
+  assert.ok(check({ transfer: 100000, transactionReference: 'X'.repeat(101) }).errors.reference)
 })
 
 test('both parts: cash plus transfer sums to the total and may pay the order exactly', () => {
@@ -69,11 +69,12 @@ test('both parts: cash plus transfer sums to the total and may pay the order exa
   assert.equal(r.change, 10000)
 })
 
-test('transfer without reference is rejected even when cash is also given', () => {
+test('mixed payments allow a blank reference and send null', () => {
   const r = check({ cash: 10000, transfer: 5000 })
-  assert.equal(r.valid, false)
-  assert.ok(r.errors.reference)
-  assert.equal(r.errors.total, undefined)
+  assert.equal(r.valid, true)
+  assert.equal(r.total, 15000)
+  const s = state({ cashText: '10000', transferText: '5000', reference: '  ' })
+  assert.equal(splitPaymentBody(s, 15000).transactionReference, null)
 })
 
 test('total above the payable is rejected and names the payable', () => {
@@ -123,7 +124,6 @@ test('BE field errors and codes map to the matching dialog field', () => {
     splitPaymentErrorField({ fieldErrors: { transactionReference: 'x' } }),
     'reference',
   )
-  assert.equal(splitPaymentErrorField({ code: 'MSG154' }), 'reference')
   assert.equal(splitPaymentErrorField({ code: 'MSG181' }), 'total')
   assert.equal(splitPaymentErrorField({ code: 'MSG333' }), 'total')
   assert.equal(splitPaymentErrorField({ code: 'MSG182' }), 'tendered')
@@ -300,6 +300,11 @@ test('credit prepayment: paying it all or more is a payment, not credit', () => 
     typed({ transferText: '1000' }),
     285000,
   )
-  assert.ok(transferNoRef.check.errors.reference)
+  assert.equal(transferNoRef.check.valid, true)
+  assert.equal(transferNoRef.credit, 284000)
+  assert.equal(
+    creditPrepaymentBody(typed({ transferText: '1000' }), 285000).transactionReference,
+    null,
+  )
   assert.equal(splitPaymentErrorField({ code: 'MSG347' }), 'total')
 })

@@ -4,6 +4,10 @@ import { Table } from './DocumentUi'
 import type { AdjustmentEffects as Effects } from './types'
 
 export default function AdjustmentEffects({ data }: { data: Effects }) {
+  const applied = data.status === 'APPLIED'
+  const closed = ['REJECTED', 'WITHDRAWN', 'CANCELLED'].includes(
+    data.status ?? '',
+  )
   const showValue = data.stockLines.some((line) => line.value != null)
   return (
     <>
@@ -12,9 +16,13 @@ export default function AdjustmentEffects({ data }: { data: Effects }) {
           label="Ảnh hưởng tồn kho"
           headers={[
             'Phụ tùng',
-            'Hiện tại',
+            applied ? 'Trước điều chỉnh' : 'Hiện tại',
             'Chênh lệch',
-            'Sau điều chỉnh',
+            applied
+              ? 'Sau điều chỉnh'
+              : closed
+                ? 'Nếu áp dụng'
+                : 'Dự kiến sau điều chỉnh',
             ...(showValue ? ['Giá trị'] : []),
           ]}
         >
@@ -31,13 +39,17 @@ export default function AdjustmentEffects({ data }: { data: Effects }) {
                 </small>
               </td>
               <td>
-                {line.currentQty} {line.baseUnit}
+                {line.currentQty == null
+                  ? 'Không có dữ liệu'
+                  : `${line.currentQty} ${line.baseUnit}`}
               </td>
               <td>
                 {line.quantityChange} {line.baseUnit}
               </td>
               <td>
-                {line.afterQty} {line.baseUnit}
+                {line.afterQty == null
+                  ? 'Không có dữ liệu'
+                  : `${line.afterQty} ${line.baseUnit}`}
               </td>
               {showValue && <td>{formatMoney(line.value)}</td>}
             </tr>
@@ -47,14 +59,31 @@ export default function AdjustmentEffects({ data }: { data: Effects }) {
       {!!data.amountLines.length && (
         <Table
           label="Ảnh hưởng số tiền"
-          headers={['Bản ghi', 'Đang ghi', 'Chênh lệch', 'Sau điều chỉnh']}
+          headers={[
+            'Bản ghi',
+            applied ? 'Trước điều chỉnh' : 'Đang ghi',
+            'Chênh lệch',
+            applied
+              ? 'Sau điều chỉnh'
+              : closed
+                ? 'Nếu áp dụng'
+                : 'Dự kiến sau điều chỉnh',
+          ]}
         >
           {data.amountLines.map((line, index) => (
             <tr key={index}>
               <td>{line.label}</td>
-              <td>{formatMoney(line.before)}</td>
+              <td>
+                {line.before == null
+                  ? 'Không có dữ liệu'
+                  : formatMoney(line.before)}
+              </td>
               <td>{formatMoney(line.amountChange)}</td>
-              <td>{formatMoney(line.after)}</td>
+              <td>
+                {line.after == null
+                  ? 'Không có dữ liệu'
+                  : formatMoney(line.after)}
+              </td>
             </tr>
           ))}
         </Table>

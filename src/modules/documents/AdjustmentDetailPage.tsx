@@ -195,7 +195,11 @@ function AdjustmentReview({
           </Card>
           <Card
             title={
-              data.appliedAt ? 'Nội dung đã điều chỉnh' : 'Ảnh hưởng dự kiến'
+              data.status === 'APPLIED'
+                ? 'Nội dung đã điều chỉnh'
+                : data.postingDate
+                  ? 'Ảnh hưởng dự kiến'
+                  : 'Nội dung đề nghị'
             }
           >
             <AdjustmentEffects data={data} />

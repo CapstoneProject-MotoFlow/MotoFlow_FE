@@ -262,7 +262,7 @@ export default function SalesDepositPanel({
             )}
             {splitDepositTotal({ cash: '0', transfer }) > 0 && (
               <label>
-                Mã giao dịch
+                Mã giao dịch (tùy chọn)
                 <input
                   value={reference}
                   maxLength={100}

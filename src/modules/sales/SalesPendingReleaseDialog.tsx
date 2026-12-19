@@ -327,9 +327,8 @@ export default function SalesPendingReleaseDialog({
                     </label>
                     {refundMethod === 'BANK_TRANSFER' && (
                       <label>
-                        Mã giao dịch <span className="sales-required">*</span>
+                        Mã giao dịch (tùy chọn)
                         <input
-                          required
                           maxLength={100}
                           value={refundReference}
                           onChange={(event) => setRefundReference(event.target.value)}

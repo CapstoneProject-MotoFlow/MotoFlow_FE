@@ -98,7 +98,7 @@ export default function DebtPaymentDialog({
         ...JSON.parse(key),
         paymentMethod: method,
         transactionReference:
-          method === 'BANK_TRANSFER' ? reference.trim() : undefined,
+          method === 'BANK_TRANSFER' ? reference.trim() || undefined : undefined,
         expectedAllocations: confirmedAllocations(preview),
         // Mục 9 (PM 19/11): bỏ ô Tiền khách đưa; thu nợ tiền mặt coi như khách đưa đúng số tiền thu.
         tenderedAmount: method === 'CASH' ? value : undefined,
@@ -124,30 +124,22 @@ export default function DebtPaymentDialog({
         ? 'Chọn cửa hàng thu nợ để tiếp tục.'
         : value > total
           ? 'Số tiền thu vượt tổng còn nợ được chọn.'
-          : method === 'BANK_TRANSFER' && !reference.trim()
-            ? 'Nhập mã giao dịch để tiếp tục.'
-            : !valid
-              ? 'Số tiền thu không hợp lệ.'
-              : loading
-                ? 'Đang xem phân bổ, chờ một chút.'
-                : !preview
-                  ? 'Chưa xem được phân bổ tiền thu.'
-                  : !confirmed
-                    ? 'Tích "Đã nhận đủ số tiền này" để tiếp tục.'
-                    : ''
+          : !valid
+            ? 'Số tiền thu không hợp lệ.'
+            : loading
+              ? 'Đang xem phân bổ, chờ một chút.'
+              : !preview
+                ? 'Chưa xem được phân bổ tiền thu.'
+                : !confirmed
+                  ? 'Tích "Đã nhận đủ số tiền này" để tiếp tục.'
+                  : ''
   return (
     <FormDialog
       title={'Thu nợ của ' + data.customerName}
       formId="debt-payment"
       className="rv-payment-dialog"
       submitLabel={'Ghi thu' + (value > 0 ? ' ' + money.format(value) : '')}
-      submitDisabled={
-        !valid ||
-        !preview ||
-        !confirmed ||
-        loading ||
-        (method === 'BANK_TRANSFER' && !reference.trim())
-      }
+      submitDisabled={!valid || !preview || !confirmed || loading}
       footerExtra={
         blockReason ? (
           <small className="rv-submit-reason">{blockReason}</small>
@@ -227,9 +219,8 @@ export default function DebtPaymentDialog({
           </div>
           {method === 'BANK_TRANSFER' && (
             <label className="rv-full">
-              Mã giao dịch <span>*</span>
+              Mã giao dịch (tùy chọn)
               <input
-                required
                 maxLength={100}
                 value={reference}
                 onChange={(e) => {

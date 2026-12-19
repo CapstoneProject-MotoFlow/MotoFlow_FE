@@ -96,7 +96,7 @@ export default function SalesSettlementDialog({
   const prepayment = creditPrepaymentFigures(paymentState, remaining)
   const figures =
     action === 'credit' ? prepayment : fullPaymentFigures(paymentState, payable)
-  const { cash, transfer } = figures
+  const { cash } = figures
   // Lỗi BE gắn vào ô được ưu tiên; lỗi tự kiểm chỉ hiện sau khi bấm Ghi hoặc sau khi sửa ô đó.
   const fieldError = (field: SplitPaymentField) =>
     serverError?.field === field
@@ -249,10 +249,8 @@ export default function SalesSettlementDialog({
           <FieldError message={fieldError('transfer')} />
         </label>
         <label>
-          Mã giao dịch{' '}
-          {transfer > 0 && <span className="sales-required">*</span>}
+          Mã giao dịch (tùy chọn)
           <input
-            required={transfer > 0}
             name="reference"
             maxLength={100}
             value={reference}
@@ -365,10 +363,6 @@ export default function SalesSettlementDialog({
               value > limit
             ) {
               setError('Số tiền không hợp lệ hoặc vượt mức được phép.')
-              return
-            }
-            if (method === 'BANK_TRANSFER' && !text('reference')) {
-              setError('Nhập mã giao dịch chuyển khoản.')
               return
             }
             path = 'refunds'
@@ -786,8 +780,8 @@ export default function SalesSettlementDialog({
             </label>
             {method === 'BANK_TRANSFER' && (
               <label>
-                Mã giao dịch
-                <input required name="reference" maxLength={100} />
+                Mã giao dịch (tùy chọn)
+                <input name="reference" maxLength={100} />
                 <FieldError message={validation.errors.reference} />
               </label>
             )}

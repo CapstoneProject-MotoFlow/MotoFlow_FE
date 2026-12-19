@@ -67,6 +67,7 @@ import {
   splitDepositTotal,
   todayIso,
   validateSplitDeposit,
+  type DepositResult,
   type DepositRoute,
 } from './salesDeposit'
 import MoneyInput from '../../shared/ui/MoneyInput'
@@ -84,8 +85,6 @@ export type SalesProduct = {
   heldByOthersQty?: number | null
 }
 type DraftLine = TabLine
-/** Phản hồi ghi cọc (BE SettlementResult): chỉ cần mã khoản thu để in phiếu. */
-type DepositResult = { paymentId: number }
 type SalesCustomer = TabCustomer
 type Preview = {
   key: string
@@ -673,15 +672,18 @@ export function SalesOrderFormView({
       let depositRoute: DepositRoute | null = null
       if (waitingId != null) {
         try {
+          const payload = depositSplitPayload(splitDeposit, 0, { withExpiry: true })
           const settled = await axiosClient.post<DepositResult>(
             '/sales-orders/' + waitingId + '/deposits/split',
             // PM 22/11: tiền mặt + chuyển khoản một lần; số cọc ghi là số đã nhận.
-            depositSplitPayload(splitDeposit, 0, { withExpiry: true }),
+            payload,
           )
           depositRoute = afterDepositRoute(
             {
               ok: true,
               paymentId: settled.data.paymentId,
+              paymentIds: settled.data.paymentIds,
+              mixed: payload.cashAmount > 0 && payload.transferAmount > 0,
               verified: true,
             },
             waitingId,
@@ -1417,9 +1419,8 @@ export function SalesOrderFormView({
                   )}
                   {(parseMoney(deposit.transfer ?? '') ?? 0) > 0 && (
                     <label className="pos-deposit-field">
-                      <span>Mã giao dịch</span>
+                      <span>Mã giao dịch (tùy chọn)</span>
                       <input
-                        aria-label="Mã giao dịch"
                         maxLength={100}
                         value={deposit.reference}
                         onChange={(event) =>
