@@ -7,7 +7,7 @@ import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 import { useInventoryData, useInventoryScope, inventoryError } from './api'
 import { InventoryHeader, InventoryPanel, InventoryNotice } from './components'
 import { countFromDto, type CountDto } from './countApi'
-import { changedCountRows, countChanges, localCountEdits } from './countDraft'
+import { changedCountRows, countRequest, localCountEdits, openingSubmission, recordingRows } from './countDraft'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import type { Assignment } from './countAssignment'
 import { validCountQuantity } from './stockCountModel'
@@ -66,7 +66,7 @@ export default function CountLiveRecord() {
         />
       ) : (
         <Editor
-          key={id + ':' + revision}
+          key={id + ':' + revision + ':' + r.data.countingRound}
           data={r.data}
           manager={scope.user?.role === 'BRANCH_MANAGER'}
           userId={scope.user?.id}
@@ -192,9 +192,9 @@ function OpeningEditor({
       onDraftSaved(saved)
       setRows(openingRows(saved))
       if (action === 'submit') {
-        const { data: submitted } = await axiosClient.post<CountDto>(`/stock-counts/${data.id}/submit`, {
-          expectedLineIds: saved.lines.map((line) => line.id),
-        })
+        const { data: submitted } = await axiosClient.post<CountDto>(
+          `/stock-counts/${data.id}/submit`, openingSubmission(saved),
+        )
         onDraftSaved(submitted)
         // Giữ khóa cục bộ cho máy chủ cũ chưa trả về resultSubmitted.
         setConfirmed(false)
@@ -207,7 +207,8 @@ function OpeningEditor({
       setConfirmed(false)
     } catch (failure) {
       setError(inventoryError(failure))
-      if (isAxiosError<{ code?: string }>(failure) && ['MSG235', 'MSG238'].includes(failure.response?.data?.code ?? '')) {
+      if (isAxiosError<{ code?: string }>(failure) && ['MSG235', 'MSG238', 'MSG391'].includes(failure.response?.data?.code ?? '')) {
+        setConfirmed(false)
         setBlocked(true)
       }
     } finally {
@@ -218,6 +219,7 @@ function OpeningEditor({
 
   return <InventoryPanel title={documentCode('KK', data.id) + ' · ' + data.storeName}>
     <InventoryNotice loading={assignment.loading} error={error || assignment.error} />
+    {blocked && <button type="button" onClick={onSaved}>Bỏ bản nháp và tải lại phiếu</button>}
     {notice && <p className="stock-notice" role="status">{notice}</p>}
     {alreadySent && <p className="stock-notice">Đã gửi kết quả. Quản lý cần yêu cầu đếm lại trước khi sửa.</p>}
     {!allowed && <p className="count-unavailable">Chỉ người được giao mới có thể ghi số đếm.</p>}
@@ -319,9 +321,7 @@ function Editor({
   onDraftSaved: (saved: CountDto) => void
   onSaved: () => void
 }) {
-  const rows = data.lines.some((l) => l.recountRequested)
-    ? data.lines.filter((l) => l.recountRequested)
-    : data.lines
+  const rows = recordingRows(data)
   const recountMode = rows.some((line) => line.recountRequested)
   const [conflict, setConflict] = useState<{ saved: CountDto; changed: CountDto['lines'] }>()
   const [edits, setValues] = useState<Record<number, string>>({}),
@@ -419,8 +419,8 @@ function Editor({
     setError('')
     setNotice('')
     try {
-      const body = { lines: countChanges(rows, values, damagedValues, action === 'submit') }
       if (action !== 'start') {
+        const body = countRequest(data, values, damagedValues, action === 'submit')
         const path = `/stock-counts/${data.id}/${action}`
         const { data: saved } = action === 'lines'
           ? await axiosClient.put<CountDto>(path, body)
@@ -441,8 +441,11 @@ function Editor({
         setConfirmed(false)
         try {
           const { data: saved } = await axiosClient.get<CountDto>(`/stock-counts/${data.id}`)
-          const changed = changedCountRows(data.lines, saved.lines)
-          if (changed?.length && saved.status === data.status && !saved.awaitingBookQuantities) {
+          const changed = changedCountRows(data, saved)
+          if (data.countingRound !== saved.countingRound) {
+            setBlocked(true)
+            setError('Phiếu đã chuyển sang vòng đếm mới. Bản nháp cũ chưa được lưu. Hãy tải lại để đếm lại.')
+          } else if (changed?.length && saved.status === data.status && !saved.awaitingBookQuantities && !saved.resultSubmitted) {
             setConflict({ saved, changed })
             setError('')
           }
@@ -497,6 +500,7 @@ function Editor({
         loading={assignment.loading}
         error={error || assignment.error}
       />
+      {blocked && <button type="button" onClick={onSaved}>Bỏ bản nháp và tải lại phiếu</button>}
       {notice && (
         <p role="status" className="stock-notice">
           {notice}

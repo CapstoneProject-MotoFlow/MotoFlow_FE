@@ -7,7 +7,8 @@ const { outputText } = ts.transpileModule(
   readFileSync(new URL('../src/modules/inventory/countDraft.ts', import.meta.url), 'utf8'),
   { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
 )
-const { countChanges, changedCountRows, localCountEdits } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'))
+const { countChanges, changedCountRows, localCountEdits, countRequest, openingSubmission } =
+  await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'))
 const rows = [
   { id: 80, countedQty: null, damagedQty: 0, recountRequested: false },
   { id: 81, countedQty: 16, damagedQty: 2, recountRequested: false },
@@ -38,10 +39,38 @@ test('a submission sends all confirmed lines including an unchanged recount', ()
   assert.equal(sent[0].expected.recountRequested, true)
 })
 
+test('opening submission checks the new IDs returned by the replacement and never writes lines', () => {
+  const saved = { countingRound: 0, lines: [{ ...rows[0], id: 91, countedQty: 5 }] }
+  assert.deepEqual(openingSubmission(saved), { expectedLineIds: [91], expectedCountingRound: 0 })
+})
+
+test('both save and submit keep the draft round even if identical lines are recounted again', () => {
+  const lines = [{ ...rows[0], recountRequested: true }]
+  const draft = { countingRound: 1, lines }
+  for (const submit of [false, true]) {
+    const body = countRequest(draft, { 80: '11' }, {}, submit)
+    assert.equal(body.expectedCountingRound, 1)
+    assert.equal(body.lines[0].countedQty, 11)
+    assert.deepEqual(body.lines[0].expected, { countedQty: null, damagedQty: 0, recountRequested: true })
+  }
+  assert.equal(changedCountRows(draft, { countingRound: 2, lines }), null)
+  const changed = [{ ...lines[0], countedQty: 12 }]
+  assert.equal(changedCountRows(draft, { countingRound: 2, lines: changed }), null)
+  assert.deepEqual(changedCountRows(draft, { countingRound: 1, lines: changed }), changed)
+})
+
+test('a recount of opening stock sends only the requested rows', () => {
+  const draft = { countingRound: 1, lines: [rows[0], { ...rows[1], recountRequested: true }] }
+  const body = countRequest(draft, { 81: '9' }, { 81: '1' }, true)
+  assert.deepEqual(body.lines.map((line) => line.lineId), [81])
+  assert.equal(body.expectedCountingRound, 1)
+})
+
 test('accepting updates compares IDs and damage without treating reordered rows as edits', () => {
   const changed = { ...rows[1], damagedQty: 1 }
-  assert.deepEqual(changedCountRows(rows, [rows[2], changed, rows[0]]), [changed])
-  assert.equal(changedCountRows(rows, [rows[0]]), null)
-  assert.equal(changedCountRows(rows, rows.map((r) => ({ ...r, recountRequested: true }))), null)
+  const sheet = (lines) => ({ countingRound: 0, lines })
+  assert.deepEqual(changedCountRows(sheet(rows), sheet([rows[2], changed, rows[0]])), [changed])
+  assert.equal(changedCountRows(sheet(rows), sheet([rows[0]])), null)
+  assert.equal(changedCountRows(sheet(rows), sheet(rows.map((r) => ({ ...r, recountRequested: true })))), null)
   assert.deepEqual(localCountEdits(rows, { 80: '0', 81: '16', 82: '' }, 'countedQty'), { 80: '0' })
 })

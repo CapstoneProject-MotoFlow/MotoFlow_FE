@@ -1,6 +1,32 @@
 import type { CountDto } from './countApi'
 
 type CountLine = Pick<CountDto['lines'][number], 'id' | 'countedQty' | 'damagedQty' | 'recountRequested'>
+type CountSnapshot = Pick<CountDto, 'countingRound' | 'lines'>
+
+export function recordingRows({ lines }: CountSnapshot) {
+  const requested = lines.filter((line) => line.recountRequested)
+  return requested.length ? requested : lines
+}
+
+/** The opening sheet was already replaced. Submit only the identities returned by that save. */
+export function openingSubmission(saved: CountSnapshot) {
+  return {
+    expectedLineIds: saved.lines.map((line) => line.id),
+    expectedCountingRound: saved.countingRound,
+  }
+}
+
+export function countRequest(
+  draft: CountSnapshot,
+  values: Record<number, string>,
+  damaged: Record<number, string>,
+  submit: boolean,
+) {
+  return {
+    expectedCountingRound: draft.countingRound,
+    lines: countChanges(recordingRows(draft), values, damaged, submit),
+  }
+}
 
 export function localCountEdits(
   rows: CountLine[],
@@ -15,11 +41,12 @@ export function localCountEdits(
 }
 
 /** Show the latest persisted quantities before the counter decides whether to keep a draft. */
-export function changedCountRows<T extends CountLine>(previous: CountLine[], current: T[]) {
-  const byId = new Map(previous.map((line) => [line.id, line]))
-  if (byId.size !== current.length) return null
-  const changed: T[] = []
-  for (const line of current) {
+export function changedCountRows(previous: CountSnapshot, current: CountSnapshot) {
+  if (previous.countingRound !== current.countingRound) return null
+  const byId = new Map(previous.lines.map((line) => [line.id, line]))
+  if (byId.size !== current.lines.length) return null
+  const changed: CountDto['lines'] = []
+  for (const line of current.lines) {
     const old = byId.get(line.id)
     if (!old || old.recountRequested !== line.recountRequested) return null
     if (old.countedQty !== line.countedQty || old.damagedQty !== line.damagedQty)
