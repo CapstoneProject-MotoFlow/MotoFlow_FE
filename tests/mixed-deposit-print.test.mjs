@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createServer } from 'vite'
 
-let server, cache, DocumentPrintPage, afterDepositRoute
+let server, cache, DocumentPrintPage, afterDepositRoute, resetMixedDepositPrintScroll
 const path = (id) => '/documents/PAYMENT/' + id
 const result = { ok: true, paymentId: 32, verified: true }
 
@@ -40,6 +40,9 @@ before(async () => {
   ))
   ;({ afterDepositRoute } = await server.ssrLoadModule(
     '/src/modules/sales/salesDeposit.ts',
+  ))
+  ;({ resetMixedDepositPrintScroll } = await server.ssrLoadModule(
+    '/src/modules/documents/printScroll.ts',
   ))
 })
 after(async () => {
@@ -132,6 +135,19 @@ test('verified mixed deposit prints both original receipts, in one view and the 
   assert.match(sheets[1], /PT-32.*Chuyển khoản.*230\.000/s)
   assert.match(html, /In cả hai phiếu/)
   assert.match(html, /href="\/sales-orders\/9"/)
+})
+
+test('opening a mixed deposit print page resets the previous page scroll', () => {
+  const previous = globalThis.window
+  const calls = []
+  globalThis.window = { scrollTo: (...args) => calls.push(args) }
+  try {
+    resetMixedDepositPrintScroll()
+    assert.deepEqual(calls, [[0, 0]])
+  } finally {
+    if (previous === undefined) delete globalThis.window
+    else globalThis.window = previous
+  }
 })
 
 test('one receipt cannot be printed as a complete deposit if the second is missing or loading', () => {

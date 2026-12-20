@@ -35,6 +35,7 @@ import type { Customer } from '../customers/types'
 import {
   discountedPrice,
   orderLinesWithNowQty,
+  retailFullWaitBlocker,
   salesTotal,
   splitLine,
   validQuantity,
@@ -474,6 +475,9 @@ export function SalesOrderFormView({
     (preorderActive ||
       stockSplit.some((line) => line.later > 0) ||
       stockShortages.length > 0)
+  const retailWaitingBlocker = canCreatePendingRemainder
+    ? retailFullWaitBlocker(type, stockSplit)
+    : ''
   const splitActive = canCreatePendingRemainder
   const saleReferenceTotal = splitActive
     ? salesTotal(
@@ -590,6 +594,8 @@ export function SalesOrderFormView({
             ? 'Khách lẻ chỉ mua được số đang có. Giảm số lượng hoặc tạo hồ sơ khách để chờ hàng.'
             : canCreatePendingRemainder && unhandledShortage
               ? 'Không có phần nào để bán hoặc chờ hàng. Nhập số lấy ngay để tạo đơn.'
+              : retailWaitingBlocker
+                ? retailWaitingBlocker
               : depositError
               ? depositError
               : canCreatePendingRemainder && expectedReady && expectedReady < todayIso()
@@ -777,6 +783,7 @@ export function SalesOrderFormView({
         className="pos-layout"
         noValidate
         onInput={validation.onInput}
+        onChangeCapture={() => setError('')}
         onSubmit={(event) => {
           event.preventDefault()
           if (!validation.check(event.currentTarget)) return
@@ -878,8 +885,8 @@ export function SalesOrderFormView({
                         <th className="pos-col-split-qty">Lấy sau</th>
                       </>
                     )}
-                    <th className="pos-col-money">Đơn giá</th>
-                    <th className="pos-col-money">Thành tiền</th>
+                    <th className="pos-col-money pos-col-unit">Đơn giá</th>
+                    <th className="pos-col-money pos-col-total">Thành tiền</th>
                     <th className="pos-col-action" aria-label="Thao tác" />
                   </tr>
                 </thead>
@@ -927,6 +934,14 @@ export function SalesOrderFormView({
                             <code>{product.sku}</code>
                             {sellable != null &&
                               ` · còn bán được ${number.format(sellable)} ${product.baseUnit}${heldByOthersQty ? ` (đã trừ ${number.format(heldByOthersQty)} đang giữ)` : ''}`}
+                          </small>
+                          <small className="pos-unit-price">
+                            Đơn giá{' '}
+                            {unitPrice == null
+                              ? retailPrice == null
+                                ? 'Chưa có giá'
+                                : '—'
+                              : vnd(unitPrice)}
                           </small>
                           {walkIn ? (
                             walkInLeft != null && (
@@ -1051,7 +1066,7 @@ export function SalesOrderFormView({
                             </td>
                           </>
                         )}
-                        <td className="pos-col-money">
+                        <td className="pos-col-money pos-col-unit">
                           {unitPrice == null ? (
                             <span className="pos-muted">
                               {retailPrice == null ? 'Chưa có giá' : '—'}
@@ -1068,7 +1083,7 @@ export function SalesOrderFormView({
                             </>
                           )}
                         </td>
-                        <td className="pos-col-money pos-line-total">
+                        <td className="pos-col-money pos-col-total pos-line-total">
                           {lineTotal == null ? '—' : vnd(lineTotal)}
                         </td>
                         <td className="pos-col-action">
@@ -1285,6 +1300,7 @@ export function SalesOrderFormView({
                 aria-checked={type === value}
                 className={type === value ? 'is-active' : ''}
                 onClick={() => {
+                  setError('')
                   setType(value)
                   setDiscount('0')
                   // Review #72 (72-4): đổi loại giá thì tắt Đặt trước, không tự bật lại khi quay về bán buôn.
@@ -1518,7 +1534,10 @@ export function SalesOrderFormView({
                     type="button"
                     className="mf-btn mf-btn--secondary pos-preorder-toggle"
                     aria-pressed={preorder}
-                    onClick={() => setPreorder((current) => !current)}
+                    onClick={() => {
+                      setError('')
+                      setPreorder((current) => !current)
+                    }}
                     disabled={busy}
                     title="Khách hẹn hôm khác mới lấy: cả đơn thành đơn chờ hàng, không giữ hàng; khi chuyển sang soạn mới kiểm tồn."
                   >

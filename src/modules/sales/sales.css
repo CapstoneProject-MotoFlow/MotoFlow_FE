@@ -487,6 +487,11 @@
   width: 100%;
   min-width: 580px;
 }
+.sales-detail-table-scroll .stock-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
 .sales-detail-products .stock-table th {
   font-size: 14px;
   font-weight: 500;
@@ -503,9 +508,24 @@
 .sales-detail-products .stock-table td:first-child {
   min-width: 190px;
 }
+.sales-detail-table-scroll .stock-table td:first-child {
+  min-width: 0;
+}
 .sales-detail-products .stock-table small {
   font-size: 14px;
   margin-top: 5px;
+}
+.sales-detail-table-scroll .stock-table :is(th, td) {
+  padding: 10px 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sales-detail-table-scroll .stock-table th {
+  white-space: normal;
+  line-height: 1.35;
+}
+.sales-detail-table-scroll .stock-table :is(th, td):first-child {
+  width: 34%;
 }
 .sales-short {
   color: #c33440;
@@ -1649,6 +1669,8 @@
   display: flex;
   flex-direction: column;
   overflow: visible;
+  container-name: pos-lines;
+  container-type: inline-size;
 }
 .pos-search {
   position: relative;
@@ -1822,6 +1844,11 @@
   margin-top: 3px;
   color: var(--mf-muted);
   font-size: 14px;
+}
+.sales-workspace .pos-unit-price {
+  display: none;
+  color: var(--mf-muted);
+  font-size: 13px;
 }
 .pos-line-meta code {
   font:
@@ -2152,6 +2179,12 @@
     min-height: 0;
   }
 }
+@media (max-width: 767px) {
+  .sales-detail-table-scroll .stock-table {
+    min-width: 580px;
+    table-layout: auto;
+  }
+}
 .sales-workspace.pos-page input[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;
@@ -2163,6 +2196,69 @@
 }
 .pos-table .mf-btn--sm {
   padding: 0 10px;
+}
+
+@container pos-lines (max-width: 700px) {
+  .pos-table-wrap {
+    overflow-x: visible;
+  }
+  .pos-table {
+    table-layout: fixed;
+  }
+  .pos-table th {
+    padding: 8px 4px;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .pos-table td {
+    padding: 10px 4px;
+  }
+  .pos-table .pos-col-no {
+    display: none;
+  }
+  .pos-table .pos-col-qty {
+    width: 64px;
+    text-align: center;
+  }
+  .pos-table .pos-col-split-qty {
+    width: 54px;
+    text-align: center;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .pos-table .pos-col-unit {
+    display: none;
+  }
+  .pos-table .pos-col-total {
+    width: 108px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .pos-table .pos-col-action {
+    width: 46px;
+    padding-inline: 3px;
+  }
+  .pos-table .pos-col-action .mf-btn--sm {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 3px;
+  }
+  .sales-workspace.pos-page .pos-qty {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: 4px;
+    font-size: 16px;
+  }
+  .sales-workspace .pos-unit-price {
+    display: block;
+    margin-top: 2px;
+  }
+  .pos-table .pos-line-name,
+  .pos-table .pos-line-meta {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Màn Ghi số đã lấy (Staff xuất hàng): cột Ghi chú cho từng dòng. */

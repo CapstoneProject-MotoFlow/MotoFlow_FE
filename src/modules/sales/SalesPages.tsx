@@ -33,7 +33,7 @@ import {
   salesTotal,
   discountedPrice,
   mayCancel,
-  pickedReady,
+  pickingSubmitBlocker,
   suggestedPickingQty,
   type SalesOrder,
   type SalesLine,
@@ -1103,7 +1103,7 @@ export function SalesOrderDetailView({
             )}
           </section>
           <section className="sales-detail-products">
-            <div className="stock-table-scroll">
+            <div className="stock-table-scroll sales-detail-table-scroll">
               <table className="stock-table">
                 <thead>
                   <tr>
@@ -1466,6 +1466,7 @@ export function RecordPickedView({
     (l) => l.picked != null && l.picked < l.requested,
   ).length
   const editable = order?.actions?.canRecordPicking ?? false
+  const pickBlocker = pickingSubmitBlocker(lines, editable)
   return (
     <Shell
       title={'Ghi số đã lấy' + (order ? ' ' + order.code : '')}
@@ -1661,15 +1662,7 @@ export function RecordPickedView({
               Hủy
             </Link>
             <button
-              disabled={
-                !editable ||
-                busy ||
-                !pickedReady(lines) ||
-                lines.some(
-                  (l) =>
-                    (l.picked ?? 0) < l.requested && !l.shortReason?.trim(),
-                )
-              }
+              disabled={!editable || busy || !!pickBlocker}
               onClick={async () => {
                 if (!order || lock.current) return
                 lock.current = true
@@ -1698,33 +1691,11 @@ export function RecordPickedView({
             >
               {busy ? 'Đang gửi…' : 'Gửi số đã lấy'}
             </button>
-            {(() => {
-              const badQty = lines.find(
-                (l) =>
-                  l.picked != null &&
-                  (l.picked > l.requested ||
-                    l.picked < 0 ||
-                    !Number.isInteger(l.picked)),
-              )
-              const reason = !editable
-                ? 'Đơn hiện không ở trạng thái cho phép ghi số lấy hàng.'
-                : badQty
-                  ? `Số lượng ${badQty.sku} không được vượt quá ${badQty.requested}.`
-                  : !pickedReady(lines)
-                    ? 'Nhập đủ số lượng hợp lệ cho từng dòng.'
-                    : lines.some(
-                          (l) =>
-                            (l.picked ?? 0) < l.requested &&
-                            !l.shortReason?.trim(),
-                        )
-                      ? 'Nhập lý do thiếu hàng cho các dòng lấy ít hơn yêu cầu.'
-                      : ''
-              return reason ? (
-                <small className="sales-action-reason" role="status">
-                  {reason}
-                </small>
-              ) : null
-            })()}
+            {pickBlocker && (
+              <small className="sales-action-reason" role="status">
+                {pickBlocker}
+              </small>
+            )}
           </div>
         </footer>
       </div>
