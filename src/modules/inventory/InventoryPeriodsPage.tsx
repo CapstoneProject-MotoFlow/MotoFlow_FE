@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import { formatDateTime, formatMoney } from '../../shared/utils/format'
@@ -87,15 +87,19 @@ export default function InventoryPeriodsPage() {
   const [query, setQuery] = useState('')
   const [storeId, setStoreId] = useState('')
   const [categoryId, setCategoryId] = useState('')
-  const [closing, setClosing] = useState(false)
+  const closing = !!id && searchParams.get('close') === '1'
   const [confirmed, setConfirmed] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [modalKey, setModalKey] = useState(closing ? id : undefined)
+  const nextModalKey = closing ? id : undefined
+  if (modalKey !== nextModalKey) {
+    setModalKey(nextModalKey)
+    setConfirmed(false)
+    setError('')
+  }
+  const [busy, setBusy] = useState(false)
   const [year, setYear] = useState(String(new Date().getFullYear()))
   const categories = useInventoryData<Category[]>('/part-categories')
-  useEffect(() => {
-    if (id && searchParams.get('close') === '1') setClosing(true)
-  }, [id, searchParams])
   const periods = useInventoryData<PeriodRow[]>('/inventory-periods', {}, revision)
   const balances = useInventoryData<Balances>(
     id ? `/inventory-periods/${id}/balances` : '',
@@ -111,9 +115,20 @@ export default function InventoryPeriodsPage() {
   )
   const closeModalRef = useRef<HTMLElement>(null)
   function closeModal() {
-    setClosing(false)
-    if (searchParams.has('close')) setSearchParams({})
+    const next = new URLSearchParams(searchParams)
+    next.delete('close')
+    setSearchParams(next, { replace: true })
   }
+  function openModal() {
+    const next = new URLSearchParams(searchParams)
+    next.set('close', '1')
+    setConfirmed(false)
+    setError('')
+    setSearchParams(next, { replace: true })
+  }
+  const onEscape = useEffectEvent(() => {
+    if (!busy) closeModal()
+  })
   // Focus-trap/Esc/khóa cuộn/trả focus giống các popup dùng chung (ConfirmDialog, FormDialog).
   useEffect(() => {
     if (!closing) return
@@ -122,7 +137,7 @@ export default function InventoryPeriodsPage() {
     document.body.style.overflow = 'hidden'
     closeModalRef.current?.querySelector<HTMLElement>('button')?.focus()
     const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) closeModal()
+      if (event.key === 'Escape') onEscape()
       if (event.key !== 'Tab') return
       const controls = Array.from(
         closeModalRef.current?.querySelectorAll<HTMLElement>(
@@ -145,7 +160,6 @@ export default function InventoryPeriodsPage() {
       document.removeEventListener('keydown', key)
       previous?.focus()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closing])
   const years = useMemo(
     () => [...new Set((periods.data ?? []).map((item) => item.month.slice(0, 4)))].sort().reverse(),
@@ -159,7 +173,7 @@ export default function InventoryPeriodsPage() {
     setError('')
     try {
       await axiosClient.post(`/inventory-periods/${id}/close`)
-      setClosing(false)
+      closeModal()
       setConfirmed(false)
       setRevision((value) => value + 1)
     } catch (failure) {
@@ -208,7 +222,7 @@ export default function InventoryPeriodsPage() {
     <main className="inventory-workspace inventory-screen period-screen">
       <InventoryHeader title={data ? `Kỳ ${Number(data.period.month.slice(5))}/${data.period.month.slice(0, 4)}` : 'Chi tiết kỳ kho'}>
         <Link className="mf-btn mf-btn--secondary" to="/inventory/periods">Các kỳ kho</Link>
-        {data?.period.nextToClose && <button className="mf-btn mf-btn--primary" onClick={() => { setClosing(true); setConfirmed(false); setError('') }}>Đóng kỳ</button>}
+        {data?.period.nextToClose && <button className="mf-btn mf-btn--primary" onClick={openModal}>Đóng kỳ</button>}
       </InventoryHeader>
       <InventoryNotice loading={balances.loading} error={balances.error} onRetry={balances.reload} />
       {data && <>

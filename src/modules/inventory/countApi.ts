@@ -49,6 +49,7 @@ export type CountDto = CountRow & {
   cancellationReason: string | null
   decisionReason: string | null
   awaitingBookQuantities: boolean
+  resultSubmitted?: boolean
   request: CountRequest | null
   lines: {
     id: number

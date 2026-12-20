@@ -1,5 +1,5 @@
 import PageBackLink from '../../shared/ui/PageBackLink'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useInventoryData, useInventoryScope, inventoryError } from './api'
 import { InventoryHeader, InventoryPanel, InventoryNotice } from './components'
@@ -66,7 +66,7 @@ export default function CountLiveDetail() {
       manager && !!d,
       { live: true },
     ),
-    submitted = assignment.data?.current?.status === 'RESULT_SUBMITTED',
+    submitted = d?.resultSubmitted ?? (assignment.data?.current?.status === 'RESULT_SUBMITTED'),
     open = d && ['DRAFT', 'COUNTING'].includes(d.status),
     own = staff || assignment.data?.current?.assigneeId === scope.user?.id
   const openingCosts = useInventoryData<OpeningCostsResponse>(
@@ -315,6 +315,7 @@ export default function CountLiveDetail() {
           </InventoryPanel>
           {scope.owner && d.countType === 'OPENING' && d.status === 'AWAITING_APPROVAL' && (
             <OpeningCostsPanel
+              key={openingCosts.data?.stockCountId ?? id}
               data={openingCosts.data}
               loading={openingCosts.loading}
               error={openingCosts.error}
@@ -544,21 +545,14 @@ function OpeningCostsPanel({
   onRetry: () => void
   onSaved: () => void
 }) {
-  const [costs, setCosts] = useState<Record<number, string>>({})
+  const [edits, setEdits] = useState<Record<number, string>>({})
+  const costs = Object.fromEntries((data?.parts ?? []).map((part) => [
+    part.productId,
+    edits[part.productId] ?? (part.initialUnitCost == null ? '' : String(part.initialUnitCost)),
+  ]))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [saveError, setSaveError] = useState('')
-  useEffect(() => {
-    if (data)
-      setCosts(
-        Object.fromEntries(
-          data.parts.map((part) => [
-            part.productId,
-            part.initialUnitCost == null ? '' : String(part.initialUnitCost),
-          ]),
-        ),
-      )
-  }, [data])
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!data || busy) return
@@ -575,6 +569,7 @@ function OpeningCostsPanel({
           })),
       })
       setMessage('Đã lưu giá vốn ban đầu.')
+      setEdits({})
       onSaved()
     } catch (failure) {
       setSaveError(inventoryError(failure))
@@ -621,7 +616,7 @@ function OpeningCostsPanel({
                           required={!part.locked}
                           disabled={part.locked || busy}
                           value={costs[part.productId] ?? ''}
-                          onChange={(event) => setCosts((values) => ({ ...values, [part.productId]: event.target.value }))}
+                          onChange={(event) => setEdits((values) => ({ ...values, [part.productId]: event.target.value }))}
                         />
                         {part.locked && <small>Đã khóa sau khi duyệt</small>}
                       </td>

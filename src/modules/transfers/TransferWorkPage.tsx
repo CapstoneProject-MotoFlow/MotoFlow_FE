@@ -14,7 +14,7 @@ import {
 import { dateTime } from '../inventory/presentation'
 import { formatDate } from '../../shared/utils/format'
 import { useLiveReloadPause } from '../../shared/live/useLiveReload'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import InspectionNoteField from '../receiving/InspectionNoteField'
@@ -331,6 +331,18 @@ function WorkEditor({
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const serverSnapshot = buildInitialWorkValues(lines, mode)
+  const serverNote = receipt?.inspectionNote ?? ''
+  const serverKey = JSON.stringify([serverSnapshot, serverNote])
+  const [snapshotKey, setSnapshotKey] = useState(serverKey)
+  if (snapshotKey !== serverKey) {
+    setSnapshotKey(serverKey)
+    if (!files.length && !reason && JSON.stringify([values, inspectionNote]) === snapshotKey) {
+      setValues(serverSnapshot)
+      setInspectionNote(serverNote)
+    } else {
+      setValues(Object.fromEntries(Object.entries(serverSnapshot).map(([key, value]) => [key, values[Number(key)] ?? value])))
+    }
+  }
   const dirty =
     files.length > 0 ||
     reason !== '' ||
@@ -348,15 +360,6 @@ function WorkEditor({
       )
     })
   useLiveReloadPause(dirty || busy || !!action)
-  useEffect(() => {
-    if (dirty) return
-    const nextLines =
-      preparation?.lines ??
-      receipt?.lines ??
-      order!.lines.filter((l) => (l.extraReceivedQty ?? 0) > 0)
-    setValues(buildInitialWorkValues(nextLines, mode))
-    setInspectionNote(receipt?.inspectionNote ?? '')
-  }, [preparation, receipt, order, mode, dirty])
   const lock = useRef(false),
     bm = scope.user?.role === 'BRANCH_MANAGER',
     resultSubmitted =
@@ -484,10 +487,11 @@ function WorkEditor({
       const payload =
         mode === 'prepare'
           ? {
-              lines: lines.map((l) => ({
+              lines: preparation!.lines.map((l) => ({
                 productId: l.productId,
                 preparedQty: values[l.productId].qty,
                 shortReason: values[l.productId].reason,
+                expected: { preparedQty: l.preparedQty, shortReason: l.shortReason },
               })),
             }
           : mode === 'receipt'
