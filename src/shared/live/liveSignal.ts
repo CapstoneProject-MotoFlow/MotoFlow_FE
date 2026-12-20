@@ -6,6 +6,7 @@
 // Internal target, not window, so the module also runs in node tests.
 const target = new EventTarget()
 const EVENT = 'live-changed'
+const PAUSE = 'live-pause'
 let holds = 0
 let pending = false
 
@@ -21,6 +22,7 @@ export function emitLiveChanged(): void {
 /** Holds the signal; returns release (calling release twice is a no-op). */
 export function holdLiveReload(): () => void {
   holds++
+  if (holds === 1) target.dispatchEvent(new Event(PAUSE))
   let released = false
   return () => {
     if (released) return
@@ -31,6 +33,34 @@ export function holdLiveReload(): () => void {
       target.dispatchEvent(new Event(EVENT))
     }
   }
+}
+
+/** Discard a late response if editing starts during the debounce or request.
+ * When the last editor releases its hold, fetch the current data once. */
+export function scheduleQuietRefresh(
+  refresh: (signal: AbortSignal) => void | Promise<void>,
+  delay = 200,
+) {
+  const controller = new AbortController()
+  const stop = () => {
+    clearTimeout(timer)
+    controller.abort()
+    target.removeEventListener(PAUSE, pause)
+  }
+  const pause = () => {
+    pending = true
+    stop()
+  }
+  const timer = setTimeout(async () => {
+    try {
+      await refresh(controller.signal)
+    } finally {
+      target.removeEventListener(PAUSE, pause)
+    }
+  }, delay)
+  if (holds > 0) pause()
+  else target.addEventListener(PAUSE, pause)
+  return stop
 }
 
 export function subscribeLiveChanged(listener: () => void): () => void {

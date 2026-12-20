@@ -5,7 +5,8 @@
  * Công dụng: Cây nhóm phụ tùng; mở/đóng nhóm con; tạo/sửa/đổi trạng thái. CategoryRow dựng mỗi dòng; khóa loại xe khi sửa nhóm con.
  */
 import ConfirmDialog from '../../../shared/ui/ConfirmDialog'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import axiosClient from '../../../shared/api/axiosClient'
 import FormDialog from '../../../shared/ui/FormDialog'
 import { apiMessage } from '../../suppliers/supplierService'
@@ -43,8 +44,6 @@ const flatten = (rows: Category[]): Category[] =>
   rows.flatMap((row) => [row, ...flatten(row.children || [])])
 /** PartCategoriesPage: Cây nhóm phụ tùng; mở/đóng nhóm con; tạo/sửa/đổi trạng thái. CategoryRow dựng mỗi dòng; khóa loại xe khi sửa nhóm con. */
 export default function PartCategoriesPage() {
-  const [rows, setRows] = useState<Category[]>([])
-  const [counts, setCounts] = useState<Record<number, number>>({})
   const [tab, setTab] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<number[]>([])
@@ -52,39 +51,19 @@ export default function PartCategoriesPage() {
   const [parent, setParent] = useState<Category | null>(null)
   const [vehicle, setVehicle] = useState('MOTORCYCLE')
   const [description, setDescription] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
   const [confirming, setConfirming] = useState<Category | null>(null)
   const [confirmError, setConfirmError] = useState('')
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    axiosClient
-      .get<Category[]>('/part-categories')
-      .then((response) => {
-        if (!active) return
-        setRows(response.data)
-        setLoading(false)
-        setCounts(
-          Object.fromEntries(
-            flatten(response.data).map((row) => [row.id, row.productCount]),
-          ),
-        )
-      })
-      .catch((e) => {
-        if (active) {
-          setError(apiMessage(e))
-          setLoading(false)
-        }
-      })
-    return () => {
-      active = false
-    }
-  }, [revision])
+  const request = usePageRequest(
+    String(revision),
+    () => axiosClient.get<Category[]>('/part-categories').then((r) => r.data),
+    apiMessage,
+  )
+  const rows = request.data ?? []
+  const counts = Object.fromEntries(flatten(rows).map((row) => [row.id, row.productCount]))
+  const { loading, error } = request
   function launch(row: Category | null, ancestor: Category | null = null) {
     setEditing(row)
     setParent(ancestor)
@@ -119,7 +98,6 @@ export default function PartCategoriesPage() {
   async function toggle(row: Category) {
     if (busy) return
     setBusy(true)
-    setError('')
     try {
       await axiosClient.post(
         `/part-categories/${row.id}/${row.status === 'ACTIVE' ? 'deactivate' : 'activate'}`,

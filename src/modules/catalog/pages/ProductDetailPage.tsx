@@ -7,9 +7,10 @@ import { AvailabilityButton } from '../../inventory/StockDetails'
  * Công dụng: Thông tin phụ tùng, hình ảnh, giá, tương thích xe, tồn; Owner xem nhiều kho; sửa và xác nhận ngừng/mở kinh doanh theo quyền. StockBreakdown là component con giải thích các loại tồn không khả dụng.
  */
 import { mapConcurrent } from '../../../shared/utils/mapConcurrent'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../shared/hooks/useAuth'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import { canEditCatalog } from '../../../shared/utils/roles'
 import axiosClient from '../../../shared/api/axiosClient'
 import { apiMessage } from '../../suppliers/supplierService'
@@ -88,13 +89,8 @@ export default function ProductDetailPage() {
     : user?.role === 'BRANCH_MANAGER'
       ? '/branch-manager/products'
       : '/staff/products'
-  const [data, setData] = useState<Product | null>(null)
-  const [stocks, setStocks] = useState<{ store: Store; stock: Stock | null }[]>(
-    [],
-  )
-  const [stockError, setStockError] = useState('')
-  const [error, setError] = useState('')
-  const [image, setImage] = useState(0)
+  const [selectedImage, setSelectedImage] = useState({ id, index: 0 })
+  const image = selectedImage.id === id ? selectedImage.index : 0
   const [viewing, setViewing] = useState(false)
   const [revision, setRevision] = useState(0)
   const [settings, setSettings] = useState<{
@@ -106,47 +102,30 @@ export default function ProductDetailPage() {
   const navigate = useNavigate()
   const manager = user?.role === 'BRANCH_MANAGER'
   const movementsPath = '/inventory/movements?productId=' + id
-  useEffect(() => {
-    let active = true
-    setData(null)
-    setError('')
-    setStockError('')
-    setStocks([])
-    setImage(0)
-    axiosClient
-      .get<Product>(`/products/${id}`)
-      .then((r) => {
-        if (active) setData(r.data)
-      })
-      .catch((e) => {
-        if (active) setError(apiMessage(e))
-      })
-    if (owner)
-      axiosClient
-        .get<Store[]>('/stores')
-        .then(async (r) => {
-          const result = await mapConcurrent(
-            r.data,
-            4,
-            async (store) => ({
-              store,
-              stock: (
-                await axiosClient.get<Product>(`/products/${id}`, {
-                  params: { storeId: store.id },
-                })
-              ).data.stock,
-            }),
-            () => active,
-          )
-          if (active) setStocks(result)
-        })
-        .catch((e) => {
-          if (active) setStockError(apiMessage(e))
-        })
-    return () => {
-      active = false
-    }
-  }, [id, owner, revision])
+  const requestKey = JSON.stringify([id, owner, revision])
+  const { data, error } = usePageRequest(
+    requestKey,
+    () => axiosClient.get<Product>(`/products/${id}`).then((r) => r.data),
+    apiMessage,
+    !!id,
+  )
+  const stockRequest = usePageRequest(
+    requestKey,
+    async (signal) => {
+      const { data: stores } = await axiosClient.get<Store[]>('/stores', { signal })
+      return mapConcurrent(stores, 4, async (store) => ({
+        store,
+        stock: (await axiosClient.get<Product>(`/products/${id}`, {
+          params: { storeId: store.id },
+          signal,
+        })).data.stock,
+      }), () => !signal.aborted)
+    },
+    apiMessage,
+    !!id && owner,
+  )
+  const stocks = stockRequest.data ?? []
+  const stockError = stockRequest.error
   // Kho của tài khoản (BM) hoặc kho được chọn (Owner): tải đúng một dòng tồn để mở hộp thoại Vị trí / Ngưỡng.
   async function openSettings(mode: 'location' | 'threshold', storeId?: number) {
     setSettingsError('')
@@ -224,7 +203,7 @@ export default function ProductDetailPage() {
                       key={url}
                       aria-label={`Xem ảnh ${i + 1}`}
                       aria-pressed={image === i}
-                      onClick={() => setImage(i)}
+                      onClick={() => setSelectedImage({ id, index: i })}
                     >
                       <img src={url} alt={`Ảnh ${i + 1}`} />
                     </button>

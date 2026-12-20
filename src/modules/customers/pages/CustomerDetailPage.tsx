@@ -8,7 +8,8 @@ import CustomerCreditActions from '../../receivables/CustomerCreditActions'
  * Đường dẫn: /owner/customers/:id/debts, /owner/customers/:id, /branch-manager/customers/:id/debts, /branch-manager/customers/:id.
  * Công dụng: Hồ sơ, công nợ, đơn, thanh toán, lịch sử mua chịu, nhu cầu chưa đáp ứng; PaymentTable là component con hiển thị giao dịch thanh toán.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../../shared/hooks/useAuth'
 import axiosClient from '../../../shared/api/axiosClient'
@@ -99,8 +100,6 @@ export default function CustomerDetailPage() {
   const { user } = useAuth()
   const owner = user?.role === 'OWNER'
   const base = owner ? '/owner/customers' : '/branch-manager/customers'
-  const [data, setData] = useState<Data | null>(null)
-  const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
   const [creditOpen, setCreditOpen] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -125,22 +124,12 @@ export default function CustomerDetailPage() {
     .map((d) => d.dueDate)
     .sort()[0]
 
-  useEffect(() => {
-    let active = true
-    setData(null)
-    setError('')
-    axiosClient
-      .get<Data>(`/customers/${id}`)
-      .then((r) => {
-        if (active) setData(r.data)
-      })
-      .catch((e) => {
-        if (active) setError(apiMessage(e))
-      })
-    return () => {
-      active = false
-    }
-  }, [id, revision])
+  const { data, error } = usePageRequest(
+    JSON.stringify([id, revision]),
+    () => axiosClient.get<Data>(`/customers/${id}`).then((r) => r.data),
+    apiMessage,
+    !!id,
+  )
   if (error)
     return (
       <main className="dashboard-content">

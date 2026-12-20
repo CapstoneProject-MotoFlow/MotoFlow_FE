@@ -10,6 +10,7 @@ import OwnerOverview from '../../owner/pages/OwnerOverview'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../../shared/hooks/useAuth'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import {
   loadDashboard,
   searchOwnerProducts,
@@ -23,10 +24,7 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const role = user?.role || 'STAFF'
-  const [data, setData] = useState<DashboardData | null>(null)
-  const [loading, setLoading] = useState(true)
   const [selectedAccount, setSelectedAccount] = useState<number | null>(null)
-  const [error, setError] = useState('')
   const [productQuery, setProductQuery] = useState('')
   const [productHits, setProductHits] = useState<{
     q: string
@@ -55,26 +53,11 @@ export default function DashboardPage() {
   }, [role, trimmedQuery])
   const ownerSearching = !!trimmedQuery && productHits?.q !== trimmedQuery
   const ownerProducts = productHits?.q === trimmedQuery ? productHits.items : []
-  useEffect(() => {
-    let mounted = true
-    setLoading(true)
-    loadDashboard(role)
-      .then((result) => {
-        if (mounted) setData(result)
-      })
-      .catch(() => {
-        if (mounted)
-          setError(
-            'Không tải được dữ liệu. Vui lòng thử lại sau hoặc báo quản trị viên.',
-          )
-      })
-      .finally(() => {
-        if (mounted) setLoading(false)
-      })
-    return () => {
-      mounted = false
-    }
-  }, [role])
+  const { data, loading, error } = usePageRequest<DashboardData>(
+    role,
+    () => loadDashboard(role),
+    () => 'Không tải được dữ liệu. Vui lòng thử lại sau hoặc báo quản trị viên.',
+  )
   const searchItems =
     role === 'ADMIN'
       ? (data?.accounts || []).map((item) => ({

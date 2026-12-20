@@ -5,7 +5,8 @@
  * Công dụng: Danh sách/tìm/lọc nhà cung cấp; mở form và thao tác đổi trạng thái.
  */
 import '../supplier-redesign.css'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import { Link } from 'react-router-dom'
 import SupplierForm from '../components/SupplierForm'
 import {
@@ -26,57 +27,25 @@ export default function SuppliersPage() {
   const [status, setStatus] = useState('ACTIVE')
   const [page, setPage] = useState(0)
   const [revision, setRevision] = useState(0)
-  const [hiddenCount, setHiddenCount] = useState<number | null>(null)
-  useEffect(() => {
-    let active = true
-    setHiddenCount(null)
-    if (status !== 'ACTIVE') return
-    const timer = setTimeout(() => {
-      supplierService
-        .list({ q: query, status: 'INACTIVE', page: 0 })
-        .then((result) => {
-          if (active) setHiddenCount(result.totalItems)
-        })
-        .catch(() => {
-          if (active) setHiddenCount(null)
-        })
-    }, 250)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [status, query, revision])
-  const [data, setData] = useState<{ items: Supplier[]; totalItems: number }>({
-    items: [],
-    totalItems: 0,
-  })
+  const hidden = usePageRequest(
+    JSON.stringify([status, query, revision]),
+    () => supplierService.list({ q: query, status: 'INACTIVE', page: 0 }),
+    apiMessage,
+    status === 'ACTIVE',
+    250,
+  )
+  const hiddenCount = hidden.data?.totalItems ?? null
+  const request = usePageRequest(
+    JSON.stringify([query, status, page, revision]),
+    () => supplierService.list({ q: query, status, page }),
+    apiMessage,
+    true,
+    250,
+  )
+  const data = request.data ?? { items: [] as Supplier[], totalItems: 0 }
+  const { loading, error } = request
   const [editing, setEditing] = useState<Supplier | null | undefined>()
-  const [loading, setLoading] = useState(true)
-
-  const [error, setError] = useState('')
   const close = useCallback(() => setEditing(undefined), [])
-  useEffect(() => {
-    let active = true
-    const timer = setTimeout(() => {
-      setLoading(true)
-      setError('')
-      supplierService
-        .list({ q: query, status, page })
-        .then((value) => {
-          if (active) setData(value)
-        })
-        .catch((error) => {
-          if (active) setError(apiMessage(error))
-        })
-        .finally(() => {
-          if (active) setLoading(false)
-        })
-    }, 250)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [query, status, page, revision])
   return (
     <ListPage className="suppliers-page supplier-redesign">
       <ListCard

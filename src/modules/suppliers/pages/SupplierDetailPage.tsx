@@ -5,7 +5,8 @@ import PageBackLink from '../../../shared/ui/PageBackLink'
  * Đường dẫn: /owner/suppliers/:id.
  * Công dụng: Thông tin chi tiết nhà cung cấp và các dữ liệu liên quan API cung cấp.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import { Link, useParams } from 'react-router-dom'
 import axiosClient from '../../../shared/api/axiosClient'
 import SupplierForm from '../components/SupplierForm'
@@ -73,28 +74,16 @@ const date = (value: string | null) =>
 /** SupplierDetailPage: Thông tin chi tiết nhà cung cấp và các dữ liệu liên quan API cung cấp. */
 export default function SupplierDetailPage() {
   const { id } = useParams()
-  const [data, setData] = useState<Detail | null>(null)
-  const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
   const [editing, setEditing] = useState(false)
   const [tab, setTab] = useState('orders')
   const [orderStatus, setOrderStatus] = useState('open')
-  useEffect(() => {
-    let active = true
-    setError('')
-    setData(null)
-    axiosClient
-      .get<Detail>(`/suppliers/${id}`)
-      .then((r) => {
-        if (active) setData(r.data)
-      })
-      .catch((e) => {
-        if (active) setError(apiMessage(e))
-      })
-    return () => {
-      active = false
-    }
-  }, [id, revision])
+  const { data, error } = usePageRequest(
+    JSON.stringify([id, revision]),
+    () => axiosClient.get<Detail>(`/suppliers/${id}`).then((r) => r.data),
+    apiMessage,
+    !!id,
+  )
   return (
     <main className="dashboard-content suppliers-page supplier-redesign supplier-detail-page">
       <PageBackLink to="/owner/suppliers" />

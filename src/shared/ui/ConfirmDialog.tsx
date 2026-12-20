@@ -3,7 +3,7 @@
  * Loại: FORM / POPUP — mở bên trong màn hình, không phải trang riêng.
  * Công dụng: Popup xác nhận hành động; trạng thái đang xử lý, focus, Escape, Tab và khôi phục focus sau đóng.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLiveReloadPause } from '../live/useLiveReload'
 /** ConfirmDialog: Popup xác nhận hành động; trạng thái đang xử lý, focus, Escape, Tab và khôi phục focus sau đóng. */
@@ -26,8 +26,9 @@ export default function ConfirmDialog({
 }) {
   const ref = useRef<HTMLElement>(null)
   const [busy, setBusy] = useState(false)
-  const latest = useRef({ busy, onCancel })
-  latest.current = { busy, onCancel }
+  const cancelOnEscape = useEffectEvent(() => {
+    if (!busy) onCancel()
+  })
   useLiveReloadPause()
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -35,8 +36,7 @@ export default function ConfirmDialog({
     document.body.style.overflow = 'hidden'
     ref.current?.querySelector<HTMLButtonElement>('button')?.focus()
     const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !latest.current.busy)
-        latest.current.onCancel()
+      if (event.key === 'Escape') cancelOnEscape()
       if (event.key === 'Tab') {
         const buttons = Array.from(
           ref.current?.querySelectorAll<HTMLButtonElement>(

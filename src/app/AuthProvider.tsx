@@ -4,7 +4,7 @@
  * Công dụng: Quản lý user đăng nhập trong React Context; khôi phục phiên; xử lý hết phiên, đăng nhập, đăng xuất và hoàn tất đổi mật khẩu; bổ sung tên cửa hàng từ dữ liệu home.
  */
 import { getHome } from '../shared/api/homeService'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthContext } from '../shared/hooks/useAuth'
 import type { AuthUser } from '../shared/types/auth'
@@ -18,15 +18,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [signedOutByChoice, setSignedOutByChoice] = useState(false)
   const [sessionEndedMessage, setSessionEndedMessage] = useState('')
-  const currentUser = useRef(user)
-  currentUser.current = user
+  const currentUser = useEffectEvent(() => user)
   const navigate = useNavigate()
   const [restoring, setRestoring] = useState(true)
   useEffect(() => {
     let active = true,
       busy = false
     const refresh = async () => {
-      const previous = currentUser.current
+      const previous = currentUser()
       if (!previous || busy) return
       busy = true
       try {
@@ -67,7 +66,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
   useEffect(() => {
     const expired = (event: Event) => {
-      if (!currentUser.current) return
+      if (!currentUser()) return
       setUser(null)
       // Giữ lý do ở đây, không ở state của route: RequireAuth cũng chuyển về /login và sẽ ghi đè state đó.
       setSessionEndedMessage(

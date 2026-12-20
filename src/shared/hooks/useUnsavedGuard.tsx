@@ -11,7 +11,7 @@
  * cờ dirty còn giữ nguyên.
  * Cần data router (createBrowserRouter) để useBlocker chặn được điều hướng — xem app/router.tsx.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useBlocker } from 'react-router-dom'
 import ConfirmDialog from '../ui/ConfirmDialog'
 
@@ -23,13 +23,12 @@ export function useUnsavedGuard(deps: unknown[], ready = true) {
   // Chốt mốc so sánh một lần, lúc ready lần đầu — không dùng ref "đã mount chưa" (StrictMode chạy
   // effect mount hai lần ở dev, ref đó sẽ lầm lần chạy thứ hai là "đã có người sửa").
   const baseline = useRef<unknown[] | undefined>(undefined)
-  const captured = useRef(false)
-  if (ready && !captured.current) {
-    baseline.current = deps
-    captured.current = true
-  }
   const dirtyRef = useRef(false)
-  dirtyRef.current = captured.current && !sameDeps(baseline.current!, deps)
+  // Chỉ so sánh dữ liệu đã hiển thị, trước khi người dùng có thể rời trang.
+  useLayoutEffect(() => {
+    if (ready && !baseline.current) baseline.current = deps
+    dirtyRef.current = !!baseline.current && !sameDeps(baseline.current, deps)
+  })
 
   // Phiên hết hạn: AuthProvider bắn sự kiện này trước khi điều hướng về /login — không hỏi lúc đó.
   const sessionExpired = useRef(false)
