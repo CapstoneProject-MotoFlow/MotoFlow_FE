@@ -16,6 +16,7 @@ export default function CoordinationAction({
     productId: number
     sku: string
     quantity: number
+    ordinaryQty?: number
     currentPurchaseQty?: number
   }[]
   returnLines?: {
@@ -184,9 +185,21 @@ export default function CoordinationAction({
               <p className="tf-note">
                 {decision === 'NO_REPLACEMENT'
                   ? 'Không cần giao bù: khi Owner đóng phiếu, số này cộng lại tồn khả dụng kho gửi.'
-                  : 'Nhận sau: chờ lần giao tiếp theo; Owner chỉ đóng phiếu được khi đã nhận đủ.'}{' '}
+                  : 'Chọn “Nhận sau” sẽ mở nhận phần thiếu thông thường trước. Phần giao sai vẫn phải chờ kho gửi xác nhận xuất bù.'}{' '}
                 Phần chưa chọn sẽ tính là mất khi Owner đóng phiếu.
               </p>
+              {decision === 'LATE_DELIVERY' &&
+                valid &&
+                chosen &&
+                'ordinaryQty' in chosen &&
+                typeof chosen.ordinaryQty === 'number' && (
+                  <p className="tf-note" role="status">
+                    Được nhận thêm {Math.min(qty, chosen.ordinaryQty)} ×{' '}
+                    {chosen.sku}.
+                    {qty > chosen.ordinaryQty &&
+                      ` Còn ${qty - chosen.ordinaryQty} chờ kho gửi xác nhận xuất bù.`}
+                  </p>
+                )}
               <label>
                 Lý do
                 <textarea

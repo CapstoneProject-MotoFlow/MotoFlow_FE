@@ -1,3 +1,85 @@
+import type { PartLine, Transfer } from './types'
+
+/** Staff only see the backend cap. A previous backend may still return the whole shortage to managers. */
+export function receivableParts(order: Pick<Transfer, 'status' | 'lines'>) {
+  if (!['IN_TRANSIT', 'RECONCILING'].includes(order.status)) return []
+  return order.lines.flatMap((line) => {
+    const qty =
+      order.status === 'RECONCILING' && line.latePendingQty != null
+        ? Math.min(line.receivableQty, line.latePendingQty)
+        : line.receivableQty
+    return qty > 0 ? [{ ...line, receivableQty: qty }] : []
+  })
+}
+
+export function canReceiveTransfer(
+  order: Pick<Transfer, 'status' | 'lines' | 'receipts'> | undefined,
+) {
+  return (
+    !!order &&
+    receivableParts(order).length > 0 &&
+    !order.receipts.some(
+      (r) => r.receiptType === 'TRANSFER_IN' && r.status !== 'CONFIRMED',
+    )
+  )
+}
+
+export function receiptBlockedMessage(
+  order: Pick<Transfer, 'status' | 'lines' | 'receipts'>,
+) {
+  if (
+    order.receipts.some(
+      (r) => r.receiptType === 'TRANSFER_IN' && r.status !== 'CONFIRMED',
+    )
+  )
+    return 'Lệnh này đã có phiếu nhận đang mở.'
+  if (order.status === 'RECONCILING') {
+    const late = order.lines.some((l) => (l.awaitingLateDecisionQty ?? 0) > 0)
+    const wrong = order.lines.some((l) => (l.awaitingRedispatchQty ?? 0) > 0)
+    if (late && wrong)
+      return 'Chọn “Nhận sau” cho phần thiếu thông thường. Phần giao sai phải chờ kho gửi xác nhận xuất bù.'
+    if (late)
+      return 'Vào “Xử lý phần thiếu” và chọn “Nhận sau” cho số cần nhận tiếp.'
+    if (wrong)
+      return 'Chờ kho gửi xác nhận xuất bù đúng mã trước khi lập phiếu nhận tiếp.'
+  }
+  return 'Lệnh này hiện không có hàng được phép nhận.'
+}
+
+export function redispatchChoices(order: Transfer) {
+  if (order.status !== 'RECONCILING') return []
+  const cases = new Map(
+    order.discrepancies
+      .filter((item) => item.status === 'OPEN')
+      .map((item) => [item.productId, item.id]),
+  )
+  return order.lines.flatMap((line) => {
+    const caseId = cases.get(line.productId)
+    const pending = line.awaitingRedispatchQty ?? 0
+    if (!caseId || pending <= 0 || line.redispatchedQty == null) return []
+    return [
+      {
+        caseId,
+        sku: line.sku,
+        partName: line.partName,
+        pending,
+        expectedRedispatchedQty: line.redispatchedQty,
+      },
+    ]
+  })
+}
+
+export function receiptQuantityLimit(
+  line: Pick<PartLine, 'receiptCapped' | 'receivableQty'> | undefined,
+  documentQty: number,
+  isReturn: boolean,
+) {
+  if (isReturn) return documentQty
+  return line?.receiptCapped
+    ? Math.min(documentQty, line.receivableQty)
+    : undefined
+}
+
 export function transferQuantitiesValid(
   lines: { productId: number; quantity: number }[],
   allowZero = false,
@@ -268,6 +350,17 @@ export function reconciliationTimeline(order: {
             by: name(event.rejectedBy),
             detail: event.rejectionReason ?? null,
           })
+      } else if (
+        event.resolutionType === 'WRONG_ITEM_REDISPATCHED' &&
+        event.occurredAt
+      ) {
+        entries.push({
+          key: event.id + ':redispatch',
+          at: event.occurredAt,
+          title: 'Kho gửi xác nhận xuất bù ' + event.quantity + ' × ' + ordered,
+          by: name(event.recordedBy),
+          detail: event.reason,
+        })
       } else if (
         event.resolutionType === 'RECEIVER_MISCOUNT' &&
         event.occurredAt

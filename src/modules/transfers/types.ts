@@ -14,6 +14,13 @@ export type PartLine = {
   plannedQty: number
   preparedQty: number | null
   dispatchedQty: number | null
+  /** Số đúng mã được nhận trên lệnh gốc, kể cả khi nhân viên không thấy số liệu đối soát. */
+  receivableQty: number
+  /** Thiếu thông thường chưa chọn Nhận sau. Không bao gồm số đang chờ xuất bù. */
+  awaitingLateDecisionQty: number | null
+  awaitingRedispatchQty: number | null
+  redispatchedQty: number | null
+  receiptCapped: boolean
   receivedQty: number | null
   returnedQty: number | null
   lossQty: number | null
@@ -25,8 +32,8 @@ export type PartLine = {
   /** BE #98: số hỏng khi nhận (Đã nhận = số đạt); null với Staff. */
   damagedQty?: number | null
   /**
-   * PM 23/11: số thiếu = đã xuất − đạt − hỏng − mất − không giao bù; hàng giao sai không tính là thiếu. unresolvedQty
-   * là phần thiếu chưa ai chọn Nhận sau hay Không cần giao bù (Chờ quyết). null với Staff.
+   * Hàng giao sai không bù cho mã đặt. shortageQty bao gồm cả phần thiếu đang chờ xuất bù.
+   * unresolvedQty là phần chưa chọn Nhận sau hay Không cần giao bù (Chờ quyết). null với Staff.
    */
   shortageQty?: number | null
   /** PM 23/11: giao sai (mặt hàng khác mặt hàng yêu cầu) ghi khi kiểm nhận. */

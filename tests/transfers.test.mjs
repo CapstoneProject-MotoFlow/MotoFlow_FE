@@ -20,6 +20,11 @@ const { outputText } = ts.transpileModule(
   },
 )
 const {
+  canReceiveTransfer,
+  receivableParts,
+  receiptBlockedMessage,
+  redispatchChoices,
+  receiptQuantityLimit,
   transferQuantitiesValid,
   receiptAcceptsResult,
   reconcilingLabel,
@@ -44,6 +49,175 @@ const {
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
+
+test('ordinary shortages only reopen after a late decision and only for the selected quantity', () => {
+  const line = {
+    productId: 1,
+    dispatchedQty: 4,
+    receivedQty: 2,
+    shortageQty: 2,
+    awaitingLateDecisionQty: 2,
+    awaitingRedispatchQty: 0,
+    latePendingQty: 0,
+    receivableQty: 0,
+    receiptCapped: true,
+  }
+  const order = {
+    status: 'RECONCILING',
+    receipts: [{ receiptType: 'TRANSFER_IN', status: 'CONFIRMED' }],
+    lines: [line, { ...line, productId: 2 }],
+  }
+  assert.equal(canReceiveTransfer(order), false)
+  assert.match(receiptBlockedMessage(order), /Nhận sau/)
+  assert.equal(receiptQuantityLimit(line, 2, false), 0)
+  Object.assign(line, {
+    latePendingQty: 1,
+    receivableQty: 1,
+    awaitingLateDecisionQty: 1,
+  })
+  assert.equal(canReceiveTransfer(order), true)
+  assert.deepEqual(receivableParts(order), [line])
+  assert.equal(receiptQuantityLimit(line, 2, false), 1)
+  order.receipts.push({
+    receiptType: 'TRANSFER_IN',
+    status: 'AWAITING_CONFIRMATION',
+  })
+  assert.equal(canReceiveTransfer(order), false)
+  assert.match(receiptBlockedMessage(order), /đang mở/)
+  order.receipts[1].status = 'CONFIRMED'
+  Object.assign(line, {
+    receivedQty: 3,
+    shortageQty: 1,
+    latePendingQty: 0,
+    receivableQty: 0,
+  })
+  assert.equal(canReceiveTransfer(order), false)
+  assert.equal(
+    canReceiveTransfer({
+      ...order,
+      status: 'IN_TRANSIT',
+      receipts: [],
+      lines: [{ ...line, receivableQty: 4, latePendingQty: 0 }],
+    }),
+    true,
+  )
+})
+
+test('mixed shortage controls are capped by both the decision and confirmed correct SKU', () => {
+  const line = {
+    productId: 1,
+    awaitingLateDecisionQty: 1,
+    awaitingRedispatchQty: 1,
+    latePendingQty: 0,
+    receivableQty: 0,
+  }
+  const order = { status: 'RECONCILING', lines: [line], receipts: [] }
+  assert.match(receiptBlockedMessage(order), /Nhận sau.*xuất bù/)
+  Object.assign(line, {
+    awaitingLateDecisionQty: 0,
+    latePendingQty: 2,
+    receivableQty: 1,
+  })
+  assert.equal(receivableParts(order)[0].receivableQty, 1)
+  Object.assign(line, { awaitingRedispatchQty: 0, receivableQty: 2 })
+  assert.equal(receivableParts(order)[0].receivableQty, 2)
+  // A stale response exposing the entire shortage cannot re-enable the button by itself.
+  line.latePendingQty = 0
+  assert.equal(canReceiveTransfer(order), false)
+})
+
+test('wrong SKU waits for source dispatch even after a late decision, independently of other lines', () => {
+  const substituted = {
+    productId: 1,
+    sku: 'NX-EXC',
+    partName: 'Bộ nhông xích',
+    shortageQty: 2,
+    wrongItemQty: 2,
+    latePendingQty: 2,
+    receivableQty: 0,
+    awaitingRedispatchQty: 2,
+    redispatchedQty: 0,
+    receiptCapped: true,
+  }
+  const order = {
+    status: 'RECONCILING',
+    receipts: [{ receiptType: 'TRANSFER_IN', status: 'CONFIRMED' }],
+    discrepancies: [
+      { id: 9, productId: 1, status: 'OPEN' },
+      { id: 10, productId: 3, status: 'OPEN' },
+    ],
+    lines: [
+      substituted,
+      { productId: 2, receivedQty: 5, receivableQty: 0 },
+      { productId: 3, receivedQty: 3, damagedQty: 3, receivableQty: 0 },
+    ],
+  }
+  assert.equal(canReceiveTransfer(order), false)
+  assert.deepEqual(redispatchChoices(order), [
+    {
+      caseId: 9,
+      sku: 'NX-EXC',
+      partName: 'Bộ nhông xích',
+      pending: 2,
+      expectedRedispatchedQty: 0,
+    },
+  ])
+  assert.equal(receiptQuantityLimit(substituted, 2, false), 0)
+  assert.equal(
+    canReceiveTransfer({
+      ...order,
+      lines: [...order.lines, { productId: 4, receivableQty: 1 }],
+    }),
+    true,
+  )
+  Object.assign(substituted, {
+    receivableQty: 1,
+    awaitingRedispatchQty: 1,
+    redispatchedQty: 1,
+  })
+  assert.equal(canReceiveTransfer(order), true)
+  assert.equal(redispatchChoices(order)[0].expectedRedispatchedQty, 1)
+  assert.equal(receiptQuantityLimit(substituted, 2, false), 1)
+  assert.equal(receiptQuantityLimit(substituted, 2, true), 2)
+  assert.equal(
+    receiptQuantityLimit({ receiptCapped: false }, 2, false),
+    undefined,
+  )
+  const staff = {
+    ...order,
+    lines: [
+      { receivableQty: 1, awaitingRedispatchQty: null, redispatchedQty: null },
+    ],
+  }
+  assert.equal(canReceiveTransfer(staff), true)
+  assert.deepEqual(redispatchChoices(staff), [])
+  assert.equal(canReceiveTransfer({ ...order, status: 'CLOSED' }), false)
+  assert.deepEqual(redispatchChoices({ ...order, status: 'CLOSED' }), [])
+  order.receipts.push({ receiptType: 'TRANSFER_IN', status: 'DRAFT' })
+  assert.equal(canReceiveTransfer(order), false)
+})
+
+test('source confirmations show the quantity and ordered SKU in the history', () => {
+  const [entry] = reconciliationTimeline({
+    lines: [{ productId: 1, sku: 'NX-EXC' }],
+    discrepancies: [
+      {
+        productId: 1,
+        events: [
+          {
+            id: 20,
+            resolutionType: 'WRONG_ITEM_REDISPATCHED',
+            quantity: 1,
+            occurredAt: '2026-12-21T08:00:00',
+            recordedBy: { fullName: 'BM kho gửi' },
+          },
+        ],
+      },
+    ],
+  })
+  assert.equal(entry.title, 'Kho gửi xác nhận xuất bù 1 × NX-EXC')
+  assert.equal(entry.by, 'BM kho gửi')
+})
 
 test('a submitted transfer receipt keeps wrong items out of the shortage (test 23/11 T-11)', () => {
   // Xuất 20, đạt 18, giao sai 1, hỏng 1: BE deliveredQty = 20 nhưng vẫn thiếu 1.

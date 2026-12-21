@@ -69,6 +69,7 @@ export const historyLabels: Record<string, string> = {
   TRANSFER_RECONCILIATION_CONFIRMED: 'Đã xác nhận đối soát sai lệch',
   TRANSFER_WRONG_ITEM_RETURNED: 'Đã gửi hoàn trả hàng giao sai',
   TRANSFER_WRONG_ITEM_CONFIRMED: 'Đã xác nhận xử lý hàng giao sai',
+  TRANSFER_WRONG_ITEM_REDISPATCHED: 'Kho gửi đã xác nhận xuất bù đúng mã',
   TRANSFER_WRONG_ITEM_RETURN_CONFIRMED: 'Đã xác nhận hoàn trả hàng giao sai',
   TRANSFER_WRONG_ITEM_RECEIVED: 'Đã nhận hàng giao sai thành phụ tùng',
   TRANSFER_WRONG_ITEM_RECORDED: 'Đã ghi nhận hàng giao sai',
