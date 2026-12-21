@@ -67,6 +67,18 @@ const awaiting = {
   recordedBy: { id: 3, fullName: 'Lê B' },
 }
 
+test('the source dispatch button disappears after the last wrong unit is sent', async () => {
+  await withModules(({ Redispatch, html }) => {
+    const render = (choices) =>
+      html(createElement(Redispatch, { orderId: 12, choices, primary: true }))
+    assert.match(
+      render([{ caseId: 40, pending: 2, expectedRedispatchedQty: 0 }]),
+      /Xác nhận xuất bù/,
+    )
+    assert.equal(render([]), '')
+  })
+})
+
 async function withModules(run) {
   const server = await createServer({
     configFile: false,
@@ -80,9 +92,12 @@ async function withModules(run) {
     const { default: Miscount } = await server.ssrLoadModule(
       '/src/modules/transfers/ReceiverMiscountAction.tsx',
     )
+    const { default: Redispatch } = await server.ssrLoadModule(
+      '/src/modules/transfers/RedispatchAction.tsx',
+    )
     const html = (element) =>
       renderToStaticMarkup(createElement(MemoryRouter, null, element))
-    await run({ Section, Miscount, html })
+    await run({ Section, Miscount, Redispatch, html })
   } finally {
     await server.close()
   }

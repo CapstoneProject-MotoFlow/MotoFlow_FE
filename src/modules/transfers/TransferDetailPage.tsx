@@ -10,6 +10,7 @@ import { canCoordinateTransfers } from '../../shared/utils/roles'
 import { dateTime } from '../inventory/presentation'
 import { formatDate } from '../../shared/utils/format'
 import CoordinationAction from './CoordinationAction'
+import RedispatchAction from './RedispatchAction'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useInventoryData, useInventoryScope } from '../inventory/api'
@@ -20,6 +21,8 @@ import TransferWorkPage from './TransferWorkPage'
 import './transfers.css'
 import {
   canConfirmExcess,
+  canReceiveTransfer,
+  redispatchChoices,
   EXCESS_TIP,
   openWrongItems,
   receiptAcceptsResult,
@@ -216,14 +219,11 @@ export default function TransferDetailPage() {
         receipt.receiptType === 'TRANSFER_IN' && receipt.status !== 'CONFIRMED',
     ),
     moving = !!d && ['IN_TRANSIT', 'RECONCILING'].includes(d.status),
-    awaitingArrival =
-      moving &&
-      !pendingReceipt &&
-      // Staff không thấy số chưa xử lý (null): để BE quyết định còn nhận được không. PM 23/11: phần thiếu (kể cả
-      // Nhận sau) còn đi đường thì còn chờ hàng; hàng giao sai không đến muộn được.
-      !!d?.lines.some(
-        (line) => line.unresolvedQty == null || (line.shortageQty ?? 0) > 0,
-      ),
+    awaitingArrival = canReceiveTransfer(d),
+    waitingForDecision = (d?.lines ?? []).filter(
+      (l) => (l.awaitingLateDecisionQty ?? 0) > 0,
+    ),
+    redispatch = d ? redispatchChoices(d) : [],
     // Nhân viên đang giữ việc nhận hàng của lệnh này thì lập phiếu nhận ngay từ trang chi tiết.
     staffReceiving = useReceivingTasks(
       ['TRANSFER_RECEIVING'],
@@ -241,6 +241,7 @@ export default function TransferDetailPage() {
       productId: l.productId,
       sku: l.sku,
       quantity: l.unresolvedQty!,
+      ordinaryQty: l.awaitingLateDecisionQty ?? 0,
     }))
   const dispatchStockShort = dispatch.data?.lines.some(
     (line) => (line.preparedQty ?? 0) > line.sellableQty,
@@ -293,7 +294,7 @@ export default function TransferDetailPage() {
   let closeAction: HeadAction | undefined
   if (d) {
     const base = '/transfer-orders/' + id
-    if (staffReceiving)
+    if (staffReceiving && awaitingArrival)
       actions.push({
         key: 'create-receipt',
         label: 'Lập phiếu nhận',
@@ -371,7 +372,10 @@ export default function TransferDetailPage() {
           setAckError('')
           setConfirmingReconciliation(true)
         },
-        primary: wrongOpen.total === 0 && !actions.some((act) => act.primary),
+        primary:
+          !redispatch.length &&
+          wrongOpen.total === 0 &&
+          !actions.some((act) => act.primary),
       })
     if (source && canConfirmExcess(d.status, d.lines))
       actions.push({
@@ -387,6 +391,7 @@ export default function TransferDetailPage() {
         icon: 'lock',
         onClick: () => setAction('close'),
         primary:
+          !(source && redispatch.length) &&
           !actions.some((act) => act.primary) &&
           !(
             coordinationInHead &&
@@ -452,6 +457,17 @@ export default function TransferDetailPage() {
               {actions.map((act) => (
                 <HeadButton key={act.key} action={act} />
               ))}
+              {source && (
+                <RedispatchAction
+                  orderId={d.id}
+                  choices={redispatch}
+                  primary={!hasPrimaryAction}
+                  onSaved={(message) => {
+                    setSuccess(message)
+                    setRevision((n) => n + 1)
+                  }}
+                />
+              )}
               {dest && awaitingArrival && (
                 <ReceivingAssignment
                   key="receiving"
@@ -466,7 +482,11 @@ export default function TransferDetailPage() {
               {coordinationInHead && (
                 <CoordinationAction
                   inHead
-                  secondary={hasPrimaryAction || (dest && awaitingArrival)}
+                  secondary={
+                    hasPrimaryAction ||
+                    (dest && awaitingArrival) ||
+                    (source && redispatch.length > 0)
+                  }
                   // PM 23/11: BM kho nhận (hoặc Owner) chọn Nhận sau / Không cần giao bù.
                   canDecide={dest || scope.owner}
                   canReturn={source && !!returns.data?.length}
@@ -482,6 +502,26 @@ export default function TransferDetailPage() {
               )}
               {closeAction && <HeadButton key="close" action={closeAction} />}
             </CardHead>
+            {waitingForDecision.length > 0 && (dest || scope.owner) && (
+              <p className="tf-info-banner" role="status">
+                <strong>Thiếu hàng chờ quyết định</strong>{' '}
+                {waitingForDecision
+                  .map((l) => l.sku + ' × ' + l.awaitingLateDecisionQty)
+                  .join(', ')}.{' '}
+                Vào “Xử lý phần thiếu” và chọn “Nhận sau” cho số cần nhận tiếp.
+              </p>
+            )}
+            {redispatch.length > 0 && (
+              <p className="tf-info-banner" role="status">
+                <strong>Chờ kho gửi xác nhận xuất bù</strong>{' '}
+                {redispatch
+                  .map((item) => item.sku + ' × ' + item.pending)
+                  .join(', ')}.{' '}
+                {source
+                  ? 'Xác nhận trên lệnh này sau khi gửi đúng mã. Không tạo thêm lệnh cho số hàng này.'
+                  : 'Kho nhận chỉ được nhận số hàng này sau khi kho gửi xác nhận xuất bù.'}
+              </p>
+            )}
             {d.status === 'RECONCILING' &&
               (!!closeAction || canConfirmReconciliation) &&
               wrongOpen.total > 0 && (
@@ -596,7 +636,7 @@ export default function TransferDetailPage() {
                     <th className="tf-num">Hỏng</th>
                     <th className="tf-num">
                       Thiếu{' '}
-                      <InfoTip text="Thiếu mặt hàng đặt = đã xuất − đạt − hỏng − mất − không giao bù. Hàng giao sai không tính là thiếu." />
+                      <InfoTip text="Thiếu thông thường chỉ được nhận tiếp sau khi chọn “Nhận sau”. Giao sai mã phải chờ kho gửi xác nhận xuất bù." />
                     </th>
                     <th className="tf-num">
                       Giao sai <InfoTip text={WRONG_ITEM_TIP} />
@@ -644,8 +684,16 @@ export default function TransferDetailPage() {
                         </td>
                         <td data-label="Thiếu" className="tf-num">
                           {received ? (l.shortageQty ?? '—') : '—'}
-                          {(l.latePendingQty ?? 0) > 0 && (
-                            <small>{l.latePendingQty} nhận sau</small>
+                          {(l.awaitingLateDecisionQty ?? 0) > 0 && (
+                            <small>{l.awaitingLateDecisionQty} chờ quyết định</small>
+                          )}
+                          {(l.awaitingRedispatchQty ?? 0) > 0 && (
+                            <small className="tf-line-flag">
+                              {l.awaitingRedispatchQty} chờ xuất bù
+                            </small>
+                          )}
+                          {received && l.receiptCapped && l.receivableQty > 0 && (
+                            <small>{l.receivableQty} có thể nhận</small>
                           )}
                         </td>
                         <td data-label="Giao sai" className="tf-wrong-cell">

@@ -6,6 +6,7 @@ import { uploadAttachment } from '../../shared/api/upload'
 import {
   EXCESS_TIP,
   receiptAcceptsResult,
+  receiptQuantityLimit,
   staffMayRecordReceipt,
   receiptExcess,
   receiptShortage,
@@ -394,11 +395,24 @@ function WorkEditor({
         : order?.destStoreId) &&
     receipt.status === 'AWAITING_CONFIRMATION'
   const isReturnReceipt = receipt?.receiptType === 'RETURN_TO_SOURCE'
+  const orderLines = new Map(order?.lines.map((line) => [line.productId, line]))
+  const receiptLimit = (line: WorkLine) =>
+    'documentQty' in line && receipt?.status !== 'CONFIRMED'
+      ? receiptQuantityLimit(
+          orderLines.get(line.productId),
+          line.documentQty,
+          isReturnReceipt,
+        )
+      : undefined
   // PM 23/11 (plan bản 2): chỉ đạt + hỏng là hàng của phụ tùng này, khớp BE; giao sai là phụ tùng khác nên không
   // trừ vào thiếu, không cộng vào thừa và không bị giới hạn bởi số trên phiếu.
   const receivedQty = (productId: number) => {
     const { qty, damaged } = values[productId]
     return qty + damaged
+  }
+  const aboveLimit = (line: WorkLine) => {
+    const limit = receiptLimit(line)
+    return limit != null && receivedQty(line.productId) > limit
   }
   // Thiếu = Đã xuất − Đạt − Hư hỏng (tối thiểu 0), Thừa = Đạt + Hư hỏng − số trên phiếu.
   type ReceiptLine = Receipt['lines'][number]
@@ -453,9 +467,7 @@ function WorkEditor({
         Number.isInteger(v.wrong) &&
         v.wrong >= 0 &&
         v.wrong <= 100000 &&
-        (!isReturnReceipt ||
-          !('documentQty' in l) ||
-          receivedQty(l.productId) <= l.documentQty) &&
+        !aboveLimit(l) &&
         (mode !== 'prepare' ||
           !('plannedQty' in l) ||
           (v.qty < l.plannedQty ? !!v.reason.trim() : !v.reason.trim()))
@@ -569,6 +581,7 @@ function WorkEditor({
               action={{
                 key: 'confirm',
                 label: 'Xác nhận nhận hàng',
+                disabled: receipt?.lines.some(aboveLimit),
                 icon: 'check',
                 primary: true,
                 onClick: () => setAction('confirm'),
@@ -828,15 +841,15 @@ function WorkEditor({
                           type="number"
                           min={0}
                           max={
-                            isReturnReceipt && 'documentQty' in l
-                              ? l.documentQty
-                              : 'sellableQty' in l
+                            receiptLimit(l) ??
+                              ('sellableQty' in l
                                 ? Math.min(l.plannedQty, l.sellableQty)
-                                : 2147483647
+                                : 2147483647)
                           }
                           aria-invalid={
-                            'sellableQty' in l &&
-                            values[l.productId].qty > l.sellableQty
+                            aboveLimit(l) ||
+                            ('sellableQty' in l &&
+                              values[l.productId].qty > l.sellableQty)
                           }
                           value={values[l.productId].qty}
                           onChange={(e) => {
@@ -941,13 +954,13 @@ function WorkEditor({
                               })
                             }
                           />
-                          {isReturnReceipt &&
-                            'documentQty' in l &&
-                            receivedQty(l.productId) > l.documentQty && (
-                              <small className="tf-validation-hint">
-                                Đạt và hư hỏng không được vượt số trên phiếu.
-                              </small>
-                            )}
+                          {aboveLimit(l) && (
+                            <small className="tf-validation-hint">
+                              Tổng đạt và hỏng không được vượt {receiptLimit(l)}.
+                              {!isReturnReceipt &&
+                                ' Kiểm tra số đã chọn “Nhận sau” và số kho gửi đã xác nhận xuất bù.'}
+                            </small>
+                          )}
                         </td>
                       )}
                       {mode === 'receipt' && 'documentQty' in l && (
@@ -961,7 +974,10 @@ function WorkEditor({
                               <PassAllButton
                                 sku={l.sku}
                                 pressed={passedAll(l)}
-                                disabled={busy || !canRecord}
+                                disabled={
+                                  busy || !canRecord ||
+                                  (receiptLimit(l) ?? l.documentQty) < l.documentQty
+                                }
                                 onToggle={(full) =>
                                   setValues({
                                     ...values,
@@ -1032,6 +1048,7 @@ function WorkEditor({
           }
           path={`/transfer-orders/${id}/receipts/${receipt!.id}/${action}`}
           payload={() => (action === 'recount' ? { reason } : undefined)}
+          disabled={action === 'confirm' && receipt?.lines.some(aboveLimit)}
           onClose={() => setAction('')}
           onSaved={() => {
             setAction('')

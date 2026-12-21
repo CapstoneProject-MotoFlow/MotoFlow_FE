@@ -16,6 +16,7 @@ import {
 } from '../../shared/labels/statusTones'
 import { states, type Transfer, type TransferRow } from './types'
 import {
+  canReceiveTransfer,
   listCloseTone,
   reconcilingLabel,
   staffMayRecordReceipt,
@@ -165,7 +166,7 @@ function StaffRowAction({
       '/transfer-orders/' + row.id,
       {},
       0,
-      open && !preparing && !receiving,
+      open && !preparing,
       { live: true },
     ),
     receipt = detail.data?.receipts.find(
@@ -183,7 +184,7 @@ function StaffRowAction({
         Soạn hàng
       </Link>
     )
-  if (receiving)
+  if (receiving && canReceiveTransfer(detail.data))
     return (
       <Link
         className="mf-btn mf-btn--sm mf-btn--primary"

@@ -94,6 +94,7 @@ export const transferResolutionLabels: Record<string, string> = {
   ACCEPTED_AS_VARIANT: 'Nhập kho thành mã hàng lỗi (-M)',
   RECEIVED_AS_OTHER_PRODUCT: 'Phiếu nhận hàng giao sai',
   NO_REPLACEMENT: 'Không cần giao bù',
+  WRONG_ITEM_REDISPATCHED: 'Kho gửi đã xác nhận xuất bù',
   RECEIVER_MISCOUNT: 'Owner sửa: bên nhận kiểm sai',
 }
 

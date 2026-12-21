@@ -22,7 +22,12 @@ import {
 } from '../receiving/useDeliveryDocuments'
 import CardHead, { HeadButton } from './CardHead'
 import { states, type Transfer } from './types'
-import { detailCloseStatus } from './transferRules'
+import {
+  canReceiveTransfer,
+  detailCloseStatus,
+  receiptBlockedMessage,
+  receivableParts,
+} from './transferRules'
 import { documentCode } from '../../shared/utils/documentCode'
 import './transfers.css'
 
@@ -40,25 +45,17 @@ export default function TransferReceiptCreatePage() {
     {},
     0,
     valid,
+    { live: true },
   )
   const docs = useDeliveryDocuments(SUBMIT_LABEL)
   const [error, setError] = useState(''),
     [stage, setStage] = useState<'uploading' | 'creating'>()
   const lock = useRef(false)
   const d = order.data
-  // Staff không xem được số đã nhận/chưa xử lý (BE trả null): khi đó hiện số đã xuất, để BE kiểm phần còn chờ nhận.
-  const counted = !!d?.lines.some((l) => l.unresolvedQty != null)
+  const counted = !!d?.lines.some((l) => l.receivedQty != null)
   const closeStatus = d && detailCloseStatus(d.status, d.openDiscrepancy)
-  const pending = (d?.lines ?? []).filter((l) =>
-    counted ? (l.unresolvedQty ?? 0) > 0 : (l.dispatchedQty ?? 0) > 0,
-  )
-  const open =
-    !!d &&
-    ['IN_TRANSIT', 'RECONCILING'].includes(d.status) &&
-    pending.length > 0 &&
-    !d.receipts.some(
-      (r) => r.receiptType === 'TRANSFER_IN' && r.status !== 'CONFIRMED',
-    )
+  const pending = d ? receivableParts(d) : []
+  const open = canReceiveTransfer(d)
   // Chỉ người đang giữ việc nhận hàng của lệnh này (TRANSFER_RECEIVING) mới được lập phiếu nhận.
   const receiving = useReceivingTasks(['TRANSFER_RECEIVING'], valid && !!d)
   const assigned = receiving.tasks.some(
@@ -178,7 +175,8 @@ export default function TransferReceiptCreatePage() {
             )}
             {!open && (
               <p className="tf-note" role="status">
-                Lệnh này không còn hàng chờ nhận hoặc đã có phiếu nhận đang mở.
+                {receiptBlockedMessage(d)}{' '}
+                <Link to={'/transfer-orders/' + id}>Xem lệnh điều chuyển</Link>
               </p>
             )}
             {open && !assigned && receiving.failed && (
@@ -217,14 +215,10 @@ export default function TransferReceiptCreatePage() {
                 <strong>{d.vehiclePlateNo || '—'}</strong>
               </div>
               <div>
-                <span>{counted ? 'Hàng chờ nhận' : 'Hàng đã xuất'}</span>
+                <span>Có thể nhận</span>
                 <strong>
                   {pending.length} mã ·{' '}
-                  {pending.reduce(
-                    (n, l) =>
-                      n + ((counted ? l.unresolvedQty : l.dispatchedQty) ?? 0),
-                    0,
-                  )}{' '}
+                  {pending.reduce((n, l) => n + l.receivableQty, 0)}{' '}
                   phụ tùng
                 </strong>
               </div>
@@ -237,7 +231,7 @@ export default function TransferReceiptCreatePage() {
                     <th>Đơn vị</th>
                     <th>Đã xuất</th>
                     {counted && <th>Đã nhận</th>}
-                    {counted && <th>Chờ nhận</th>}
+                    <th>Có thể nhận</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -250,7 +244,15 @@ export default function TransferReceiptCreatePage() {
                       <td>{l.baseUnit}</td>
                       <td>{l.dispatchedQty ?? '—'}</td>
                       {counted && <td>{l.receivedQty ?? 0}</td>}
-                      {counted && <td>{l.unresolvedQty ?? '—'}</td>}
+                      <td>
+                        {l.receivableQty}
+                        {(l.awaitingLateDecisionQty ?? 0) > 0 && (
+                          <small>{l.awaitingLateDecisionQty} chờ quyết định</small>
+                        )}
+                        {(l.awaitingRedispatchQty ?? 0) > 0 && (
+                          <small>{l.awaitingRedispatchQty} chờ xuất bù</small>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
