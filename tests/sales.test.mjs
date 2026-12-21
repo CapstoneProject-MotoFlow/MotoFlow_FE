@@ -23,11 +23,13 @@ const {
   discountedPrice,
   mayCancel,
   pickedReady,
+  pickingSubmitBlocker,
   suggestedPickingQty,
   splitLine,
   walkInShortLeft,
   walkInShortageText,
   orderLinesWithNowQty,
+  retailFullWaitBlocker,
 } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
@@ -76,6 +78,32 @@ test('picking requires a quantity for every line and explicit shortage marks', (
   assert.equal(pickedReady([{ requested: 10, picked: 10 }]), true)
 })
 
+test('picking submit explains missing reasons separately from invalid or missing quantities', () => {
+  const partial = {
+    sku: 'A-1',
+    requested: 2,
+    picked: 1,
+    shortReason: '',
+  }
+  assert.match(
+    pickingSubmitBlocker([partial], true),
+    /Nhập lý do thiếu hàng/,
+  )
+  assert.match(
+    pickingSubmitBlocker([{ ...partial, picked: 3 }], true),
+    /Số lượng A-1 phải là số nguyên từ 0 đến 2/,
+  )
+  assert.match(
+    pickingSubmitBlocker([{ ...partial, picked: null }], true),
+    /Nhập đủ số lượng hợp lệ/,
+  )
+  assert.match(pickingSubmitBlocker([partial], false), /không ở trạng thái/)
+  assert.equal(
+    pickingSubmitBlocker([{ ...partial, picked: 1, shortReason: 'Hết hàng', short: true }], true),
+    '',
+  )
+})
+
 test('picking suggestion is limited by sellable quantity and defaults to requested quantity when stock is unknown', () => {
   assert.equal(suggestedPickingQty(10, 5), 5)
   assert.equal(suggestedPickingQty(10, 0), 0)
@@ -104,6 +132,39 @@ test('split line: take now defaults to the BE suggestion, never exceeds sellable
     takeNow: 6,
     later: 0,
   })
+})
+
+test('retail can wait for a remainder only when each waiting line has some quantity taken now', () => {
+  assert.equal(
+    retailFullWaitBlocker('RETAIL', [{ takeNow: 1, later: 25 }]),
+    '',
+  )
+  assert.match(
+    retailFullWaitBlocker('RETAIL', [{ takeNow: 0, later: 26 }]),
+    /Bán lẻ phải lấy ngay một phần/,
+  )
+  assert.match(
+    retailFullWaitBlocker('RETAIL', [
+      { takeNow: 2, later: 3 },
+      { takeNow: 0, later: 1 },
+    ]),
+    /Bán lẻ phải lấy ngay một phần/,
+  )
+  assert.equal(
+    retailFullWaitBlocker('WHOLESALE', [{ takeNow: 0, later: 26 }]),
+    '',
+  )
+  assert.equal(retailFullWaitBlocker('RETAIL', [{ takeNow: 4, later: 0 }]), '')
+})
+
+test('the POS clears an old server error when form fields change', () => {
+  const form = readFileSync(
+    new URL('../src/modules/sales/SalesOrderForm.tsx', import.meta.url),
+    'utf8',
+  )
+  assert.match(form, /onChangeCapture=\{\(\) => setError\(''\)\}/)
+  assert.match(form, /setError\(''\)\s*setType\(value\)/)
+  assert.match(form, /setError\(''\)\s*setPreorder\(/)
 })
 
 test('walk-in over-stock: blocked only for a new order, against the preview sellable, and never while unknown', () => {
@@ -312,10 +373,16 @@ test('Staff order and picking views omit financial data and manager actions', as
     assert.match(bm, /Ghi nhận bán chịu/)
     assert.doesNotMatch(bm, />Hủy đơn</)
     const picking = render(RecordPickedView, {
-      order: { ...order, status: 'AWAITING_PICKING' },
+      order: {
+        ...order,
+        status: 'AWAITING_PICKING',
+        actions: { ...order.actions, canRecordPicking: true },
+      },
     })
     // SKU, kệ và lô gợi ý nằm trong cửa sổ chi tiết (mở khi bấm tên phụ tùng), không hiện trên dòng.
     assert.match(picking, /product-quick-view-trigger/)
+    assert.match(picking, /Nhập lý do thiếu hàng/)
+    assert.doesNotMatch(picking, /Nhập đủ số lượng hợp lệ cho từng dòng/)
     assert.doesNotMatch(picking, /Lô hạn sớm nhất/)
     assert.doesNotMatch(picking, /555\.555|987\.654|123\.456|Giá bán/)
   } finally {

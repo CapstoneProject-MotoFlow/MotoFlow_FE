@@ -15,7 +15,7 @@ const { outputText } = ts.transpileModule(
     },
   },
 )
-const { emitLiveChanged, holdLiveReload, subscribeLiveChanged } = await import(
+const { emitLiveChanged, holdLiveReload, subscribeLiveChanged, scheduleQuietRefresh } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 )
 
@@ -86,4 +86,55 @@ test('unsubscribe stops delivery', () => {
   listener.unsubscribe()
   emitLiveChanged()
   assert.equal(listener.calls, 0)
+})
+
+test('editing while a refresh is scheduled defers it until every editor closes', async () => {
+  const listener = counter()
+  let ran = false
+  const cancel = scheduleQuietRefresh(() => { ran = true }, 0)
+  const endEdit = holdLiveReload()
+  const closeDialog = holdLiveReload()
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  assert.equal(ran, false)
+  emitLiveChanged()
+  closeDialog()
+  assert.equal(listener.calls, 0)
+  endEdit()
+  assert.equal(listener.calls, 1)
+  cancel()
+  listener.unsubscribe()
+})
+
+test('a response that started before typing cannot clobber a draft, even after releasing it', async () => {
+  const listener = counter()
+  const started = Promise.withResolvers()
+  const response = Promise.withResolvers()
+  let value = 'draft'
+  const cancel = scheduleQuietRefresh(async (signal) => {
+    started.resolve()
+    await response.promise
+    if (!signal.aborted) value = 'stale'
+  }, 0)
+  await started.promise
+  const release = holdLiveReload()
+  release()
+  assert.equal(listener.calls, 1)
+  response.resolve()
+  await response.promise
+  assert.equal(value, 'draft')
+  cancel()
+  listener.unsubscribe()
+})
+
+test('cancelled and completed requests do not trigger a refresh on an unrelated dialog', async () => {
+  const listener = counter()
+  const done = Promise.withResolvers()
+  const cancel = scheduleQuietRefresh(() => done.resolve(), 0)
+  await done.promise
+  await Promise.resolve()
+  scheduleQuietRefresh(() => assert.fail('cancelled'), 0)()
+  holdLiveReload()()
+  assert.equal(listener.calls, 0)
+  cancel()
+  listener.unsubscribe()
 })

@@ -135,6 +135,39 @@ export function pickedReady(
   )
 }
 
+/** Specific explanation for each reason the picked-lines form cannot be submitted. */
+export function pickingSubmitBlocker(
+  lines: {
+    sku: string
+    requested: number
+    picked: number | null
+    short?: boolean
+    shortReason?: string | null
+  }[],
+  editable: boolean,
+): string {
+  if (!editable) return 'Đơn hiện không ở trạng thái cho phép ghi số lấy hàng.'
+  const invalid = lines.find(
+    (line) =>
+      line.picked != null &&
+      (!Number.isInteger(line.picked) ||
+        line.picked < 0 ||
+        line.picked > line.requested),
+  )
+  if (invalid)
+    return `Số lượng ${invalid.sku} phải là số nguyên từ 0 đến ${invalid.requested}.`
+  if (!lines.length || lines.some((line) => line.picked == null))
+    return 'Nhập đủ số lượng hợp lệ cho từng dòng.'
+  if (
+    lines.some(
+      (line) =>
+        (line.picked ?? 0) < line.requested && !line.shortReason?.trim(),
+    )
+  )
+    return 'Nhập lý do thiếu hàng cho các dòng lấy ít hơn yêu cầu.'
+  return pickedReady(lines) ? '' : 'Nhập đủ số lượng hợp lệ cho từng dòng.'
+}
+
 /**
  * BH2 (GVHD 20/11): chia một dòng thành "lấy ngay" và "lấy sau". Mặc định lấy ngay = số BE gợi ý
  * (suggestedNow) hoặc min(cần, còn bán được); không vượt số còn bán được vì BE chỉ bán ngay tối đa số đó.
@@ -167,6 +200,22 @@ export function splitLine(input: {
     takeNow,
     later: requested - takeNow,
   }
+}
+
+/**
+ * BE allows a retail order to wait for the remainder only when some of that line is sold now.
+ * A retail line that waits in full is a preorder and is rejected with MSG335.
+ */
+export function retailFullWaitBlocker(
+  priceType: 'RETAIL' | 'WHOLESALE',
+  lines: { takeNow: number; later: number }[],
+): string {
+  if (
+    priceType === 'RETAIL' &&
+    lines.some((line) => line.takeNow === 0 && line.later > 0)
+  )
+    return 'Bán lẻ phải lấy ngay một phần của mỗi phụ tùng đang chờ. Nhập số lượng lấy ngay lớn hơn 0 hoặc chuyển sang bán buôn.'
+  return ''
 }
 
 /**

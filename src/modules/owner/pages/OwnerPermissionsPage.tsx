@@ -14,6 +14,7 @@ import {
  * Công dụng: Bảng quyền danh mục/giá của BM; lọc cửa hàng, công tắc và popup xác nhận (lý do không bắt buộc); lưu API; hiển thị thay đổi thành công trong phiên. Không phải toàn bộ lịch sử từ máy chủ.
  */
 import { useAuth } from '../../../shared/hooks/useAuth'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import { useEffect, useState } from 'react'
 import axiosClient from '../../../shared/api/axiosClient'
 import FormDialog from '../../../shared/ui/FormDialog'
@@ -41,14 +42,11 @@ export default function OwnerPermissionsPage() {
       actor: string
     }[]
   >([])
-  const [rows, setRows] = useState<Manager[]>([])
   const [stores, setStores] = useState<
     { id: number; storeName: string; central?: boolean }[]
   >([])
   const [storeId, setStoreId] = useState('')
   const [revision, setRevision] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [pending, setPending] = useState<{
     row: Manager
     permission: ManagerPermission
@@ -71,32 +69,15 @@ export default function OwnerPermissionsPage() {
       active = false
     }
   }, [])
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    axiosClient
-      .get<Manager[]>('/branch-managers', {
-        params: { storeId: storeId || undefined },
-      })
-      .then((r) => {
-        if (active) setRows(readManagers(r.data))
-      })
-      .catch((e) => {
-        if (active)
-          setError(
-            e instanceof Error && !('isAxiosError' in e)
-              ? e.message
-              : apiMessage(e),
-          )
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [storeId, revision])
+  const request = usePageRequest(
+    JSON.stringify([storeId, revision]),
+    () => axiosClient.get<Manager[]>('/branch-managers', {
+      params: { storeId: storeId || undefined },
+    }).then((r) => readManagers(r.data)),
+    (e) => e instanceof Error && !('isAxiosError' in e) ? e.message : apiMessage(e),
+  )
+  const rows = request.data ?? []
+  const { loading, error } = request
   return (
     <ListPage className="owner-permissions-page">
       <PageHeader title="Quyền danh mục và giá" />

@@ -1,5 +1,5 @@
 import PageBackLink from '../../shared/ui/PageBackLink'
-import { useRef, useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import axiosClient from '../../shared/api/axiosClient'
 import { uploadAttachment } from '../../shared/api/upload'
@@ -10,7 +10,9 @@ import FormDialog from '../../shared/ui/FormDialog'
 import LocalizedFileInput from '../../shared/ui/LocalizedFileInput'
 import PageHeader from '../../shared/ui/PageHeader'
 import AdjustmentEffects from './AdjustmentEffects'
+import { paymentCorrectionDisplay } from './correctionDisplay'
 import { inventoryError } from '../inventory/api'
+import { uniqueDocumentLinks } from './recordLinks'
 import {
   Card,
   EvidenceList,
@@ -207,11 +209,24 @@ function CorrectionDialog({
   const [preview, setPreview] = useState<Effects>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const formRef = useRef<HTMLFormElement>(null)
   const uploaded = useRef(
     new Map<File, Awaited<ReturnType<typeof uploadAttachment>>>(),
   )
   const current = isPayment ? content.amount : targets[selected]?.value
-  const delta = current != null && correct !== '' ? Number(correct) - current : null
+  const paymentDisplay = isPayment
+    ? paymentCorrectionDisplay(content.amount, preview, row.id)
+    : undefined
+  const delta = isPayment
+    ? paymentDisplay?.delta ?? null
+    : current != null && correct !== ''
+      ? Number(correct) - current
+      : null
+
+  useLayoutEffect(() => {
+    const body = formRef.current?.closest<HTMLElement>('.ui-form-body')
+    body?.scrollTo({ top: 0 })
+  }, [error, preview])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -252,6 +267,10 @@ function CorrectionDialog({
         setPreview(effects)
         return
       }
+      if (files.length === 0) {
+        setError('Vui lòng đính kèm ít nhất một tệp bằng chứng.')
+        return
+      }
       const attachments = []
       for (const file of files) {
         let attachment = uploaded.current.get(file)
@@ -284,6 +303,7 @@ function CorrectionDialog({
     >
       <form
         id="document-correction"
+        ref={formRef}
         className="docs-form"
         onSubmit={submit}
       >
@@ -291,6 +311,8 @@ function CorrectionDialog({
           Chứng từ gốc được giữ để đối chiếu. Điều chỉnh được ghi vào ngày chủ cửa hàng
           duyệt trong kỳ đang mở.
         </p>
+        {error && <p role="alert" className="docs-alert">{error}</p>}
+        {preview && <AdjustmentEffects data={preview} />}
         {!isPayment && <label>
           Dòng cần sửa
           <select value={selected} onChange={(event) => { setSelected(Number(event.target.value)); setCorrect(''); setPreview(undefined) }}>
@@ -299,9 +321,11 @@ function CorrectionDialog({
         </label>}
         <div className="docs-facts docs-correction-values">
           <div>
-            <strong>Đang ghi</strong>
+            <strong>{isPayment ? paymentDisplay?.label : 'Đang ghi'}</strong>
             <p>
-              {isPayment ? formatMoney(current) : (current ?? '—')}
+              {isPayment
+                ? formatMoney(paymentDisplay?.amount)
+                : (current ?? '—')}
             </p>
           </div>
           <label>
@@ -328,15 +352,14 @@ function CorrectionDialog({
         </label>
         <div>
           <strong>Chứng cứ</strong>
+          <p className="docs-muted">Bắt buộc khi gửi yêu cầu duyệt.</p>
           <LocalizedFileInput
             aria-label="Chứng cứ"
             accept=".jpg,.jpeg,.png,.webp,.pdf"
             multiple
-            onChange={(event) => { uploaded.current.clear(); setFiles(Array.from(event.currentTarget.files ?? [])); setPreview(undefined) }}
+            onChange={(event) => { uploaded.current.clear(); setFiles(Array.from(event.currentTarget.files ?? [])); setPreview(undefined); setError('') }}
           />
         </div>
-        {preview && <AdjustmentEffects data={preview} />}
-        {error && <p role="alert" className="docs-alert">{error}</p>}
       </form>
     </FormDialog>
   )
@@ -526,7 +549,7 @@ export default function DocumentDetailPage() {
                         <>
                           <h3>Chứng từ gốc</h3>
                           <ul className="docs-files">
-                            {data.sources.map((record) => (
+                            {uniqueDocumentLinks(data.sources).map((record) => (
                               <RecordLink
                                 key={record.recordType + record.id}
                                 record={record}
@@ -539,7 +562,7 @@ export default function DocumentDetailPage() {
                         <>
                           <h3>Bản ghi phát sinh</h3>
                           <ul className="docs-files">
-                            {data.related.map((record) => (
+                            {uniqueDocumentLinks(data.related).map((record) => (
                               <RecordLink
                                 key={record.recordType + record.id}
                                 record={record}

@@ -44,14 +44,9 @@ export function StockCountFormDialog({
     [query, setQuery] = useState<string | null>(null),
     [picked, setPicked] = useState<Product[]>([]),
     [groupId, setGroupId] = useState(''),
-    [groupProducts, setGroupProducts] = useState<Product[]>([]),
-    [groupLoading, setGroupLoading] = useState(false),
-    [groupError, setGroupError] = useState(''),
-    [countCheckLoading, setCountCheckLoading] = useState(false),
-    [countCheckError, setCountCheckError] = useState(''),
-    [countLines, setCountLines] = useState<Record<number, number[]>>({}),
-    [openingCount, setOpeningCount] = useState<CountRow | null>(null),
-    [activeCounts, setActiveCounts] = useState<CountRow[]>([]),
+    [groupResult, setGroupResult] = useState<{ key: string; products?: Product[]; error?: string }>(),
+    [countResult, setCountResult] = useState<{ store: number; opening: CountRow | null; active: CountRow[]; error?: string }>(),
+    [lineResult, setLineResult] = useState<{ store: number; lines: Record<number, number[]>; error?: string }>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const lock = useRef(false),
@@ -69,31 +64,32 @@ export function StockCountFormDialog({
     ),
     source = prefill.data
   const opening = !owner && !requestId && countType === 'OPENING'
+  const actualStore = source?.storeId ?? Number(warehouse)
   const actualScope = opening ? 'WHOLE' : (source?.scopeType ?? scope),
-    actualArea = source?.scopeNote ?? area,
-    actualProducts =
+    actualArea = source?.scopeNote ?? area
+  const groupKey = actualScope === 'GROUP' && groupId ? `${groupId}:${owner ? actualStore : ''}` : ''
+  const currentGroup = groupKey && groupResult?.key === groupKey ? groupResult : undefined
+  const groupProducts = currentGroup?.products ?? []
+  const groupLoading = !!groupKey && !currentGroup
+  const groupError = currentGroup?.error ?? ''
+  const actualProducts =
       actualScope === 'GROUP'
         ? groupProducts.map((p) => p.id)
         : actualScope === 'PRODUCTS'
           ? source?.products.map((p) => p.productId) ?? picked.map((p) => p.id)
-          : [],
-    actualStore = source?.storeId ?? Number(warehouse)
+          : []
+  const countEnabled = !owner && !!actualStore
+  const currentCounts = countEnabled && countResult?.store === actualStore ? countResult : undefined
+  const currentLines = lineResult?.store === actualStore ? lineResult : undefined
+  const countCheckLoading = countEnabled && !currentCounts
+  const countCheckError = currentCounts?.error || currentLines?.error || ''
+  const countLines = currentLines?.lines ?? {}
+  const openingCount = currentCounts?.opening ?? null
+  const activeCounts = currentCounts?.active ?? []
 
   useEffect(() => {
-    if (owner || !actualStore) {
-      setCountCheckLoading(false)
-      setCountCheckError('')
-      setCountLines({})
-      setOpeningCount(null)
-      setActiveCounts([])
-      return
-    }
+    if (owner || !actualStore) return
     const controller = new AbortController()
-    setCountCheckLoading(true)
-    setCountCheckError('')
-    setCountLines({})
-    setOpeningCount(null)
-    setActiveCounts([])
     void (async () => {
       try {
         const rowsById = new Map<number, CountRow>()
@@ -130,12 +126,9 @@ export function StockCountFormDialog({
           ['DRAFT', 'COUNTING', 'AWAITING_APPROVAL'].includes(row.status),
         )
         if (controller.signal.aborted) return
-        setOpeningCount(existingOpening ?? null)
-        setActiveCounts(activeRows)
+        setCountResult({ store: actualStore, opening: existingOpening ?? null, active: activeRows })
       } catch (cause) {
-        if (!controller.signal.aborted) setCountCheckError(inventoryError(cause))
-      } finally {
-        if (!controller.signal.aborted) setCountCheckLoading(false)
+        if (!controller.signal.aborted) setCountResult({ store: actualStore, opening: null, active: [], error: inventoryError(cause) })
       }
     })()
     return () => controller.abort()
@@ -161,19 +154,23 @@ export function StockCountFormDialog({
     )
       .then((details) => {
         if (controller.signal.aborted) return
-        setCountLines((previous) => {
-          const next = { ...previous }
+        setLineResult((previous) => {
+          const next = { ...(previous?.store === actualStore ? previous.lines : {}) }
           details.forEach(({ data }) => {
             next[data.id] = data.lines.map((line) => line.productId)
           })
-          return next
+          return { store: actualStore, lines: next }
         })
       })
       .catch((cause) => {
-        if (!controller.signal.aborted) setCountCheckError(inventoryError(cause))
+        if (!controller.signal.aborted) setLineResult((previous) => ({
+          store: actualStore,
+          lines: previous?.store === actualStore ? previous.lines : {},
+          error: inventoryError(cause),
+        }))
       })
     return () => controller.abort()
-  }, [missingKey])
+  }, [missingKey, actualStore])
   const duplicateProducts: Record<number, string[]> = {}
   activeCounts.forEach((row) => {
     const code = 'KK-' + String(row.id).padStart(4, '0')
@@ -215,16 +212,8 @@ export function StockCountFormDialog({
   const productOptions =
     products.data?.items.filter((p) => !actualProducts.includes(p.id)) ?? []
   useEffect(() => {
-    if (actualScope !== 'GROUP' || !groupId) {
-      setGroupProducts([])
-      setGroupLoading(false)
-      setGroupError('')
-      return
-    }
+    if (!groupKey) return
     const controller = new AbortController()
-    setGroupLoading(true)
-    setGroupProducts([])
-    setGroupError('')
     void (async () => {
       try {
         const params = {
@@ -247,7 +236,7 @@ export function StockCountFormDialog({
           ),
         )
         if (!controller.signal.aborted)
-          setGroupProducts(
+          setGroupResult({ key: groupKey, products:
             [
               ...new Map(
                   [...first.data.items, ...remaining.flatMap((response) => response.data.items)]
@@ -261,15 +250,13 @@ export function StockCountFormDialog({
                   ]),
               ).values(),
             ],
-          )
+          })
       } catch (e) {
-        if (!controller.signal.aborted) setGroupError(inventoryError(e))
-      } finally {
-        if (!controller.signal.aborted) setGroupLoading(false)
+        if (!controller.signal.aborted) setGroupResult({ key: groupKey, error: inventoryError(e) })
       }
     })()
     return () => controller.abort()
-  }, [actualScope, groupId, owner, actualStore])
+  }, [groupKey, groupId, owner, actualStore])
   const valid =
     !!actualStore &&
     (!requestId || !!source) &&

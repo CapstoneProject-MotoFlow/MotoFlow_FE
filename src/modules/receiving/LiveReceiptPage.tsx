@@ -15,7 +15,7 @@ import {
   inspectionResultFields,
   receiptDateLimits,
 } from './receivingRules'
-import LotDatesDialog from './LotDatesDialog'
+import LotDatesDialog, { type LotDates } from './LotDatesDialog'
 import ReceiptDocuments, { type ReceiptDocument } from './ReceiptDocuments'
 import PassAllButton from './PassAllButton'
 import InspectionNoteField from './InspectionNoteField'
@@ -108,7 +108,10 @@ export default function LiveReceiptPage({
     void axiosClient
       .get<Receipt>('/goods-receipt-notes/' + id, { signal })
       .then(({ data }) => {
-        if (!signal.aborted) setReceipt(data)
+        if (!signal.aborted) {
+          setReceipt(data)
+          setError('')
+        }
       })
       .catch((error) => {
         if (!signal.aborted) setError(apiMessage(error))
@@ -118,7 +121,7 @@ export default function LiveReceiptPage({
 
   useQuietRefresh((signal) => {
     if (!validId) return
-    void axiosClient
+    return axiosClient
       .get<Receipt>('/goods-receipt-notes/' + id, { signal })
       .then(({ data }) => {
         if (!signal.aborted) {
@@ -127,7 +130,7 @@ export default function LiveReceiptPage({
         }
       })
       .catch(() => {})
-  }, validId)
+  }, validId, `${id}:${version}`)
 
   return (
     <main className="dashboard-content receiving-page">
@@ -141,9 +144,9 @@ export default function LiveReceiptPage({
       </header>
       {!validId || error ? (
         <p role="alert">{error || 'Không tìm thấy phiếu.'}</p>
-      ) : receipt ? (
+      ) : receipt && String(receipt.id) === id ? (
         <ReceiptForm
-          key={version}
+          key={`${id}:${version}`}
           receipt={receipt}
           back={back}
           screen={
@@ -194,14 +197,12 @@ function ReceiptForm({
       })
   }
   const [counts, setCounts] = useState<Counts>({})
-  const [inspectionNote, setInspectionNote] = useState(receipt.inspectionNote ?? '')
-  const [lotDates, setLotDates] = useState<
-    Record<
-      number,
-      { manufacturerLotNo: string; manufactureDate: string; expiryDate: string }
-    >
-  >(() =>
-    Object.fromEntries(
+  const [noteEdit, setNoteEdit] = useState<string | null>(null)
+  const inspectionNote = noteEdit ?? receipt.inspectionNote ?? ''
+  const setInspectionNote = (value: string) => setNoteEdit(value === (receipt.inspectionNote ?? '') ? null : value)
+  const [lotEdits, setLotEdits] = useState<Record<number, LotDates>>({})
+  const lotDates: Record<number, LotDates> = {
+    ...Object.fromEntries(
       receipt.lines.map((line) => [
         line.id,
         {
@@ -211,10 +212,11 @@ function ReceiptForm({
         },
       ]),
     ),
-  )
-  const [arrivedAt, setArrivedAt] = useState(
-    receipt.arrivedAt?.slice(0, 16) ?? '',
-  )
+    ...lotEdits,
+  }
+  const [arrivalEdit, setArrivalEdit] = useState<string | null>(null)
+  const arrivedAt = arrivalEdit ?? receipt.arrivedAt?.slice(0, 16) ?? ''
+  const setArrivedAt = (value: string) => setArrivalEdit(value === (receipt.arrivedAt?.slice(0, 16) ?? '') ? null : value)
   const [lotDialog, setLotDialog] = useState<number>()
   const lotDialogLine = receipt.lines.find((line) => line.id === lotDialog)
   const [onlyUnchecked, setOnlyUnchecked] = useState(false)
@@ -229,6 +231,8 @@ function ReceiptForm({
   const [excessReasons, setExcessReasons] = useState<Record<number, string>>({})
   const dirty =
     Object.keys(counts).length > 0 ||
+    Object.values(excessDecisions).some(Boolean) ||
+    Object.values(excessReasons).some(Boolean) ||
     inspectionNote !== (receipt.inspectionNote ?? '') ||
     arrivedAt !== (receipt.arrivedAt?.slice(0, 16) ?? '') ||
     receipt.lines.some((line) => {
@@ -247,23 +251,6 @@ function ReceiptForm({
       recountOpen ||
       lotDialog != null,
   )
-  useEffect(() => {
-    if (dirty) return
-    setInspectionNote(receipt.inspectionNote ?? '')
-    setArrivedAt(receipt.arrivedAt?.slice(0, 16) ?? '')
-    setLotDates(
-      Object.fromEntries(
-        receipt.lines.map((line) => [
-          line.id,
-          {
-            manufacturerLotNo: line.manufacturerLotNo ?? '',
-            manufactureDate: line.manufactureDate ?? '',
-            expiryDate: line.expiryDate ?? '',
-          },
-        ]),
-      ),
-    )
-  }, [receipt, dirty])
   const editing =
     screen === 'inspection' && receipt.canRecord && receipt.lines.length > 0
   const reviewing = screen === 'excess' && receipt.canDecideExcess
@@ -280,15 +267,25 @@ function ReceiptForm({
     ? excessUndecidedCount(rows, excessDecisions)
     : 0
 
+  function originalCount(line: Line, field: CountField) {
+    if (receipt.recordedById != null) return String(line[field])
+    return field === 'wrongItemQty' || field === 'damagedQty' ? '0' : ''
+  }
+
   function countValue(line: Line, field: CountField) {
-    return (
-      counts[line.id]?.[field] ??
-      (receipt.recordedById != null
-        ? String(line[field])
-        : field === 'wrongItemQty' || field === 'damagedQty'
-          ? '0'
-          : '')
-    )
+    return counts[line.id]?.[field] ?? originalCount(line, field)
+  }
+
+  function editCounts(line: Line, change: Counts[number]) {
+    setCounts((previous) => {
+      const next = { ...previous }
+      const edits = { ...previous[line.id], ...change }
+      for (const [field] of inspectionCountFields)
+        if (edits[field] === originalCount(line, field)) delete edits[field]
+      if (Object.keys(edits).length) next[line.id] = edits
+      else delete next[line.id]
+      return next
+    })
   }
 
   function resultFor(line: Line) {
@@ -672,16 +669,7 @@ function ReceiptForm({
                             required
                             aria-label={`${label} ${line.sku}`}
                             value={countValue(line, field)}
-                            onChange={(event) => {
-                              const value = event.target.value
-                              setCounts((previous) => ({
-                                ...previous,
-                                [line.id]: {
-                                  ...previous[line.id],
-                                  [field]: value,
-                                },
-                              }))
-                            }}
+                            onChange={(event) => editCounts(line, { [field]: event.target.value })}
                           />
                         ) : (
                           line[field]
@@ -705,15 +693,11 @@ function ReceiptForm({
                             result.damagedQty === 0
                           }
                           onToggle={(full) => {
-                            setCounts((previous) => ({
-                              ...previous,
-                              [line.id]: {
-                                ...previous[line.id],
-                                deliveredQty: full ? document : '',
-                                wrongItemQty: '0',
-                                damagedQty: '0',
-                              },
-                            }))
+                            editCounts(line, {
+                              deliveredQty: full ? document : '',
+                              wrongItemQty: '0',
+                              damagedQty: '0',
+                            })
                           }}
                         />
                       </td>
@@ -792,10 +776,14 @@ function ReceiptForm({
           value={lotDates[lotDialogLine.id]}
           onClose={() => setLotDialog(undefined)}
           onSave={(dates) => {
-            setLotDates((previous) => ({
-              ...previous,
-              [lotDialogLine.id]: dates,
-            }))
+            setLotEdits((previous) => {
+              const next = { ...previous }
+              if (dates.manufacturerLotNo === (lotDialogLine.manufacturerLotNo ?? '') &&
+                  dates.manufactureDate === (lotDialogLine.manufactureDate ?? '') &&
+                  dates.expiryDate === (lotDialogLine.expiryDate ?? '')) delete next[lotDialogLine.id]
+              else next[lotDialogLine.id] = dates
+              return next
+            })
             setLotDialog(undefined)
           }}
         />

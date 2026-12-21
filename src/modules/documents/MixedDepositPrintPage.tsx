@@ -1,9 +1,11 @@
+import { useLayoutEffect } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../shared/ui/PageHeader'
 import { useInventoryData } from '../inventory/api'
 import { Result } from './DocumentUi'
 import { documentPath } from './model'
 import PrintSheetStandard from './print/PrintSheetStandard'
+import { resetMixedDepositPrintScroll } from './printScroll'
 import type { DocumentDetail, DocumentPrint } from './types'
 
 function useDepositReceipt(
@@ -59,6 +61,10 @@ export default function MixedDepositPrintPage({
   transferId: number
   orderId: number
 }) {
+  useLayoutEffect(() => {
+    resetMixedDepositPrintScroll()
+  }, [])
+
   const cash = useDepositReceipt(cashId, orderId, 'CASH')
   const transfer = useDepositReceipt(transferId, orderId, 'BANK_TRANSFER')
   return (

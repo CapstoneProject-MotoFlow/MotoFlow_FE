@@ -3,7 +3,7 @@
  * Loại: FORM / POPUP — mở bên trong màn hình, không phải trang riêng.
  * Công dụng: Khung popup chứa form; header/body/footer, nút submit theo formId, focus, khóa đóng/lưu lúc busy và portal lên body. Form nghiệp vụ được truyền bằng children.
  */
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLiveReloadPause } from '../live/useLiveReload'
 /** FormDialog: Khung popup chứa form; header/body/footer, nút submit theo formId, focus, khóa đóng/lưu lúc busy và portal lên body. Form nghiệp vụ được truyền bằng children. */
@@ -35,8 +35,9 @@ export default function FormDialog({
   onClose: () => void
 }) {
   const ref = useRef<HTMLElement>(null)
-  const callback = useRef({ onClose, busy })
-  callback.current = { onClose, busy }
+  const closeOnEscape = useEffectEvent(() => {
+    if (!busy) onClose()
+  })
   useLiveReloadPause()
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -48,8 +49,7 @@ export default function FormDialog({
       ) || ref.current?.querySelector<HTMLElement>('button:not(:disabled)')
     initial?.focus()
     const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !callback.current.busy)
-        callback.current.onClose()
+      if (event.key === 'Escape') closeOnEscape()
       if (event.key !== 'Tab') return
       const controls = Array.from(
         ref.current?.querySelectorAll<HTMLElement>(

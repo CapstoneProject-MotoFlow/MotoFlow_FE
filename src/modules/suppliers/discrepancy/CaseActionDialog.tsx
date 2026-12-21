@@ -38,15 +38,25 @@ function useCaseDetail(id: number) {
   return { row, error, setError }
 }
 
+function eventImages(event?: CaseEvent) {
+  return (event?.evidence ?? []).flatMap((file) =>
+    isImageFile(file.fileName) && file.downloadUrl ? [{ src: file.downloadUrl }] : [],
+  )
+}
+
 /** Dòng thời gian xử lý: mới nhất ở trên, mỗi bước một dòng có người làm, loại hàng, số lượng, lý do và bằng chứng. */
-export function CaseTimeline({ events }: { events?: CaseEvent[] }) {
+export function CaseTimeline({ caseId, events }: { caseId: number; events?: CaseEvent[] }) {
   if (!events?.length) return <p className="sd-muted">Chưa có bước xử lý nào.</p>
+  // Liên kết ảnh riêng tư có thể hết hạn khi người dùng vẫn đang xem lịch sử.
+  async function reloadImages(eventId: number) {
+    const { data } = await axiosClient.get<Case>('/discrepancy-cases/' + caseId)
+    return eventImages(data.events?.find((event) => event.id === eventId))
+  }
+
   return (
     <ol className="sd-timeline">
       {[...events].reverse().map((event) => {
-        const images = (event.evidence ?? [])
-          .filter((file) => isImageFile(file.fileName) && !!file.downloadUrl)
-          .map((file) => ({ src: file.downloadUrl! }))
+        const images = eventImages(event)
         const files = (event.evidence ?? []).filter(
           (file) => !isImageFile(file.fileName) && file.downloadUrl,
         )
@@ -65,7 +75,11 @@ export function CaseTimeline({ events }: { events?: CaseEvent[] }) {
             {(images.length > 0 || files.length > 0) && (
               <div className="sd-timeline-files">
                 {images.length > 0 && (
-                  <PhotoButton label="Xem ảnh" images={images} />
+                  <PhotoButton
+                    label="Xem ảnh"
+                    images={images}
+                    loadImages={() => reloadImages(event.id)}
+                  />
                 )}
                 {files.map((file, index) => (
                   <a key={file.id} href={file.downloadUrl!} target="_blank" rel="noreferrer">
@@ -115,7 +129,7 @@ export default function CaseActionDialog({
           <p className="sd-dialog-subtitle">{title}</p>
           {!row && !error && <p role="status">Đang tải lịch sử…</p>}
           {error && <p role="alert" className="sd-error">{error}</p>}
-          {row && <CaseTimeline events={row.events} />}
+          {row && <CaseTimeline caseId={row.id} events={row.events} />}
         </form>
       </FormDialog>
     )

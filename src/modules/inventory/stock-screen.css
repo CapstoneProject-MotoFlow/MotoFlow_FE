@@ -77,20 +77,35 @@
   font-size: 16px;
   color: #101828;
 }
-/* Cột chia theo colgroup; rộng tối thiểu hơn 960px của bảng chung vì bảng này nhiều cột. */
+/* Dành đủ chỗ cho bốn nút ở mọi vai trò. Tên phụ tùng nhận phần rộng còn lại. */
+.stock-table-frame {
+  container: stock-list / inline-size;
+}
 .stock-screen .mf-list-card > .mf-table-scroll > .stock-overview-table {
-  min-width: 1040px;
+  min-width: 0;
   table-layout: fixed;
+}
+.stock-col-pick { width: 38px; }
+.stock-col-location { width: 8%; }
+.stock-col-qty { width: 7.5%; }
+.stock-col-count { width: 9.5%; }
+.stock-col-cost { width: 12.5%; }
+.stock-col-state { width: 11.5%; }
+.stock-col-actions { width: 144px; }
+.stock-pick-caption { display: none; }
+.stock-screen .stock-overview-table > :is(thead, tbody) > tr > :is(th, td) {
+  padding-inline: 7px;
 }
 .stock-screen .stock-overview-table > thead > tr > th {
   line-height: 1.45;
   vertical-align: middle;
+  white-space: normal;
 }
 .stock-screen .stock-overview-table > tbody > tr > td {
   line-height: 1.45;
   border-color: #f2f4f7;
   white-space: normal;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 .stock-screen .stock-overview-table > tbody > tr.stock-product-row > td {
@@ -174,12 +189,13 @@
   width: 20px;
   margin-left: 34px;
 }
-.stock-screen .stock-row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  white-space: nowrap;
+.stock-screen .stock-state-cell .mf-badge,
+.stock-screen .stock-expanded .mf-badge {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+  padding: 4px 7px;
+  border-radius: 10px;
 }
 .stock-screen .stock-actions-heading {
   text-align: left;
@@ -275,6 +291,7 @@
   top: 0;
   z-index: 3;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin: 0 20px 12px;
@@ -284,7 +301,7 @@
   background: #f4f5ff;
 }
 .stock-screen .stock-pick-bar > span {
-  flex: 1;
+  flex: 1 1 235px;
   min-width: 0;
   font-size: 14px;
 }
@@ -308,22 +325,154 @@
 .stock-screen .stock-overview-table > tbody > tr.is-picked > td {
   background: #f4f5ff;
 }
+.stock-screen .stock-expanded .stock-table :is(th, td) {
+  padding: 10px 8px;
+  min-width: 0;
+  white-space: normal;
+}
 .stock-screen .stock-row-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  justify-content: start;
+  grid-template-columns: 0.8fr 1.2fr;
   gap: 6px;
 }
 /* Bốn nút Lô, Lịch sử, Vị trí, Ngưỡng xếp 2x2 nên nhỏ hơn nút thao tác chung một chút. */
 .stock-screen .stock-row-actions > .mf-btn.mf-btn {
   min-height: 30px;
-  padding: 0 10px;
+  padding: 0 4px;
   font-size: 14px;
 }
 .stock-screen .stock-row-actions > .mf-btn[aria-expanded='true'] {
   border-color: var(--mf-primary);
   color: var(--mf-primary);
   background: var(--mf-primary-soft, #eef0ff);
+}
+
+/* Ở khung hẹp, giữ các số lượng cạnh nhau và đặt thao tác ngay dưới từng phụ tùng. */
+@container stock-list (max-width: 899px) {
+  .stock-overview-table,
+  .stock-overview-table > thead,
+  .stock-overview-table > thead > tr,
+  .stock-overview-table > thead > tr > .stock-pick-cell,
+  .stock-overview-table > tbody,
+  .stock-expanded .stock-table,
+  .stock-expanded .stock-table > tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .stock-overview-table > colgroup {
+    display: none;
+  }
+  .stock-overview-table > thead > tr > th:not(.stock-pick-cell),
+  .stock-expanded .stock-table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .stock-screen .stock-overview-table th.stock-pick-cell {
+    text-align: left;
+  }
+  .stock-pick-caption {
+    display: inline;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .stock-overview-table > tbody > tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid #e4e7ec;
+  }
+  .stock-screen .stock-overview-table > tbody > tr > td,
+  .stock-screen .stock-overview-table > tbody > tr.stock-product-row > td,
+  .stock-screen .stock-overview-table > tbody > tr.stock-warehouse-row > td {
+    height: auto;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .stock-screen .stock-table-frame > .stock-overview-table > tbody > tr > td:first-child {
+    min-width: 0;
+  }
+  .stock-overview-table > tbody > tr > td.stock-pick-cell {
+    position: absolute;
+    top: 14px;
+    left: 0;
+  }
+  .stock-overview-table > tbody > tr.is-picked {
+    background: #f4f5ff;
+  }
+  .stock-overview-table > tbody > tr > td:has(.stock-product-link),
+  .stock-overview-table > tbody > tr:is(.stock-product-row, .stock-warehouse-row) > td:first-child {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+  .stock-screen .stock-overview-table > tbody > tr > td:has(.stock-product-link) {
+    padding-left: 28px;
+  }
+  .stock-state-cell {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .stock-state-cell .mf-badges {
+    justify-content: flex-end;
+  }
+  .stock-screen .stock-overview-table > tbody > tr > td[data-label] {
+    text-align: left;
+    white-space: normal;
+  }
+  .stock-overview-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--mf-muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .stock-bin-cell, .stock-overview-table .stock-cost {
+    order: 1;
+    grid-column: span 2;
+  }
+  .stock-overview-table > tbody > tr > td:last-child {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+  .stock-product-row > td:last-child:empty {
+    display: none;
+  }
+  .stock-screen .stock-row-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stock-expanded .stock-table > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    gap: 12px;
+    padding-block: 10px;
+    border-top: 1px solid #e4e7ec;
+  }
+  .stock-screen .stock-expanded .stock-table td {
+    padding: 0;
+    border: 0;
+  }
+  .stock-expanded .stock-table .stock-empty {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .stock-screen .stock-pick-bar {
+    position: static;
+  }
+}
+@container stock-list (max-width: 480px) {
+  .stock-overview-table > tbody > tr > td.stock-numeric:not(.stock-cost) {
+    grid-column: span 2;
+  }
+  .stock-screen .stock-row-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* KH1 + BH7 (GVHD 20/11) */

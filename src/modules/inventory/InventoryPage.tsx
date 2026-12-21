@@ -245,21 +245,7 @@ export default function InventoryPage() {
       'hourglass',
     ],
   ] as const
-  // Review C1: bảng vừa khung 1366px (cột thao tác 2x2, bỏ bớt khoảng đệm).
-  const weights = [
-    ...(selectable ? [4] : []),
-    24,
-    ...(grouped ? [] : [8]),
-    9,
-    11,
-    9,
-    11,
-    ...(scope.owner ? [11] : []),
-    12,
-    13,
-  ]
-  const weightTotal = weights.reduce((a, b) => a + b, 0)
-  const columns = (grouped ? 8 : scope.owner ? 9 : 8) + (selectable ? 1 : 0)
+  const columns = 7 + (selectable ? 2 : 0) + (scope.owner ? 1 : 0)
   const areas = areaResource.data ?? []
   function saved(row: StockRow) {
     const replace = (rows: StockRow[]) =>
@@ -332,6 +318,7 @@ export default function InventoryPage() {
       <>
         <td
           className="stock-numeric mf-num stock-available"
+          data-label="Có thể bán"
           title={
             totals.sellableQty !== totals.availableQty
               ? `Tồn khả dụng ${number.format(totals.availableQty)}` +
@@ -347,6 +334,7 @@ export default function InventoryPage() {
           {number.format(totals.sellableQty)}
         </td>
         <td
+          data-label="Chưa bán được"
           className={
             'stock-numeric mf-num' + (!totals.unavailableQty ? ' stock-zero' : '')
           }
@@ -354,22 +342,23 @@ export default function InventoryPage() {
           {number.format(totals.unavailableQty)}
         </td>
         <td
+          data-label="Đang chuyển"
           className={
             'stock-numeric mf-num' + (!totals.inTransitQty ? ' stock-zero' : '')
           }
         >
           {number.format(totals.inTransitQty)}
         </td>
-        <td className="stock-numeric mf-num">
+        <td className="stock-numeric mf-num" data-label="Tồn thực tế">
           <strong>{number.format(totals.onHandQty)}</strong> {product.baseUnit}
         </td>
         {scope.owner && (
-          <td className="stock-numeric mf-num stock-cost">
+          <td className="stock-numeric mf-num stock-cost" data-label="Giá trị tồn">
             {money.format(totals.stockValue)}
             {totals.incompleteCost && <small>Chưa đủ giá vốn</small>}
           </td>
         )}
-        <td>
+        <td className="stock-state-cell">
           <div className="mf-badges">
             <StatusBadge
               tone={
@@ -646,15 +635,19 @@ export default function InventoryPage() {
           chờ kiểm, chờ trả nhà cung cấp. Tồn thực tế = có thể bán + chưa bán
           được, không tính hàng đang chuyển.
         </Hint>
-        <div className="mf-table-scroll">
+        <div className="mf-table-scroll stock-table-frame">
           <table className="mf-table stock-overview-table">
             <colgroup>
-              {weights.map((weight, index) => (
-                <col
-                  key={index}
-                  style={{ width: (weight / weightTotal) * 100 + '%' }}
-                />
-              ))}
+              {selectable && <col className="stock-col-pick" />}
+              <col />
+              {!grouped && <col className="stock-col-location" />}
+              <col className="stock-col-qty" />
+              <col className="stock-col-count" />
+              <col className="stock-col-qty" />
+              <col className="stock-col-count" />
+              {scope.owner && <col className="stock-col-cost" />}
+              <col className="stock-col-state" />
+              <col className="stock-col-actions" />
             </colgroup>
             <thead>
               <tr>
@@ -667,6 +660,7 @@ export default function InventoryPage() {
                       disabled={!flat.length}
                       onChange={(e) => pickPage(e.target.checked)}
                     />
+                    <span className="stock-pick-caption">Chọn tất cả trên trang</span>
                   </th>
                 )}
                 <th>Phụ tùng</th>
@@ -801,7 +795,7 @@ export default function InventoryPage() {
                         <small>{row.sku}</small>
                         <DefectiveAreaNote rows={[row]} />
                       </td>
-                      <td>{row.binLocation ?? '—'}</td>
+                      <td className="stock-bin-cell" data-label="Vị trí">{row.binLocation ?? '—'}</td>
                       {quantities([row])}
                       <td>{actions(row)}</td>
                     </tr>

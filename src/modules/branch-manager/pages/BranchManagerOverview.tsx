@@ -80,8 +80,6 @@ export default function BranchManagerOverview() {
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setError('')
     loadBranchHome()
       .then((value) => {
         if (active) setData(value)
@@ -107,6 +105,11 @@ export default function BranchManagerOverview() {
     (s) => s.key === 'REPLENISHMENTS_AWAITING_COORDINATION',
   )
   const work = useBranchWork(coordinator)
+  function retry() {
+    setLoading(true)
+    setError('')
+    setRevision((value) => value + 1)
+  }
   function count(keys: string[]) {
     if (keys.includes('ADJUSTMENTS_PENDING'))
       return work.pendingAdjustmentsError
@@ -133,7 +136,7 @@ export default function BranchManagerOverview() {
       {error && (
         <div className="bm-error" role="alert">
           {error}{' '}
-          <button onClick={() => setRevision((x) => x + 1)}>Thử lại</button>
+          <button onClick={retry}>Thử lại</button>
         </div>
       )}
       <section

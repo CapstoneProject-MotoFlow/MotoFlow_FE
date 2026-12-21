@@ -1,12 +1,14 @@
 import PageBackLink from '../../shared/ui/PageBackLink'
 import LocalizedFileInput from '../../shared/ui/LocalizedFileInput'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useParams } from 'react-router-dom'
 import { useLiveReloadPause } from '../../shared/live/useLiveReload'
 import { useInventoryData, useInventoryScope, inventoryError } from './api'
 import { InventoryHeader, InventoryPanel, InventoryNotice } from './components'
 import { countFromDto, type CountDto } from './countApi'
+import { changedCountRows, countRequest, localCountEdits, openingSubmission, recordingRows } from './countDraft'
+import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import type { Assignment } from './countAssignment'
 import { validCountQuantity } from './stockCountModel'
 import {
@@ -34,6 +36,13 @@ function normalizeQuantityInput(value: string) {
   return value.replace(/^0+(?=\d)/, '')
 }
 
+function editQuantity(previous: Record<number, string>, id: number, value: string, original: string) {
+  const next = { ...previous }
+  if (value === original) delete next[id]
+  else next[id] = value
+  return next
+}
+
 export default function CountLiveRecord() {
   const { id } = useParams(),
     scope = useInventoryScope(),
@@ -46,20 +55,22 @@ export default function CountLiveRecord() {
       <PageBackLink to={'/stock-counts/' + id} />
       <InventoryHeader title="Ghi số đếm" />
       <InventoryNotice loading={r.loading} error={r.error} />
-      {r.data && (r.data.countType === 'OPENING' ? (
+      {r.data && (r.data.countType === 'OPENING' && !r.data.lines.some((line) => line.recountRequested) ? (
         <OpeningEditor
           key={id + ':' + revision}
           data={r.data}
           manager={scope.user?.role === 'BRANCH_MANAGER'}
           userId={scope.user?.id}
+          onDraftSaved={(saved) => r.updateData(() => saved)}
           onSaved={() => setRevision((n) => n + 1)}
         />
       ) : (
         <Editor
-          key={id + ':' + revision}
+          key={id + ':' + revision + ':' + r.data.countingRound}
           data={r.data}
           manager={scope.user?.role === 'BRANCH_MANAGER'}
           userId={scope.user?.id}
+          onDraftSaved={(saved) => r.updateData(() => saved)}
           onSaved={() => setRevision((n) => n + 1)}
         />
       ))}
@@ -75,25 +86,31 @@ type OpeningLine = {
   damagedQty: string
 }
 
-/** K1 (PM 26/11): BM được tự nhận việc đếm đầu kỳ, tự ghi số rồi tự xác minh như các phiếu khác. */
-function OpeningEditor({
-  data,
-  manager,
-  userId,
-  onSaved,
-}: {
-  data: CountDto
-  manager: boolean
-  userId?: number
-  onSaved: () => void
-}) {
-  const [rows, setRows] = useState<OpeningLine[]>(() => data.lines.map((line) => ({
+function openingRows(data: CountDto): OpeningLine[] {
+  return data.lines.map((line) => ({
     key: String(line.id),
     product: { id: line.productId, sku: line.sku, partName: line.partName },
     expiryDate: line.expiryDate ?? '',
     countedQty: line.countedQty == null ? '' : String(line.countedQty),
     damagedQty: String(line.damagedQty ?? 0),
-  })))
+  }))
+}
+
+/** K1 (PM 26/11): BM được tự nhận việc đếm đầu kỳ, tự ghi số rồi tự xác minh như các phiếu khác. */
+function OpeningEditor({
+  data,
+  manager,
+  userId,
+  onDraftSaved,
+  onSaved,
+}: {
+  data: CountDto
+  manager: boolean
+  userId?: number
+  onDraftSaved: (saved: CountDto) => void
+  onSaved: () => void
+}) {
+  const [rows, setRows] = useState<OpeningLine[]>(() => openingRows(data))
   const nextRowKey = useRef(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -108,7 +125,7 @@ function OpeningEditor({
     '/warehouse-tasks', { taskType: 'COUNTING', documentId: data.id }, 0, manager, { live: true },
   )
   const allowed = !manager || assignment.data?.current?.assigneeId === userId
-  const alreadySent = sent || assignment.data?.current?.status === 'RESULT_SUBMITTED'
+  const alreadySent = data.resultSubmitted ?? (sent || assignment.data?.current?.status === 'RESULT_SUBMITTED')
   const openingDirty =
     confirmed ||
     rows.length !== data.lines.length ||
@@ -130,25 +147,18 @@ function OpeningEditor({
       .filter((l) => l.recountRequested)
       .map((l) => l.id + ':' + (l.recountReason ?? ''))
       .join(',')
-  const prevFingerprint = useRef(recountFingerprint)
-  useEffect(() => {
-    if (prevFingerprint.current === recountFingerprint) return
-    prevFingerprint.current = recountFingerprint
-    if (!alreadySent && openingDirty) return
-    setSent(false)
-    setConfirmed(false)
-    setBlocked(false)
-    setNotice('')
-    setRows(
-      data.lines.map((line) => ({
-        key: String(line.id),
-        product: { id: line.productId, sku: line.sku, partName: line.partName },
-        expiryDate: line.expiryDate ?? '',
-        countedQty: line.countedQty == null ? '' : String(line.countedQty),
-        damagedQty: String(line.damagedQty ?? 0),
-      })),
-    )
-  }, [recountFingerprint, alreadySent, openingDirty, data.lines])
+  const [previous, setPrevious] = useState(() => ({ fingerprint: recountFingerprint, data }))
+  if (previous.data !== data) {
+    setPrevious({ fingerprint: recountFingerprint, data })
+    if (previous.fingerprint !== recountFingerprint) {
+      setSent(false)
+      setConfirmed(false)
+      setBlocked(false)
+      setNotice('')
+    }
+    if (!confirmed && JSON.stringify(rows) === JSON.stringify(openingRows(previous.data)))
+      setRows(openingRows(data))
+  }
   const editable = data.status === 'COUNTING' && !data.awaitingBookQuantities && allowed && !alreadySent && !blocked
   const valid = rows.length > 0 && rows.every((row, index) => {
     const quantity = Number(row.countedQty)
@@ -170,7 +180,8 @@ function OpeningEditor({
         onSaved()
         return
       }
-      await axiosClient.put(`/stock-counts/${data.id}/opening-lines`, {
+      const { data: saved } = await axiosClient.put<CountDto>(`/stock-counts/${data.id}/opening-lines`, {
+        expectedLineIds: data.lines.map((line) => line.id),
         lines: rows.map((row) => ({
           productId: row.product.id,
           expiryDate: row.expiryDate || null,
@@ -178,9 +189,14 @@ function OpeningEditor({
           damagedQty: Number(row.damagedQty),
         })),
       })
+      onDraftSaved(saved)
+      setRows(openingRows(saved))
       if (action === 'submit') {
-        await axiosClient.post(`/stock-counts/${data.id}/submit`)
-        // Không nạp lại phiếu: trạng thái vẫn COUNTING nên form sẽ mở lại; giữ khóa tại chỗ như màn đếm thường.
+        const { data: submitted } = await axiosClient.post<CountDto>(
+          `/stock-counts/${data.id}/submit`, openingSubmission(saved),
+        )
+        onDraftSaved(submitted)
+        // Giữ khóa cục bộ cho máy chủ cũ chưa trả về resultSubmitted.
         setConfirmed(false)
         setSent(true)
         setNotice('Đã gửi số đếm đầu kỳ cho quản lý xác nhận.')
@@ -188,10 +204,11 @@ function OpeningEditor({
         return
       }
       setNotice('Đã lưu số đếm đầu kỳ.')
-      onSaved()
+      setConfirmed(false)
     } catch (failure) {
       setError(inventoryError(failure))
-      if (isAxiosError<{ code?: string }>(failure) && ['MSG235', 'MSG238'].includes(failure.response?.data?.code ?? '')) {
+      if (isAxiosError<{ code?: string }>(failure) && ['MSG235', 'MSG238', 'MSG391'].includes(failure.response?.data?.code ?? '')) {
+        setConfirmed(false)
         setBlocked(true)
       }
     } finally {
@@ -202,6 +219,7 @@ function OpeningEditor({
 
   return <InventoryPanel title={documentCode('KK', data.id) + ' · ' + data.storeName}>
     <InventoryNotice loading={assignment.loading} error={error || assignment.error} />
+    {blocked && <button type="button" onClick={onSaved}>Bỏ bản nháp và tải lại phiếu</button>}
     {notice && <p className="stock-notice" role="status">{notice}</p>}
     {alreadySent && <p className="stock-notice">Đã gửi kết quả. Quản lý cần yêu cầu đếm lại trước khi sửa.</p>}
     {!allowed && <p className="count-unavailable">Chỉ người được giao mới có thể ghi số đếm.</p>}
@@ -294,28 +312,20 @@ function Editor({
   data,
   manager,
   userId,
+  onDraftSaved,
   onSaved,
 }: {
   data: CountDto
   manager: boolean
   userId?: number
+  onDraftSaved: (saved: CountDto) => void
   onSaved: () => void
 }) {
-  const rows = data.lines.some((l) => l.recountRequested)
-    ? data.lines.filter((l) => l.recountRequested)
-    : data.lines
+  const rows = recordingRows(data)
   const recountMode = rows.some((line) => line.recountRequested)
-  const [values, setValues] = useState<Record<number, string>>(() =>
-      Object.fromEntries(
-        rows.map((l) => [
-          l.id,
-          l.countedQty == null ? '' : String(l.countedQty),
-        ]),
-      ),
-    ),
-    [damagedValues, setDamagedValues] = useState<Record<number, string>>(() =>
-      Object.fromEntries(rows.map((line) => [line.id, String(line.damagedQty ?? 0)])),
-    ),
+  const [conflict, setConflict] = useState<{ saved: CountDto; changed: CountDto['lines'] }>()
+  const [edits, setValues] = useState<Record<number, string>>({}),
+    [damageEdits, setDamagedValues] = useState<Record<number, string>>({}),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
@@ -341,7 +351,13 @@ function Editor({
   )
   const allowed = !manager || assignment.data?.current?.assigneeId === userId,
     alreadySent =
-      sent || assignment.data?.current?.status === 'RESULT_SUBMITTED'
+      data.resultSubmitted ?? (sent || assignment.data?.current?.status === 'RESULT_SUBMITTED')
+  const values = Object.fromEntries(rows.map((line) => [
+    line.id, edits[line.id] ?? String(line.countedQty ?? ''),
+  ]))
+  const damagedValues = Object.fromEntries(rows.map((line) => [
+    line.id, damageEdits[line.id] ?? String(line.damagedQty ?? 0),
+  ]))
   const dirty =
     confirmed ||
     rows.some(
@@ -357,29 +373,17 @@ function Editor({
       .filter((l) => l.recountRequested)
       .map((l) => l.id + ':' + (l.recountReason ?? ''))
       .join(',')
-  const prevFingerprint = useRef(recountFingerprint)
-  useEffect(() => {
-    if (prevFingerprint.current === recountFingerprint) return
-    prevFingerprint.current = recountFingerprint
-    if (!alreadySent && dirty) return
+  const [previous, setPrevious] = useState(recountFingerprint)
+  if (previous !== recountFingerprint) {
+    setPrevious(recountFingerprint)
     setSent(false)
     setConfirmed(false)
     setBlocked(false)
     setNotice('')
-    setValues(
-      Object.fromEntries(
-        rows.map((l) => [
-          l.id,
-          l.countedQty == null ? '' : String(l.countedQty),
-        ]),
-      ),
-    )
-    setDamagedValues(
-      Object.fromEntries(
-        rows.map((line) => [line.id, String(line.damagedQty ?? 0)]),
-      ),
-    )
-  }, [recountFingerprint, alreadySent, dirty, rows])
+    setError('')
+    setValues({})
+    setDamagedValues({})
+  }
   const needsStart = data.status === 'DRAFT' || data.awaitingBookQuantities,
     editable =
       data.status === 'COUNTING' &&
@@ -415,28 +419,40 @@ function Editor({
     setError('')
     setNotice('')
     try {
-      const body = {
-        lines: rows.map((l) => ({
-          lineId: l.id,
-          countedQty: values[l.id] === '' ? null : Number(values[l.id]),
-          damagedQty: Number(damagedValues[l.id] ?? 0),
-        })),
-      }
-      if (action === 'lines')
-        await axiosClient.put(`/stock-counts/${data.id}/lines`, body)
-      else
-        await axiosClient.post(
-          `/stock-counts/${data.id}/${action}`,
-          action === 'submit' ? body : undefined,
-        )
-      if (action === 'submit') {
+      if (action !== 'start') {
+        const body = countRequest(data, values, damagedValues, action === 'submit')
+        const path = `/stock-counts/${data.id}/${action}`
+        const { data: saved } = action === 'lines'
+          ? await axiosClient.put<CountDto>(path, body)
+          : await axiosClient.post<CountDto>(path, body)
+        onDraftSaved(saved)
+        setValues({})
+        setDamagedValues({})
         setConfirmed(false)
+      } else await axiosClient.post(`/stock-counts/${data.id}/start`)
+      if (action === 'submit') {
         setSent(true)
         refreshNotifications()
       } else if (action === 'start') onSaved()
       else setNotice('Đã lưu số đếm tạm.')
     } catch (e) {
       setError(inventoryError(e))
+      if (isAxiosError(e) && e.response?.data?.code === 'MSG391') {
+        setConfirmed(false)
+        try {
+          const { data: saved } = await axiosClient.get<CountDto>(`/stock-counts/${data.id}`)
+          const changed = changedCountRows(data, saved)
+          if (data.countingRound !== saved.countingRound) {
+            setBlocked(true)
+            setError('Phiếu đã chuyển sang vòng đếm mới. Bản nháp cũ chưa được lưu. Hãy tải lại để đếm lại.')
+          } else if (changed?.length && saved.status === data.status && !saved.awaitingBookQuantities && !saved.resultSubmitted) {
+            setConflict({ saved, changed })
+            setError('')
+          }
+        } catch {
+          // Keep the conflict message and the user's draft if the comparison cannot be loaded.
+        }
+      }
       if (
         isAxiosError<{ code?: string }>(e) &&
         ['MSG235', 'MSG238'].includes(e.response?.data?.code ?? '')
@@ -451,10 +467,40 @@ function Editor({
     <InventoryPanel
       title={documentCode('KK', data.id) + ' · ' + data.storeName}
     >
+      {conflict && <ConfirmDialog
+        title="Số đếm đã thay đổi ở phiên khác"
+        message={<>
+          <p>Chưa lưu phiếu. Các dòng sau có số mới trên máy chủ.</p>
+          <ul>{conflict.changed.map((line) => (
+            <li key={line.id}>{line.sku} · {line.lotId == null ? 'Không lô' : documentCode('L', line.lotId)}
+              {' — '}{line.countedQty ?? 'Chưa đếm'}, hỏng {line.damagedQty ?? 0}</li>
+          ))}</ul>
+          <p>Chọn “Dùng số mới” để thay các dòng này. Các dòng khác vẫn giữ nội dung bạn đã nhập.</p>
+        </>}
+        cancelLabel="Giữ bản nháp"
+        confirmLabel="Dùng số mới"
+        onCancel={() => {
+          setConflict(undefined)
+          setError('Bản nháp chưa lưu. Hãy đối chiếu số mới trước khi gửi lại.')
+        }}
+        onConfirm={async () => {
+          const next = { ...edits }, nextDamage = { ...damageEdits }
+          for (const line of conflict.changed) {
+            delete next[line.id]
+            delete nextDamage[line.id]
+          }
+          setValues(next)
+          setDamagedValues(nextDamage)
+          onDraftSaved(conflict.saved)
+          setConflict(undefined)
+          setNotice('Đã cập nhật các dòng thay đổi. Kiểm tra lại số đếm trước khi lưu.')
+        }}
+      />}
       <InventoryNotice
         loading={assignment.loading}
         error={error || assignment.error}
       />
+      {blocked && <button type="button" onClick={onSaved}>Bỏ bản nháp và tải lại phiếu</button>}
       {notice && (
         <p role="status" className="stock-notice">
           {notice}
@@ -522,10 +568,10 @@ function Editor({
                   countFromDto({ ...data, lines: rows }).lines,
                   'quantity',
                 )
-                setValues((v) => ({
+                setValues((v) => localCountEdits(rows, {
                   ...v,
                   ...Object.fromEntries(mapped.map((l) => [l.id, l.value])),
-                }))
+                }, 'countedQty'))
                 setConfirmed(false)
                 setNotice(
                   'Đã điền ' +
@@ -599,10 +645,9 @@ function Editor({
                     onChange={(e) => {
                       const quantity = normalizeQuantityInput(e.target.value)
                       if (quantity === null) return
-                      setValues((v) => ({
-                        ...v,
-                        [l.id]: quantity,
-                      }))
+                      setValues((v) => editQuantity(v, l.id, quantity, String(l.countedQty ?? '')))
+                      setNotice('')
+                      setError('')
                       setConfirmed(false)
                     }}
                   />
@@ -619,10 +664,9 @@ function Editor({
                     onChange={(e) => {
                       const quantity = normalizeQuantityInput(e.target.value)
                       if (quantity === null) return
-                      setDamagedValues((v) => ({
-                        ...v,
-                        [l.id]: quantity,
-                      }))
+                      setDamagedValues((v) => editQuantity(v, l.id, quantity, String(l.damagedQty ?? 0)))
+                      setNotice('')
+                      setError('')
                       setConfirmed(false)
                     }}
                   />

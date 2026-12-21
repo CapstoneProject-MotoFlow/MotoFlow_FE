@@ -53,7 +53,7 @@ export function useInventoryData<T>(
   // Quiet reload: not in key, so data and loading stay as they are.
   useQuietRefresh((signal) => {
     const requestKey = key
-    void axiosClient
+    return axiosClient
       .get<T>(path + (query ? '?' + query : ''), { signal })
       .then(({ data }) => {
         if (!signal.aborted)
@@ -64,7 +64,7 @@ export function useInventoryData<T>(
       .catch(() => {
         // Keep the old data quietly; a failed background reload shows nothing.
       })
-  }, enabled && !!options.live)
+  }, enabled && !!options.live, key)
   function updateData(update: (data: T) => T) {
     setResponse((previous) =>
       previous?.key === key && previous.data

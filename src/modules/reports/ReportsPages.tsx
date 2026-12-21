@@ -1262,40 +1262,27 @@ export function AccountingExportPage() {
   const scope = useInventoryScope()
   const [month, setMonth] = useState(() => monthStart().slice(0, 7))
   const [selected, setSelected] = useState<AccountingDataSet[]>(() => accountingDataSets.map(({ key }) => key))
-  const [exportData, setExportData] = useState<AccountingExportData | null>(null)
-  const [loadingData, setLoadingData] = useState(true)
-  const [dataRevision, setDataRevision] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [history, setHistory] = useState<
     { filename: string; store: string; createdAt: string; blob: Blob }[]
   >([])
-  const range = monthRange(month)
+  const range = useMemo(() => monthRange(month), [month])
+  const loadExport = useCallback(async (signal: AbortSignal) => {
+    try {
+      return await loadAccountingExportData(range, scope.storeId, month, signal)
+    } catch (failure) {
+      throw new Error(await downloadError(failure), { cause: failure })
+    }
+  }, [range, scope.storeId, month])
+  const exportLoad = useLoad(`accounting:${month}:${scope.storeId}`, loadExport)
+  const exportData = exportLoad.data
+  const loadingData = exportLoad.loading
   const store = scope.owner
     ? (scope.stores.find((item) => String(item.id) === scope.storeId)
         ?.storeName ?? 'Mọi cửa hàng')
     : scope.warehouse
   const availableSelected = selected.filter((key) => !!exportData?.rows[key])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setLoadingData(true)
-    setError('')
-    loadAccountingExportData(range, scope.storeId, month, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setExportData(data)
-      })
-      .catch(async (failure) => {
-        if (!controller.signal.aborted) {
-          setExportData(null)
-          setError(await downloadError(failure))
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingData(false)
-      })
-    return () => controller.abort()
-  }, [month, range.from, range.to, scope.storeId, dataRevision])
 
   async function download() {
     if (busy || loadingData || !exportData || !availableSelected.length) return
@@ -1398,7 +1385,7 @@ export function AccountingExportPage() {
                   <span>
                     <strong>{label}<span className="report-export-info" title={description} aria-label={description}>i</span></strong>
                   </span>
-                  <small className="report-export-count">{loadingData ? 'Đang tải…' : count === null ? (error ? 'Chưa tải được' : 'Chưa có dữ liệu') : `${count.toLocaleString('vi-VN')} dòng`}</small>
+                  <small className="report-export-count">{loadingData ? 'Đang tải…' : count === null ? (error || exportLoad.error ? 'Chưa tải được' : 'Chưa có dữ liệu') : `${count.toLocaleString('vi-VN')} dòng`}</small>
                 </label>
               )
             })}
@@ -1420,10 +1407,10 @@ export function AccountingExportPage() {
             {busy ? 'Đang tạo tệp…' : '↓  Xuất Excel'}
           </button>
         </div>
-        {error && (
+        {(error || exportLoad.error) && (
           <div className="accounting-load-error" role="alert">
-            <span>{loadingData ? 'Không tải được dữ liệu. ' : ''}{error}</span>
-            <button type="button" onClick={() => setDataRevision((value) => value + 1)}>Thử lại</button>
+            <span>{error || exportLoad.error}</span>
+            <button type="button" onClick={() => { setError(''); exportLoad.reload() }}>Thử lại</button>
           </div>
         )}
       </Panel>

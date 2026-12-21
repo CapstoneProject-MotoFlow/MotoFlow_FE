@@ -51,27 +51,27 @@ export function StockLots({ row, owner }: { row: StockRow; owner: boolean }) {
               <tbody>
                 {detail.data.lots.map((lot) => (
                   <tr key={lot.lotId + lot.stockStatus}>
-                    <td>
+                    <td data-label="Lô">
                       <Link to={lotLink(lot.lotId, row.storeId)}>
                         {documentCode('L', lot.lotId)}
                       </Link>
                       <small>{lot.manufacturerLotNo}</small>
                     </td>
-                    <td>{lot.supplierName ?? sourceNames[lot.sourceType]}</td>
-                    <td>{date(lot.receivedDate)}</td>
-                    <td>{date(lot.expiryDate)}</td>
-                    <td>{stockStatuses[lot.stockStatus] ?? lot.stockStatus}</td>
-                    <td>
+                    <td data-label="Nguồn">{lot.supplierName ?? sourceNames[lot.sourceType]}</td>
+                    <td data-label="Ngày nhận">{date(lot.receivedDate)}</td>
+                    <td data-label="Hạn dùng">{date(lot.expiryDate)}</td>
+                    <td data-label="Trạng thái tồn">{stockStatuses[lot.stockStatus] ?? lot.stockStatus}</td>
+                    <td data-label="Số lượng">
                       {lot.quantity} {row.baseUnit}
                     </td>
                     {owner && (
-                      <td>
+                      <td data-label="Giá vốn lô">
                         {lot.purchaseUnitPrice == null
                           ? '—'
                           : money.format(lot.purchaseUnitPrice)}
                       </td>
                     )}
-                    <td>
+                    <td data-label="Cảnh báo">
                       <LotState state={lot.expiryState} />
                     </td>
                   </tr>

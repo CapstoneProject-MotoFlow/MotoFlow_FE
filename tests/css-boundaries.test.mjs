@@ -53,3 +53,43 @@ test('layout never stretches every button or input and owner notice is owned by 
   assert.match(layout, /\.owner-notice\s*\{/)
   assert.doesNotMatch(read('modules/owner/owner.css'), /\.owner-notice\s*\{/)
 })
+
+test('POS table keeps quantity, total and row actions visible in a narrow sales pane', () => {
+  const css = read('modules/sales/sales.css')
+  const ast = postcss.parse(css)
+  let compact
+  ast.walkAtRules('container', (rule) => {
+    if (rule.params.startsWith('pos-lines')) compact = rule
+  })
+  assert.ok(compact, 'the POS card has a compact container layout')
+  assert.match(compact.params, /max-width:\s*700px/)
+  const rules = new Map()
+  compact.walkRules((rule) => rules.set(rule.selector, rule))
+  assert.ok(rules.has('.pos-table .pos-col-unit'))
+  assert.ok(rules.has('.pos-table .pos-col-total'))
+  assert.ok(rules.has('.pos-table .pos-col-action'))
+  assert.ok(rules.has('.sales-workspace .pos-unit-price'))
+})
+
+test('sales detail line table fits its desktop card and keeps horizontal scroll on mobile', () => {
+  const ast = postcss.parse(read('modules/sales/sales.css'))
+  let tableRule
+  ast.walkRules('.sales-detail-table-scroll .stock-table', (rule) => {
+    if (rule.parent.type === 'root') tableRule = rule
+  })
+  assert.ok(tableRule)
+  assert.match(tableRule.toString(), /width:\s*100%/)
+  assert.match(tableRule.toString(), /min-width:\s*0/)
+  assert.match(tableRule.toString(), /table-layout:\s*fixed/)
+
+  let mobile
+  ast.walkAtRules('media', (rule) => {
+    if (rule.params === '(max-width: 767px)') mobile = rule
+  })
+  assert.ok(mobile)
+  let fallback
+  mobile.walkRules('.sales-detail-table-scroll .stock-table', (rule) => {
+    fallback = rule
+  })
+  assert.match(fallback?.toString() ?? '', /min-width:\s*580px/)
+})

@@ -136,6 +136,23 @@ test('live count screens respect blind counting and opening count roles', async 
     assert.match(managerOpeningRecord, /Gửi quản lý xác nhận/)
     assert.doesNotMatch(managerOpeningRecord, /Chỉ người được giao mới có thể ghi số đếm/)
     assert.match(render(Record, 'STAFF', opening), /Gửi quản lý xác nhận/)
+    const openingRecount = render(Record, 'STAFF', {
+      ...opening,
+      lines: [
+        { ...opening.lines[0], recountRequested: true, recountReason: 'Kiểm lại lô này' },
+        { ...opening.lines[0], id: 2, sku: 'OTHER', partName: 'Không cần đếm lại' },
+      ],
+    })
+    assert.match(openingRecount, /Kiểm lại lô này/)
+    assert.doesNotMatch(openingRecount, /Không cần đếm lại|Gửi quản lý xác nhận/)
+    for (const dto of [data, opening]) {
+      const submitted = { ...dto, resultSubmitted: true }
+      const record = render(Record, 'STAFF', submitted)
+      assert.match(record, /Đã gửi kết quả/)
+      assert.doesNotMatch(record, /Lưu tạm|Gửi quản lý xác nhận/)
+      assert.doesNotMatch(render(Detail, 'STAFF', submitted), /Ghi số đếm/)
+      assert.match(render(Record, 'STAFF', { ...dto, resultSubmitted: false }), /Lưu tạm/)
+    }
   } finally {
     await server.close()
   }

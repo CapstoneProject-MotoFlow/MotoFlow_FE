@@ -11,7 +11,8 @@
  */
 import '../admin.css'
 import HeaderSearch from '../../../shared/ui/HeaderSearch'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { usePageRequest } from '../../../shared/hooks/usePageRequest'
 import ConfirmDialog from '../../../shared/ui/ConfirmDialog'
 import axios from 'axios'
 import { apiError } from '../../../shared/api/apiError'
@@ -70,6 +71,7 @@ type AccountConfirmation = {
   action: 'lock' | 'unlock' | 'reset'
 }
 type Tab = 'ALL' | 'ACTIVE' | 'LOCKED'
+const noAccounts: Account[] = []
 
 // Review T5: vai trò hiện tiếng Việt, cùng chữ với góc phải header.
 const roleLabels = roleNames as Record<AccountRole, string>
@@ -86,10 +88,7 @@ const emptyForm: AccountForm = {
 export default function AccountsPage() {
   const { user: authenticatedUser } = useAuth()
   const user = authenticatedUser as AuthUser
-  const [accounts, setAccounts] = useState<Account[]>([])
-  const [stores, setStores] = useState<DashboardStore[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [revision, setRevision] = useState(0)
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
   const [storeFilter, setStoreFilter] = useState('')
@@ -106,6 +105,7 @@ export default function AccountsPage() {
     null,
   )
   const [permissionLoading, setPermissionLoading] = useState(false)
+  const permissionRequest = useRef(0)
   const [permissionSaving, setPermissionSaving] = useState(false)
   const [permissionError, setPermissionError] = useState('')
   const [confirmation, setConfirmation] = useState<AccountConfirmation | null>(
@@ -121,32 +121,24 @@ export default function AccountsPage() {
   const [sessionsOf, setSessionsOf] = useState<Account | null>(null)
   const [page, setPage] = useState(1)
 
-  async function loadAccounts() {
-    setError('')
-    try {
-      const [accountList, storeList] = await Promise.all([
-        listAccounts(),
-        listStores(),
-      ])
-      setAccounts(accountList)
-      setStores(storeList)
-    } catch (requestError) {
+  const request = usePageRequest(
+    String(revision),
+    () => Promise.all([listAccounts(), listStores()]),
+    (requestError) => {
       const message = axios.isAxiosError(requestError)
         ? requestError.response?.data?.message
         : undefined
-      setError(
-        typeof message === 'string'
-          ? message
-          : 'Không tải được dữ liệu. Vui lòng thử lại sau hoặc báo quản trị viên.',
-      )
-    } finally {
-      setLoading(false)
-    }
+      return typeof message === 'string'
+        ? message
+        : 'Không tải được dữ liệu. Vui lòng thử lại sau hoặc báo quản trị viên.'
+    },
+  )
+  const accounts: Account[] = request.data?.[0] ?? noAccounts
+  const stores: DashboardStore[] = request.data?.[1] ?? []
+  const { loading, error } = request
+  function loadAccounts() {
+    setRevision((value) => value + 1)
   }
-
-  useEffect(() => {
-    void loadAccounts()
-  }, [])
 
   const counts = useMemo(
     () => ({
@@ -193,13 +185,24 @@ export default function AccountsPage() {
     if (!saving) setModal(false)
   }
 
+  function closePermissionEditor() {
+    if (permissionSaving || permissionConfirm) return
+    // Bỏ qua phản hồi đến muộn sau khi đã đóng hoặc chuyển sang tài khoản khác.
+    permissionRequest.current += 1
+    setEditingPermission(null)
+    setPermissionForm(null)
+    setPermissionLoading(false)
+  }
+
   async function openPermissionEditor(account: Account) {
+    const requestId = ++permissionRequest.current
     setEditingPermission(account)
     setPermissionForm(null)
     setPermissionError('')
     setPermissionLoading(true)
     try {
       const detail = await getAccount(account.id)
+      if (requestId !== permissionRequest.current) return
       setEditingPermission(detail)
       setPermissionForm({
         role: detail.role,
@@ -207,11 +210,12 @@ export default function AccountsPage() {
         reason: '',
       })
     } catch (requestError) {
+      if (requestId !== permissionRequest.current) return
       setPermissionError(
         getErrorMessage(requestError, 'Không tải được phân quyền tài khoản.'),
       )
     } finally {
-      setPermissionLoading(false)
+      if (requestId === permissionRequest.current) setPermissionLoading(false)
     }
   }
 
@@ -231,11 +235,7 @@ export default function AccountsPage() {
         reason: permissionForm.reason.trim(),
         releaseAssignedTasks,
       })
-      setAccounts((current) =>
-        current.map((account) =>
-          account.id === updatedAccount.id ? updatedAccount : account,
-        ),
-      )
+      loadAccounts()
       setEditingPermission(null)
       setPermissionForm(null)
       setNotice(
@@ -304,7 +304,7 @@ export default function AccountsPage() {
           : null,
       })
       setCreated({ ...createdAccount, kind: 'created' })
-      await loadAccounts()
+      loadAccounts()
     } catch (requestError) {
       setFormError(
         getErrorMessage(
@@ -351,7 +351,7 @@ export default function AccountsPage() {
           action,
           `${action === 'lock' ? 'Khóa' : 'Mở khóa'} từ màn hình tài khoản`,
         )
-        await loadAccounts()
+        loadAccounts()
         setNotice(
           `Đã ${action === 'lock' ? 'khóa' : 'mở khóa'} tài khoản ${account.username}.`,
         )
@@ -403,7 +403,6 @@ export default function AccountsPage() {
             <button
               type="button"
               onClick={() => {
-                setLoading(true)
                 void loadAccounts()
               }}
             >
@@ -852,10 +851,7 @@ export default function AccountsPage() {
           className="account-modal-backdrop"
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !permissionSaving) {
-              setEditingPermission(null)
-              setPermissionForm(null)
-            }
+            if (event.target === event.currentTarget) closePermissionEditor()
           }}
         >
           <section
@@ -863,15 +859,16 @@ export default function AccountsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="permission-modal-title"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') closePermissionEditor()
+            }}
           >
             <button
+              autoFocus
               className="account-modal-close"
               type="button"
               disabled={permissionSaving}
-              onClick={() => {
-                setEditingPermission(null)
-                setPermissionForm(null)
-              }}
+              onClick={closePermissionEditor}
               aria-label="Đóng"
             >
               ×
@@ -1028,10 +1025,7 @@ export default function AccountsPage() {
                     type="button"
                     className="secondary-button"
                     disabled={permissionSaving}
-                    onClick={() => {
-                      setEditingPermission(null)
-                      setPermissionForm(null)
-                    }}
+                    onClick={closePermissionEditor}
                   >
                     Hủy
                   </button>

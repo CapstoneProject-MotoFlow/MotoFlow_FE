@@ -40,6 +40,7 @@ export type CountList = {
 export type CountDto = CountRow & {
   createdByName: string
   countingStartedAt: string | null
+  countingRound: number
   confirmedBy: number | null
   confirmedAt: string | null
   approvedBy: number | null
@@ -49,6 +50,7 @@ export type CountDto = CountRow & {
   cancellationReason: string | null
   decisionReason: string | null
   awaitingBookQuantities: boolean
+  resultSubmitted?: boolean
   request: CountRequest | null
   lines: {
     id: number
