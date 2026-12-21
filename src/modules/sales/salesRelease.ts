@@ -183,7 +183,9 @@ export function buildReleaseBody({
       body.depositRefund = {
         paymentMethod: refund.method,
         transactionReference:
-          refund.method === 'BANK_TRANSFER' ? refund.reference.trim() : null,
+          refund.method === 'BANK_TRANSFER'
+            ? refund.reference.trim() || null
+            : null,
         paidToCustomer: true,
       }
     return body
@@ -236,11 +238,8 @@ export function releaseBlockers({
     blockers.push(
       `Còn ${moneyFormat.format(deposit.unverified)} tiền cọc chưa xác minh. Xác minh hết trước khi chuyển lần cuối.`,
     )
-  if (refund.needed) {
-    if (refund.method === 'BANK_TRANSFER' && !refund.reference.trim())
-      blockers.push('Nhập mã giao dịch chuyển khoản hoàn tiền.')
-    if (!refund.paid) blockers.push('Xác nhận đã trả tiền cho khách.')
-  }
+  if (refund.needed && !refund.paid)
+    blockers.push('Xác nhận đã trả tiền cho khách.')
   return blockers
 }
 

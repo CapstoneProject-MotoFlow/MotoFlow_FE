@@ -11,6 +11,7 @@ import {
   type DocumentType,
   type PrintForm,
 } from './model'
+import MixedDepositPrintPage from './MixedDepositPrintPage'
 import PrintSheetLarge from './print/PrintSheetLarge'
 import PrintSheetSmall from './print/PrintSheetSmall'
 import PrintSheetStandard from './print/PrintSheetStandard'
@@ -61,6 +62,19 @@ function PrintBody({ data }: { data: DocumentPrint }) {
 }
 
 export default function DocumentPrintPage() {
+  const { type, id } = useParams()
+  const [params] = useSearchParams()
+  if (type === 'PAYMENT' && params.has('transferReceipt')) {
+    const transfer = params.get('transferReceipt') ?? ''
+    const order = params.get('order') ?? ''
+    if (!validId(id) || !validId(transfer) || !validId(order) || id === transfer)
+      return <p role="alert">Đường dẫn in cọc không hợp lệ.</p>
+    return <MixedDepositPrintPage cashId={Number(id)} transferId={Number(transfer)} orderId={Number(order)} />
+  }
+  return <SingleDocumentPrintPage />
+}
+
+function SingleDocumentPrintPage() {
   const { type, id } = useParams()
   const valid = isDocumentType(type) && validId(id)
   const path = valid ? documentPath(type, id!) : ''

@@ -313,7 +313,7 @@ test('releaseBlockers: the last release with unverified deposit is blocked', () 
   ])
 })
 
-test('releaseBlockers: a transfer refund without a reference is blocked', () => {
+test('a transfer refund without a reference is not blocked and sends null', () => {
   const messages = releaseBlockers({
     shortCount: 0,
     isLast: true,
@@ -328,7 +328,15 @@ test('releaseBlockers: a transfer refund without a reference is blocked', () => 
       paid: true,
     },
   })
-  assert.deepEqual(messages, ['Nhập mã giao dịch chuyển khoản hoàn tiền.'])
+  assert.deepEqual(messages, [])
+  assert.deepEqual(
+    buildReleaseBody({
+      lines: [{ lineId: 1, nowQty: 1 }],
+      deposit: { remaining: 2_000_000, isLast: true, send: null },
+      refund: { needed: true, method: 'BANK_TRANSFER', reference: '  ', paid: true },
+    }).depositRefund,
+    { paymentMethod: 'BANK_TRANSFER', transactionReference: null, paidToCustomer: true },
+  )
 })
 
 test('releaseBlockers: a refund without the paid checkbox is blocked, a cash refund with it is not', () => {

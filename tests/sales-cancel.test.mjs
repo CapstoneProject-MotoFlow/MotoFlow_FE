@@ -97,7 +97,7 @@ test('a deposit cancel without a choice is a validation error', () => {
   )
 })
 
-test('refunding the deposit requires the paid checkbox and a transfer reference', () => {
+test('refunding the deposit requires confirmation but accepts a blank transfer reference', () => {
   assert.deepEqual(
     cancelBody({
       ...base,
@@ -118,7 +118,17 @@ test('refunding the deposit requires the paid checkbox and a transfer reference'
       reference: '   ',
       verified: true,
     }),
-    { error: 'Nhập mã giao dịch chuyển khoản.' },
+    {
+      body: {
+        reason: base.reason,
+        refund: {
+          amount: 800000,
+          paymentMethod: 'BANK_TRANSFER',
+          transactionReference: null,
+          paidToCustomer: true,
+        },
+      },
+    },
   )
 })
 
